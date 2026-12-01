@@ -80,6 +80,8 @@ jobs:
       - run: python tests/browser_close_recovery.py
       - name: Save and reopen a complete generated project in a fresh workspace
         run: python tests/browser_project_roundtrip.py
+      - name: Joint guarded choice and portable queue on generated images
+        run: python tests/browser_guarded_optimizer.py
       - run: python tests/browser_blinded_review_smoke.py
       - run: python tests/restricted_browser_smoke.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -91,4 +93,5 @@ jobs:
             test-results/browser/synthetic-queue-demo.png
             test-results/browser/synthetic-policy-comparison.png
             test-results/project-roundtrip/
+            test-results/joint-optimizer/
           if-no-files-found: error

@@ -44,7 +44,7 @@ def main():
                     window.run_js("document.getElementById('demoBtn').click()")
                     wait("document.getElementById('frameImage').naturalWidth===640 && !document.getElementById('priorityBuild').disabled")
                     window.run_js("document.getElementById('priorityCount').value='2';document.getElementById('priorityMethod').value='score_bin';document.getElementById('priorityBuild').click()")
-                    wait("document.getElementById('prioritySelected').textContent==='2 selected' && document.querySelectorAll('#priorityComparison tbody tr').length===5")
+                    wait("document.getElementById('prioritySelected').textContent==='2 selected' && document.querySelectorAll('#priorityComparison tbody tr').length===6")
                     selected = js('state.priorityData.items.map(x=>x.position)')
                     assert len(set(selected)) == 2
                     result['selected_positions'] = selected

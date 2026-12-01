@@ -492,12 +492,16 @@ def test_cli_rejects_tampered_adapter_before_any_import_side_effect(tmp_path):
 
 
 # Prospective generated plumbing canary, not a rewritten SEE-AI manifest.
-# These runner identities are inherited from Pro M3 / Work 2's November 18
-# packet at a688f37fe0af79c67a383f62083437b89d3ea09f. No scorer/model bytes
-# from that private packet are opened, substituted or reauthenticated here.
+# Pipeline, geometry, evaluator and entrypoint retain Pro M3 / Work 2's
+# November 18 identities at a688f37fe0af79c67a383f62083437b89d3ea09f.
+# The optional joint selector changes priority.py's whole-file identity only.
+# Bind this generated canary to the reviewed current source; keep the previous
+# selector identity as a rejection control. No private scorer/model manifest
+# or historical seal is opened, rewritten or reauthenticated here.
+PREVIOUS_PRIORITY_BINDING = "10b16b2a856a45b092e26b87bbacfdb1675355f7067b7acecd4f6d80fd39a62c"
 CURRENT_BINDING = {
     "sequence_pipeline.py": "2a63c5cffe01d7ac4102d7d69f51a49cce4ec85cc7f71399be927e35e453ca3c",
-    "priority.py": "10b16b2a856a45b092e26b87bbacfdb1675355f7067b7acecd4f6d80fd39a62c",
+    "priority.py": "c305b38a7d3ec0e7f58e909412512c0cb6c19e419abcdb5d141f828a9a8ba956",
     "geometry_control.py": "28b0d41bbb3e3e801ba43c134475ddacafdea625b5c321783f6bef546a4cc547",
     "unseen_evaluation.py": "7f588882ec3325926d509ff9c4489e0803757def703cde0d07b62c969cf02778",
 }
@@ -548,6 +552,7 @@ def test_current_runner_matches_proposed_binding(record_property):
     script = Path(__file__).resolve().parents[1] / 'scripts/run_frozen_sequence.py'
     assert sha(script) == ENTRYPOINT_BINDING
     assert CURRENT_BINDING['sequence_pipeline.py'] != HISTORICAL_PIPELINE
+    assert CURRENT_BINDING['priority.py'] != PREVIOUS_PRIORITY_BINDING
     record_property('binding', json.dumps({**CURRENT_BINDING, 'entrypoint': sha(script)}, sort_keys=True))
 
 
@@ -606,6 +611,7 @@ def test_current_binding_two_fresh_cli_runs_and_independent_selection(tmp_path, 
 
 @pytest.mark.parametrize('control,expected_error,before_import', [
     ('historical-binding', 'Pipeline or selection implementation changed', True),
+    ('previous-priority-binding', 'Pipeline or selection implementation changed', True),
     ('selection-binding', 'Pipeline or selection implementation changed', True),
     ('method-byte', 'Method manifest SHA-256 mismatch', True),
     ('adapter-byte', 'Frozen model/configuration/source SHA-256 mismatch', True),
@@ -618,9 +624,12 @@ def test_current_binding_two_fresh_cli_runs_and_independent_selection(tmp_path, 
 def test_current_binding_rejects_changed_commitments(
         tmp_path, record_property, control, expected_error, before_import):
     data, adapter, _, output, args = binding_cli_fixture(tmp_path)
-    if control in {'historical-binding', 'selection-binding', 'runtime-mismatch', 'unapproved-roster'}:
+    if control in {'historical-binding', 'previous-priority-binding', 'selection-binding',
+                   'runtime-mismatch', 'unapproved-roster'}:
         if control == 'historical-binding':
             data['method']['implementation']['sequence_pipeline.py'] = HISTORICAL_PIPELINE
+        elif control == 'previous-priority-binding':
+            data['method']['implementation']['priority.py'] = PREVIOUS_PRIORITY_BINDING
         elif control == 'selection-binding':
             data['method']['implementation']['priority.py'] = '0' * 64
         elif control == 'runtime-mismatch':

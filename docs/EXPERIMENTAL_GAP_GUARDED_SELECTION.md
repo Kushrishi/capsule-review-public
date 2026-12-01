@@ -1,6 +1,6 @@
 # Experimental uniform-gap-guarded score ranking
 
-**Status: new exploratory selection algorithm; engineering property tested on generated inputs only. It has NOT been evaluated on the locked Galar 11–20 outcomes, an independent patient cohort or a real medical outcome.**
+**Status: two optional exploratory policies; engineering properties tested on generated inputs only. Neither has been evaluated on the locked Galar 11–20 outcomes, an independent patient cohort or a real medical outcome. The original five policies and the default remain unchanged when using the new sixth policy.**
 
 ## Problem and technical objective
 
@@ -33,6 +33,83 @@ These bounds are defined on **ordinal imported frames**. They do not imply tempo
 Suppose an artificial 24-frame sequence has K=6 and uniform midpoints include position 2. If generated score position 3 is higher, the guard may move that anchor from 2 to 3 without exceeding uniform's maximum omitted gap. If position 2 alone carries a hypothetical positive annotation, **uniform retrieves it but the guarded method misses it**. The selected-score sum and spacing bound still improve/hold. That is why these guarantees cannot be called pathology sensitivity or guaranteed evidence preservation.
 
 Tests exercise this counterexample deliberately rather than concealing it.
+
+## Exact joint optimization — November 30, 2026
+
+The sixth policy, `score_guarded_optimal` (**Joint gap-guarded**, experimental),
+removes a specific limitation of the two coordinate sweeps: a better feasible
+selection can require one anchor to accept a lower score while another gains
+more. Neither single move is accepted by the old heuristic.
+
+The new method uses exactly the same uniform anchors, disjoint cells and longest
+omitted-span bound `G`. It maximizes the **sum of raw selected scores** over
+selections with exactly one position per cell and every omitted span at most G.
+This is the optimum **within that cell-constrained class**, not over every
+possible gap-constrained subset. Scores are uncalibrated model outputs.
+
+For a candidate position `p` in cell `i`, a predecessor `q` must be in cell
+`i-1` and satisfy `q >= p-G-1`. All positions in the previous cell are already
+less than `p`. The dynamic-programming recurrence is:
+
+```text
+D(i, p) = score[p] + max D(i-1, q), over feasible q >= p-G-1
+```
+
+First-cell candidates require `p <= G`; final candidates require `N-p-1 <= G`.
+A suffix maximum for each previous cell evaluates all transitions in linear
+time. Backpointers recover the selected set. Uniform is feasible, as is the old
+guard's result, so the optimum's exact score total is at least either total.
+
+Finite input floats are represented by their exact binary integer ratios with
+a shared power-of-two denominator. This preserves their values without score
+quantization or floating-point accumulation ties. Equal totals minimize total
+distance from uniform anchors; remaining ties prefer earlier positions starting
+with the last cell. Constant scores retain uniform. Optimization and backpointer
+storage are O(N) at fixed input precision; final score-ordered presentation is
+O(K log K).
+
+### Generated joint-move example
+
+For `N=20, K=2`, uniform selects zero-based positions `[5,15]`, with `G=9`.
+Set scores at positions 5/6/15/16 to 0.5/0.4/0.5/0.9 and all others to zero.
+
+| Policy | Chronological positions | Raw score sum | Longest omitted span | Worst distance to a selected position |
+| --- | --- | ---: | ---: | ---: |
+| Uniform / existing guard | `[5,15]` | 1.0 | 9 | 5 |
+| Joint guard | `[6,16]` | 1.3 | 9 | 6 |
+
+Moving 5 to 6 alone lowers its score; moving 15 to 16 alone violates the bound.
+The joint move is feasible and improves the stated objective. The last column
+also shows the precise limit: **the longest omitted span is bounded, not every
+nearest-selection distance or every coverage metric**.
+
+If the only hypothetical positive annotations are at positions 5 and 15, the
+joint result misses both. This deliberately retained falsifier demonstrates
+why score optimality cannot be presented as better medical recall. No evaluation
+labels enter either selection algorithm.
+
+### Product and verification
+
+The method is available through the ordinary queue API and the viewer's optional
+method menu. The comparison shows raw score sums beside omission measures. The
+default remains `score_bin`; all five pre-existing methods preserve their
+algorithms and ordering. Saved projects retain and reproduce the new method.
+
+`tests/test_optimal_gap_guarded.py` compares the actual implementation against
+exhaustive enumeration of all small subsets, including tie rules, tiny/subnormal
+scores and constrained-class counterexamples. It checks all 4,560 workloads for
+N=1..95, a 200,000-position sequence, label-blind API behavior and project
+save/inspect/reopen. `tests/browser_guarded_optimizer.py` demonstrates the joint
+example and method-preserving project transfer in a real browser.
+
+```bash
+python -m pytest -q tests/test_optimal_gap_guarded.py tests/test_gap_guarded.py
+python tests/browser_guarded_optimizer.py
+```
+
+This is a new exact implementation in Capsule, using standard dynamic
+programming. No methodological novelty over the literature, learned-model
+improvement, reference-standard qualification or R1/R2 arm acceptance is claimed.
 
 ## Engineering verification
 

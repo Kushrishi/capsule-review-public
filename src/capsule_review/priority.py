@@ -11,7 +11,8 @@ import math
 
 from .store import Store
 
-METHODS = ("score", "score_diverse", "score_bin", "uniform", "score_guarded")
+METHODS = ("score", "score_diverse", "score_bin", "uniform", "score_guarded",
+           "score_guarded_optimal")
 MAX_FRAMES = 200_000
 
 
@@ -82,6 +83,78 @@ def gap_guarded_positions(scores: list[float], selected_count: int) -> list[int]
     return sorted(selected, key=lambda p: (-scores[p], p))
 
 
+def optimal_gap_guarded_positions(scores: list[float], selected_count: int) -> list[int]:
+    """Maximize raw score within uniform-anchor cells and the uniform gap bound.
+
+    Exactly one position is selected from each of the existing guard's disjoint
+    cells. Dynamic programming jointly chooses all positions, including the
+    leading/trailing omission constraints. This is optimal within those cells,
+    NOT over every gap-constrained set and NOT for annotation or lesion recall.
+
+    Binary float scores are scaled to exact integers with a shared power-of-two
+    denominator: no quantization or floating-point accumulation changes the
+    objective. Equal totals minimize summed distance from the uniform anchors;
+    remaining ties choose earlier positions, from the last cell backwards.
+    Flat scores therefore retain uniform. Suffix maxima give O(N) DP work and
+    O(N) backpointers at fixed input precision; queue sorting is O(K log K).
+    Call through select_positions for score/workload validation.
+    """
+    n = len(scores)
+    anchors = uniform_midpoints(n, selected_count)
+    if selected_count == n:
+        return sorted(anchors, key=lambda p: (-scores[p], p))
+    if all(score == scores[0] for score in scores):
+        return anchors
+    bounds = [-1, *anchors, n]
+    allowed_gap = max(right - left - 1 for left, right in zip(bounds, bounds[1:]))
+    cuts = [0, *[(anchors[i - 1] + anchors[i] + 1) // 2
+                 for i in range(1, selected_count)], n]
+    denominator = max(score.as_integer_ratio()[1] for score in scores)
+    predecessor = [-1] * n
+    previous = []
+    for cell, anchor in enumerate(anchors):
+        start, end = cuts[cell], cuts[cell + 1]
+        if cell:
+            # For p in this cell, its predecessor q must satisfy q >= p-G-1.
+            # All previous-cell positions already satisfy q < p.
+            suffix = [-1] * len(previous)
+            best = -1
+            for index in range(len(previous) - 1, -1, -1):
+                if previous[index] is not None and (
+                    best < 0 or previous[index] > previous[best]
+                ):
+                    best = index
+                suffix[index] = best
+        current = []
+        for position in range(start, end):
+            if cell == 0:
+                prefix = (0, 0) if position <= allowed_gap else None
+            else:
+                low = max(cuts[cell - 1], position - allowed_gap - 1)
+                index = low - cuts[cell - 1]
+                best = suffix[index] if index < len(suffix) else -1
+                prefix = previous[best] if best >= 0 else None
+                if prefix is not None:
+                    predecessor[position] = cuts[cell - 1] + best
+            if prefix is None:
+                current.append(None)
+                continue
+            numerator, divisor = scores[position].as_integer_ratio()
+            current.append((prefix[0] + numerator * (denominator // divisor),
+                            prefix[1] - abs(position - anchor), -position))
+        previous = current
+    # Uniform is feasible, so at least one reachable final state exists.
+    last_start = cuts[-2]
+    position = max((p for p in range(max(last_start, n - allowed_gap - 1), n)
+                    if previous[p - last_start] is not None),
+                   key=lambda p: previous[p - last_start])
+    selected = []
+    while position >= 0:
+        selected.append(position)
+        position = predecessor[position]
+    return sorted(selected, key=lambda p: (-scores[p], p))
+
+
 def select_positions(scores: list[float], selected_count: int, method: str) -> list[int]:
     """Deterministic exactly-K review queue using scores, not ground-truth.
 
@@ -90,6 +163,8 @@ def select_positions(scores: list[float], selected_count: int, method: str) -> l
     Bin method: select highest score in each of K chronological bins.
     Guarded method: locally improve uniform score without increasing its
     maximum omitted imported-position span; *not evaluated on Galar*.
+    Optimal guarded: jointly maximize raw score within the same anchor cells
+    and gap bound. Neither guard guarantees annotation or pathology coverage.
     Uniform: independent midpoint sample, recomputed at each K.
     """
     n = len(scores)
@@ -104,6 +179,8 @@ def select_positions(scores: list[float], selected_count: int, method: str) -> l
         return uniform_midpoints(n, selected_count)
     if method == "score_guarded":
         return gap_guarded_positions(scores, selected_count)
+    if method == "score_guarded_optimal":
+        return optimal_gap_guarded_positions(scores, selected_count)
 
     ranked = sorted(range(n), key=lambda p: (-scores[p], p))
     if method == "score":
@@ -265,6 +342,7 @@ def priority_queue(store: Store, study_id: str, run: int, label: str,
         "imported_images": n, "offset": offset,
         "items": [{"rank": rank + 1, "position": p, "score": scores[p]}
                   for rank, p in enumerate(chosen[offset:offset + page_size], start=offset)],
+        "selected_score_sum": math.fsum(scores[p] for p in chosen),
         "selected_ordinal_coverage": ordinal_coverage(n, chosen),
         "largest_unselected_span": largest_unselected_span(n, chosen),
         "uniform_ordinal_coverage_at_equal_workload": ordinal_coverage(n, uniform),
@@ -283,12 +361,12 @@ def priority_queue(store: Store, study_id: str, run: int, label: str,
 
 def compare_priority_methods(store: Store, study_id: str, run: int,
                              label: str, selected_count: int) -> dict:
-    """Same input/run/workload, original four plus one exploratory guard, no writes.
+    """Same input/run/workload, original four plus exploratory guards, no writes.
 
     Deliberately reuses the public queue path so its validation, image-count
     requirements and coverage computations cannot diverge from the product.
-    Only aggregate gaps and an optional navigable skipped ordinal span are
-    returned; no patient labels, predictions, annotations or saved reviews.
+    Aggregate raw-score sums, gaps and an optional navigable skipped ordinal
+    span are returned; no reference labels, per-image predictions or saved reviews.
     """
     reports = {
         method: priority_queue(
@@ -306,6 +384,7 @@ def compare_priority_methods(store: Store, study_id: str, run: int,
         "methods": [
             {
                 "method": method,
+                "selected_score_sum": reports[method]["selected_score_sum"],
                 "selected_ordinal_coverage": reports[method]["selected_ordinal_coverage"],
                 "largest_unselected_span": reports[method]["largest_unselected_span"],
             }
