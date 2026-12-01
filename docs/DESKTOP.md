@@ -380,3 +380,16 @@ abnormality navigation, selected/unselected access, unchanged human notes and
 suggestion provenance in the actual downloaded review ZIP. Sealed-inference
 regressions separately passed **78 generated-data tests**. This validates fixture
 transport and review/export behavior, not execution of a medically trained detector.
+
+
+## Closing a draft
+
+Closing the ordinary desktop window with an unsaved frame draft offers **Save and close**, **Discard**, and **Cancel**. Save uses the existing revision-checked API while the backend is alive. A conflict, failed save or unconfirmed eight-second save keeps the window open with the draft and an error. Cancel returns to editing. Discard closes without writing that draft; earlier saved entries remain intact. Browser tabs retain their existing unload warning.
+
+Once the API confirms a saved revision, the three summary refreshes share a two-second deadline. A slow or failed summary request shows a refresh notice while retaining **Saved**, the acknowledged revision and an editable frame. Save and close can finish; reopening the examination reloads its summaries. Refresh failure does not submit another review or create a duplicate review event.
+
+Close negotiation uses native-to-page calls, with no JavaScript/Python bridge or filesystem API. Native replies are bounded to two seconds; a choice expires after two minutes and leaves the window open. If the web engine stops replying, close is rejected rather than silently discarding the draft. Only one native call may remain outstanding. If it later returns, another close attempt first confirms cleanup of the expired request, then starts a fresh request; its late reply cannot authorize closing. A permanently stalled engine may require an operating-system force quit; unsaved text cannot be recovered after a force quit, process kill, power loss or backend failure. Signals/backend failure still use the existing forced shutdown and import recovery. This protects ordinary native close, not crash recovery of unsaved drafts.
+
+`python tests/desktop_close_smoke.py` and `python tests/desktop_close_smoke.py --discard` exercise genuine native close events, generated draft choices, revision conflict, save failure/timeout, persistence and workspace reopening. They use Qt on Linux or Cocoa/WKWebView on macOS. Automated choices are not a physical-user usability test.
+
+`python tests/browser_close_recovery.py` exercises real localhost HTTP and Chromium with each stalled summary endpoint, late replies, the next edit/save and failed PUTs. The native smoke also accepts `--stall-refresh saved`, `--stall-refresh review-activity` and `--stall-refresh library`; macOS CI runs all three. Controller unit tests separately cover late request, poll and consume replies and stalled cleanup. A browser pass does not establish native-platform qualification.
