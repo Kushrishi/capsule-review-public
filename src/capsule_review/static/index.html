@@ -15,6 +15,12 @@
     <div class="header-actions"><span class="local-badge"><i></i>Local workspace</span><a class="research-link" href="/static/locked-results.html">Study results</a><button id="helpBtn" class="quiet">Help</button><button id="importBtn" class="primary">Import frames</button></div>
   </header>
   <div id="notice" class="notice" role="alert" hidden></div>
+  <section class="project-bar" aria-label="Project files">
+    <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button></div>
+    <p>Save this examination’s imported images, saved notes, intervals and model outputs in one ZIP. The file is unencrypted; keep private projects private. Model weights are not included. <span class="project-limits">Up to 25,000 images / 512 MiB per project ZIP.</span></p>
+    <p id="projectStatus" class="project-status" role="status" aria-live="polite" hidden></p>
+  </section>
+  <input id="projectFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
   <section id="desktopImportProgress" class="desktop-import-progress" aria-label="Folder import" hidden>
     <strong id="desktopImportHeading">Importing examination</strong>
     <progress id="desktopImportBar" aria-label="Import progress"></progress>
@@ -48,7 +54,7 @@
           <button id="syntheticQueueBtn" class="outline compact" type="button">Compare six-image queues</button>
         </section>
         <div class="viewer-meta"><span id="frameCounter"></span><span id="sourceIndex"></span><button class="quiet compact" id="zoomBtn" aria-pressed="false">Fit / 2×</button></div>
-        <div class="image-stage" id="imageStage"><img id="frameImage" alt="Current examination frame"><svg id="detectionOverlay" aria-hidden="true"></svg><span class="image-loading" id="imageLoading" hidden>Loading frame…</span></div>
+        <div class="image-stage" id="imageStage" tabindex="0" aria-label="Frame viewer"><img id="frameImage" alt="Current examination frame"><svg id="detectionOverlay" aria-hidden="true"></svg><span class="image-loading" id="imageLoading" hidden>Loading frame…</span></div>
         <div class="playback">
           <div class="play-controls"><button id="prevBtn" class="icon-button" aria-label="Previous frame">←</button><button id="playBtn" class="play-button" aria-label="Play frames">Play</button><button id="nextBtn" class="icon-button" aria-label="Next frame">→</button><label class="speed-label">Preview speed <select id="speed"><option value="1">1 frame/s</option><option value="3" selected>3 frames/s</option><option value="6">6 frames/s</option></select></label></div>
           <label class="jump-label">Go to <input id="jumpInput" type="number" min="1" value="1" aria-label="Go to frame"></label>
@@ -154,13 +160,23 @@
       <button id="draftCloseSave" type="button" class="primary">Save and close</button>
     </div>
   </dialog>
+  <dialog id="projectDialog" aria-labelledby="projectHeading" aria-describedby="projectInspectStatus projectPrivacy">
+    <h2 id="projectHeading">Open this project?</h2>
+    <p id="projectInspectStatus" role="status" aria-live="polite">Checking project…</p>
+    <dl id="projectSummary" class="project-summary" hidden></dl>
+    <p id="projectPrivacy" class="muted">Opening copies all packaged images, saved reviews and model outputs into a new examination in this local workspace. Existing examinations stay in place. Project ZIPs are unencrypted and may contain private images and notes; model weights are not included.</p>
+    <p id="projectError" class="error-text" role="alert"></p>
+    <div class="dialog-actions"><button id="projectCancel" type="button" class="quiet" autofocus>Cancel</button><button id="projectConfirmOpen" type="button" class="primary" disabled>Open project</button></div>
+  </dialog>
   <dialog id="helpDialog"><div class="dialog-heading"><h2>Using Capsule Review</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">×</button></div>
     <p>Import PNG, JPEG or WebP frames. Numbered filenames such as <code>frame_000001.PNG</code> keep their source index. Other filenames use natural sorting.</p>
+    <p>Focus the frame viewer for frame shortcuts. Focused buttons, links, dialogs and editing fields keep their normal keyboard behaviour.</p>
     <dl class="shortcut-list"><dt>← / →</dt><dd>Previous / next frame</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Space</dt><dd>Play / pause preview</dd><dt>Ctrl / ⌘ + S</dt><dd>Save current review</dd></dl>
     <p>Export includes bookmarked frames and frames with saved notes or labels, with an illustrated HTML file and JSON record. It is not a complete-examination report.</p>
     <p>Select <strong>Verify evidence</strong> to check the actual export against its saved history, image checksums and complete local study manifest. The result counts omitted interval interiors and compares ordinal image positions at equal workload. This is not pathology detection or a clinical assessment.</p>
     <p><strong>Export review</strong> keeps bookmarked/noted images and interval boundaries only. <strong>Export full spans</strong> produces a separate, potentially large ZIP with every <em>imported</em> image inside marked spans (plus other saved frames). It is verified before being sent and must be kept private. Neither export proves which original-video images were captured, viewed or diagnosed.</p>
     <p><strong>Export saved images</strong> streams only images with an explicit saved bookmark, note or label. Marked intervals are retained as context but are not expanded. It supports larger saved sets without raising the illustrated-review limits. This evidence archive is not a complete workspace backup.</p>
+    <p><strong>Save project</strong> downloads all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Up to 25,000 images / 512 MiB per project ZIP.</span></p>
     <p>Reference labels are separate from model output. Train and install an optional local baseline to run region classification. No medically trained weights are bundled. Prediction scores are not assumed to be calibrated probabilities.</p>
     <p class="panel-hint">This local app has no user authentication. Keep it on localhost; do not expose it to the internet. Workspace files are not encrypted.</p>
   </dialog>
