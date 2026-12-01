@@ -27,13 +27,13 @@ def test_original_research_replays_remain_exactly_four_policy():
     original = ("score", "score_diverse", "score_bin", "uniform")
     assert locked.LOCKED_METHODS == locked.METHODS == original
     assert historical.METHODS == original
-    assert METHODS == (*original, "score_guarded")
+    assert METHODS == (*original, "score_guarded", "score_guarded_optimal")
 
 
 def test_guard_invariants_cover_thousands_of_n_and_k_combinations():
     rng = random.Random(20261104)
     assert METHODS[:4] == ("score", "score_diverse", "score_bin", "uniform")
-    assert METHODS[4:] == ("score_guarded",)
+    assert METHODS[4:] == ("score_guarded", "score_guarded_optimal")
     checks = 0
     for n in range(1, 96):
         # Every workload, including K=1, K=N, very narrow bins and bad N/K ratios.

@@ -864,7 +864,7 @@ function resetPriorityDisplay() {
   $('prioritySelected').textContent = 'No queue';
   $('priorityItems').replaceChildren();
   $('priorityPage').textContent = '';
-  $('priorityComparison').textContent = 'Build a queue to inspect omitted imported spans across five policies; the guarded option is experimental.';
+  $('priorityComparison').textContent = 'Build a queue to inspect omitted imported spans across six policies; both guarded options are experimental.';
   $('prioritySummary').textContent = state.prioritySources.length
     ? 'Choose an exact image count and build a research-only, label-blind queue.'
     : 'Import a model prediction label with a score for every imported image.';
@@ -901,6 +901,7 @@ function renderPriorityComparison(report, expectedStudyId) {
     score_diverse: 'Score + ordinal separation',
     score_bin: 'Top score per chronology bin',
     score_guarded: 'Experimental: uniform-gap guarded scores',
+    score_guarded_optimal: 'Joint gap-guarded (experimental)',
     uniform: 'Uniform baseline',
   };
   const holder = $('priorityComparison');
@@ -913,7 +914,7 @@ function renderPriorityComparison(report, expectedStudyId) {
   table.append(caption);
   const head = document.createElement('thead');
   const heading = document.createElement('tr');
-  for (const title of ['Policy', 'Worst nearest-position gap', 'Longest omitted span', 'Inspect']) {
+  for (const title of ['Policy', 'Worst nearest-position gap', 'Raw score sum', 'Longest omitted span', 'Inspect']) {
     const cell = textElement('th', title);
     cell.scope = 'col';
     heading.append(cell);
@@ -929,6 +930,7 @@ function renderPriorityComparison(report, expectedStudyId) {
     row.append(name);
     row.append(textElement('td',
       String(policy.selected_ordinal_coverage.maximum_nearest_selected_imported_positions)));
+    row.append(textElement('td', policy.selected_score_sum.toLocaleString(undefined, {maximumFractionDigits: 6})));
     const gap = policy.largest_unselected_span;
     row.append(textElement('td', gap
       ? gap.imported_images_not_in_queue.toLocaleString() + ' imported images'
@@ -992,7 +994,11 @@ async function loadPriorityPage(offset = 0) {
       'Maximum nearest-selected imported-position gap: ' +
       coverage.maximum_nearest_selected_imported_positions + ' versus ' +
       uniform.maximum_nearest_selected_imported_positions + ' with equal-K uniform. ' +
+      'Raw score sum: ' + result.selected_score_sum.toLocaleString(undefined, {maximumFractionDigits: 6}) + '. ' +
       'No pathology labels were consulted; no bookmarks or reviewer labels were changed.';
+    if (result.method === 'score_guarded_optimal') {
+      message += ' Experimental joint selection maximizes raw score sum within uniform anchor cells, choosing one image per cell while keeping the longest omitted span at or below uniform. Its optimality applies only within those cells; medical benefit has not been evaluated.';
+    }
     const generatedExample = result.model_name === 'Generated ranking example (not AI)';
     if (generatedExample) message += ' These are deterministic generated examples, not AI predictions.';
     if (result.scores_constant) message += ' Warning: all model scores are identical, so ordering is uninformative.';
@@ -1017,7 +1023,7 @@ async function loadPriorityPage(offset = 0) {
       (result.offset + result.items.length).toLocaleString() : '0';
     $('priorityPage').textContent = showing + ' of ' + result.selected_images.toLocaleString();
     if (offset === 0) {
-      $('priorityComparison').textContent = 'Comparing five policies (four original plus one experimental) at equal workload…';
+      $('priorityComparison').textContent = 'Comparing six policies at equal workload…';
       try {
         const cmpParams = new URLSearchParams({
           run: query.run, label: query.label, selected_count: query.selected_count,

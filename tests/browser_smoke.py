@@ -123,7 +123,7 @@ with sync_playwright() as p:
     assert page.get_by_role('button', name='Use as reviewer label').count() == 0
     page.get_by_role('button', name='Compare six-image queues').click()
     wait_for_js(page, "document.getElementById('prioritySelected').textContent === '6 selected'")
-    wait_for_js(page, "document.querySelectorAll('#priorityComparison tbody tr').length === 5")
+    wait_for_js(page, "document.querySelectorAll('#priorityComparison tbody tr').length === 6")
     assert 'deterministic generated examples' in page.locator('#prioritySummary').inner_text().lower()
     assert 'Generated example' in page.locator('#priorityItems').inner_text()
     # A real Chromium UI test of the fifth, explicitly experimental method.
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':850,'height':1050})
     page.locator('#priorityComparison').screenshot(path=str(out/'synthetic-policy-comparison.png'))
     page.set_viewport_size({'width':1440,'height':1050})
-    checks.append('Generated nonmedical scores enable five exact-K policies without an AI model')
+    checks.append('Generated nonmedical scores enable six exact-K policies without an AI model')
     assert page.locator('#reviewMode').is_visible()
     assert 'unrestricted image access' in page.locator('#reviewMode').inner_text()
     assert 'not a locked image-exposure session' in page.locator('#reviewMode').inner_text()

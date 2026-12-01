@@ -68,7 +68,8 @@ class ProjectQueue(StrictModel):
     run: int = Field(ge=1, strict=True)
     label: str = Field(min_length=1, max_length=120)
     selected_count: int = Field(ge=1, le=200_000, strict=True)
-    method: Literal['score', 'score_diverse', 'score_bin', 'uniform', 'score_guarded']
+    method: Literal['score', 'score_diverse', 'score_bin', 'uniform', 'score_guarded',
+                    'score_guarded_optimal']
 
 
 class ProjectSave(StrictModel):
