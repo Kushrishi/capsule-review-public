@@ -56,8 +56,10 @@ function base() { return `/api/studies/${state.study.id}`; }
 function imageURL(position, thumb = false) {
   return `${base()}/frames/${position}/image${thumb ? '?thumbnail=true' : ''}`;
 }
-async function refreshLibrary() {
-  state.studies = await api('/api/studies'); $('studyCount').textContent = state.studies.length;
+async function refreshLibrary(options = {}) {
+  const studies = await api('/api/studies', options);
+  if (options.signal?.aborted) throw new DOMException('Refresh cancelled', 'AbortError');
+  state.studies = studies; $('studyCount').textContent = state.studies.length;
   $('studies').replaceChildren();
   if (!state.studies.length) $('studies').append(textElement('p', 'No examinations imported.', 'muted'));
   for (const study of state.studies) {
@@ -144,6 +146,21 @@ async function selectStudy(id) {
 }
 function markDirty() { if (!state.frame) return; clearEvidenceAudit(); state.dirty = true;
   $('saveStatus').textContent = 'Unsaved'; $('saveBtn').disabled = false; }
+async function refreshAfterSave(signal) {
+  // One aggregate deadline covers all presentation reads. The PUT has already
+  // returned its persisted revision; a failed refresh cannot undo that save.
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, {once: true});
+  const timer = setTimeout(abort, 2000);
+  try {
+    const options = {signal: controller.signal};
+    await loadSaved(options); await loadReviewActivity(options); await refreshLibrary(options);
+  } finally {
+    clearTimeout(timer); signal?.removeEventListener('abort', abort);
+  }
+}
 async function saveReview(options = {}) {
   if (!state.frame || !state.dirty) return true;
   if (state.saving) return false;
@@ -154,7 +171,9 @@ async function saveReview(options = {}) {
       method: 'PUT', signal: options.signal, body: JSON.stringify({revision: state.frame.review.revision,
         bookmarked: $('bookmark').checked, note: $('reviewNote').value, label: $('reviewLabel').value})});
     state.frame.review = review; state.dirty = false; clearEvidenceAudit(); $('saveStatus').textContent = 'Saved';
-    await loadSaved(); await loadReviewActivity(); await refreshLibrary(); return true;
+    try { await refreshAfterSave(options.signal); }
+    catch (_) { fail(new Error('Review saved. Some summary panels could not refresh. Reopen the examination to reload them.')); }
+    return true;
   } catch (e) { fail(e); $('saveStatus').textContent = 'Not saved'; $('saveBtn').disabled = false;
     stopPlayback(); return false;
   } finally { state.saving = false; syncControls(); }
@@ -264,15 +283,18 @@ function renderExportEvidence() {
   if (selected.size > 250) message += ' This selection exceeds the 250-image export limit.';
   $('exportEvidenceSummary').textContent = message;
 }
-async function loadReviewActivity() {
-  const activity = await api(`${base()}/review-activity`);
+async function loadReviewActivity(options = {}) {
+  const activity = await api(`${base()}/review-activity`, options);
+  if (options.signal?.aborted) throw new DOMException('Refresh cancelled', 'AbortError');
   $('reviewActivity').textContent =
     `${activity.saved_entry_positions.toLocaleString()} of ${activity.frame_count.toLocaleString()} imported frames have saved manual entries; ` +
     `${activity.no_entry_positions.toLocaleString()} have no entry. ` +
     `${activity.annotated_positions.toLocaleString()} entries contain a bookmark, note, or label.`;
 }
-async function loadSaved() {
-  const saved = await api(`${base()}/saved`); clearEvidenceAudit(); state.savedFrameCount = saved.length;
+async function loadSaved(options = {}) {
+  const saved = await api(`${base()}/saved`, options);
+  if (options.signal?.aborted) throw new DOMException('Refresh cancelled', 'AbortError');
+  clearEvidenceAudit(); state.savedFrameCount = saved.length;
   state.savedPositions = saved.map(item => item.position);
   renderExportEvidence();
   $('savedCount').textContent = saved.length;

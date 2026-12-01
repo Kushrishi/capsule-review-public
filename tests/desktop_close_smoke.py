@@ -17,7 +17,10 @@ import time
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--discard', action='store_true')
+    parser.add_argument('--stall-refresh', choices=['saved', 'review-activity', 'library'])
     args = parser.parse_args()
+    if args.discard and args.stall_refresh:
+        parser.error('--discard and --stall-refresh are separate scenarios')
     import webview
     from capsule_review.desktop import Backend, run_window
     from capsule_review.store import Store
@@ -85,6 +88,13 @@ def main():
                         passed('real HTTP revision conflict keeps draft and native window open')
                         cancel(); close_request()
                         window.run_js("document.getElementById('draftCloseDiscard').click()")
+                    elif args.stall_refresh:
+                        # A real successful PUT is followed by a stalled summary
+                        # read. Native Save and close must still persist once and
+                        # exit after the bounded refresh reports its failure.
+                        endpoint = '/api/studies' if args.stall_refresh == 'library' else '/'+args.stall_refresh
+                        window.run_js("window.originalFetch=window.fetch; window.fetch=(url,options={})=>!options.method&&String(url).endsWith("+json.dumps(endpoint)+")?new Promise((resolve,reject)=>{ const abort=()=>reject(new DOMException('Generated refresh timeout','AbortError')); if(options.signal?.aborted) abort(); else options.signal?.addEventListener('abort',abort,{once:true}); }):window.originalFetch(url,options)")
+                        close_request(); window.run_js("document.getElementById('draftCloseSave').click()")
                     else:
                         # Server failure then an abort-aware stalled transport; neither is success.
                         for failure in ('server', 'timeout'):
@@ -119,9 +129,11 @@ def main():
         assert count == row['revision']
         with Backend(workspace): pass  # Native shutdown released lock; saved state survives restart.
         checks.append('discard preserves prior revision' if args.discard else 'save-and-close persists exact new revision')
+        if args.stall_refresh:
+            checks.append('native close recovers after stalled '+args.stall_refresh+' refresh')
         checks.append('backend stopped and workspace reopened without lock or orphan')
     watchdog.cancel()
-    print(json.dumps({'platform':platform.platform(),'discard':args.discard,'checks':checks,'errors':errors},indent=2),flush=True)
+    print(json.dumps({'platform':platform.platform(),'discard':args.discard,'stall_refresh':args.stall_refresh,'checks':checks,'errors':errors},indent=2),flush=True)
 
 
 if __name__ == '__main__': main()
