@@ -27,7 +27,9 @@ The **four original**, previously evaluated policies remain unchanged (and the f
 
 **Experimental candidate added November 4:** the optional fifth policy, `score_guarded`, starts from deterministic uniform midpoints and makes two fixed coordinate-improvement sweeps. Each anchor can move toward a higher score only inside its own anchor-defined chronological cell, and only if the global maximum contiguous **omitted imported-position span** remains no larger than uniform's original worst span. Its selected-score sum is therefore at least uniform's, but **the guarantee is solely technical**: different frames are selected and important events may be missed. It is **not** part of the locked Galar 11–20 comparison, has not been evaluated on its outcomes, and cannot be called an improved medical model or validated review policy. See the [algorithm and proof conditions](EXPERIMENTAL_GAP_GUARDED_SELECTION.md).
 
-All five current options retain **exactly K** imported images, with no duplicate positions. For fair comparison, the queue reports **ordinal nearest-selected-image coverage**, including maximum distance, alongside the same-K uniform control. These numbers are distances in the imported sequence; they are **not original capture times, clinically adjudicated lesions or pathology sensitivity**. Uniform and per-bin selections are recalculated at each K and need not be nested. Diversity suppression also changes as K changes; do not treat separately computed results as cumulative retrieval curves.
+**Software update, 1 December 2026:** the sixth option, `score_guarded_optimal`, jointly maximizes raw-score sum within the same uniform-anchor cells while preserving uniform's longest-omitted-span bound. Its optimality applies only within those cells; neither experimental guarded policy is part of the locked Galar comparison or has demonstrated medical benefit. See the [implementation and limits](EXPERIMENTAL_GAP_GUARDED_SELECTION.md).
+
+All six current options retain **exactly K** imported images, with no duplicate positions. For fair comparison, the queue reports **ordinal nearest-selected-image coverage**, including maximum distance, alongside the same-K uniform control. These numbers are distances in the imported sequence; they are **not original capture times, clinically adjudicated lesions or pathology sensitivity**. Uniform and per-bin selections are recalculated at each K and need not be nested. Diversity suppression also changes as K changes; do not treat separately computed results as cumulative retrieval curves.
 
 ## Preserving the human workflow
 
@@ -53,12 +55,12 @@ The same exact corrected Galar archive must be verified before claiming addition
 
 ## Verification
 
-Synthetic-only CI exercises deterministic exact-K selection for all four original policies and the exploratory bounded-gap candidate, invalid score/identity fail-closed behavior, pagination, incomplete-label refusal, no reference-label reads, and reviewer-note immutability through actual localhost API requests. The browser/local-model smoke test **trains and executes** an original geometric software-test model, builds an exact-K review queue, opens a prioritized image without changing saved human notes, and compares with uniform. Private original images, per-frame annotations, saved model predictions and research workspaces remain outside the public repository.
+Synthetic-only CI exercises deterministic exact-K selection for all four original policies and the two exploratory bounded-gap candidates, invalid score/identity fail-closed behavior, pagination, incomplete-label refusal, no reference-label reads, and reviewer-note immutability through actual localhost API requests. The browser/local-model smoke test **trains and executes** an original geometric software-test model, builds an exact-K review queue, opens a prioritized image without changing saved human notes, and compares with uniform. Private original images, per-frame annotations, saved model predictions and research workspaces remain outside the public repository.
 
 ## Review the omitted positions across all policies
 
-**Engineering safeguard (November 3; expanded November 4):** the local viewer compares all four original policies and the optional experimental candidate
-current policies at the *same user-selected K* via the read-only
+**Engineering safeguard (November 3; expanded November 4 and December 1):** the local viewer compares all four original policies and the two optional experimental candidates
+at the *same user-selected K* via the read-only
 `/api/studies/{study_id}/priority-comparison` endpoint. For each policy it
 reports the maximum and 95th-percentile nearest-selected *imported position*
 distance, plus the largest consecutive **unselected imported-position span**.

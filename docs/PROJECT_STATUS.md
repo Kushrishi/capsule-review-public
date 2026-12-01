@@ -1,6 +1,6 @@
 # Capsule Review — current research status
 
-**As of 13 November 2026 (UTC).** A retrospective development-label audit has been added; the locked experimental outcomes and clinical-review requirements remain unchanged. See the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) for methods and interpretation; use [`scripts/project_status.py`](../scripts/project_status.py) to independently check a selected subset of frozen public aggregates.
+**Software and development direction: 1 December 2026. Scientific evidence through 13 November 2026.** The locked experimental outcomes and clinical-review requirements remain unchanged. See the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) for methods and interpretation; use [`scripts/project_status.py`](../scripts/project_status.py) to independently check a selected subset of frozen public aggregates.
 
 ## Decision
 
@@ -25,7 +25,7 @@ At the locked 10% budget, highest-score ranking found **305 positive annotated f
 
 ## Working software
 
-Local import and navigation; human notes, bookmarks and interval annotations; score import; four historical deterministic exact-*K* selectors and one experimental guarded policy; skipped-position inspection; evidence export and receipt checks; automated API/browser/source-boundary tests. The [public demonstration](SUPERVISOR_DEMO.md) is synthetic, not a deployed medical AI. No trained pathology model is distributed or promoted.
+**Software update: 1 December 2026; the scientific findings above are unchanged.** Local import and navigation; human notes, bookmarks and interval annotations; score import; four historical deterministic exact-*K* selectors and two optional experimental guarded policies; skipped-position inspection; evidence export and receipt checks; complete portable project save/open; automated API/browser/source-boundary tests. The [public demonstration](SUPERVISOR_DEMO.md) includes a verified generated project handoff. Portable projects are unencrypted and limited to 25,000 imported images and a 512 MiB ZIP. No trained pathology model is distributed or promoted; generated workflow checks do not establish independent human usability or medical benefit.
 
 ## What is blocked
 
@@ -34,4 +34,4 @@ Local import and navigation; human notes, bookmarks and interval annotations; sc
 3. **A genuinely comparable external corpus:** full chronology, defensible grouping, exhaustive blood-event reference labels, permissions, source integrity and enough positive cases remain unqualified. [External screen](EXTERNAL_COHORT_QUALIFICATION_20261104.md).
 4. **Actual clinical benefit:** no reader-time, lesion-level diagnostic sensitivity, or prospective clinical safety study has been performed.
 
-**Next scientific decision:** hold model sweeps. Improve research readability and technical reproducibility; then qualify reviewer participation and event ground truth before a prespecified model-development or independent external study. See [the active plan](ROADMAP.md). All original experimental reports, positive and negative, remain in `docs/` and non-identifying aggregates remain in `experiments/`.
+**Next development decision:** challenge a generated-only candidate-span prototype against the existing temporal-diversity selector, then address full-examination handoff limits and independent first use. Viewer integration requires reproducible policy configuration and a separate acceptance decision. **Next scientific decision:** hold model sweeps; qualify source rights, independent visible-event references and reviewer participation before a prespecified model-development or external study. See [the active plan](ROADMAP.md). All original experimental reports, positive and negative, remain in `docs/` and non-identifying aggregates remain in `experiments/`.
