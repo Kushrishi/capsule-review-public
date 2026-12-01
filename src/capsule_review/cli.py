@@ -27,6 +27,17 @@ def main():
     imp.add_argument('--source', default='Local research images')
     imp.add_argument('--labels', type=Path, help='Optional Galar frame CSV; stored as reference only')
 
+    project = commands.add_parser('project', help='Save, verify or reopen a complete Capsule project')
+    project_cmd = project.add_subparsers(dest='project_command', required=True)
+    project_save = project_cmd.add_parser('save', help='Save all imported images and saved review state')
+    project_save.add_argument('study', help='ID shown by the studies command')
+    project_save.add_argument('output', type=Path, help='New .capsule-project.zip file; never overwritten')
+    project_inspect = project_cmd.add_parser('inspect', help='Verify a project without adding an examination')
+    project_inspect.add_argument('archive', type=Path)
+    project_open = project_cmd.add_parser('open', help='Verify and add a project as a new examination')
+    project_open.add_argument('archive', type=Path)
+    project_open.add_argument('--expected-sha256', help='Optional checksum from the inspect result')
+
     data = commands.add_parser('data', help='Inspect or download selected official Galar files')
     data_cmd = data.add_subparsers(dest='data_command', required=True)
     catalog = data_cmd.add_parser('catalog', help='List official file names, IDs, sizes and checksums')
@@ -75,7 +86,18 @@ def main():
         uvicorn.run(create_app(args.data_dir), host='127.0.0.1', port=args.port, log_level='warning')
         return
     try:
-        if args.command == 'data':
+        if args.command == 'project':
+            from .project_package import export_project, import_project, inspect_project
+            if args.project_command == 'inspect':
+                result = inspect_project(args.archive)
+            elif args.project_command == 'save':
+                if args.output.exists():
+                    raise ValueError('The output already exists. Choose a new project filename.')
+                result = export_project(Store(args.data_dir), args.study, args.output)
+            else:
+                result = import_project(Store(args.data_dir), args.archive,
+                                        expected_sha256=args.expected_sha256)
+        elif args.command == 'data':
             from .data_download import download_file, get_catalog
             if args.data_command == 'catalog':
                 result = get_catalog(args.output)

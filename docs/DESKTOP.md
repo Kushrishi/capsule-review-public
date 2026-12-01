@@ -163,7 +163,10 @@ were never saved. Do not
 run the browser server or CLI writers concurrently against a desktop workspace;
 the desktop lock does not coordinate those older entrypoints. Back up the entire
 workspace after closing all processes, rather than copying only the SQLite file
-while it is open.
+while it is open. For a portable copy of one examination, use **Save project** in
+the viewer and **Open project** in the destination workspace. The project includes
+all imported images and saved review state; opening creates a new examination.
+See the [portable-review walkthrough](SUPERVISOR_DEMO.md#save-the-review-and-continue-in-a-clean-workspace).
 
 Session checks prevent accidental or unauthenticated local HTTP access. They do
 not protect against malware running as the same OS user, administrators or someone
@@ -393,3 +396,6 @@ Close negotiation uses native-to-page calls, with no JavaScript/Python bridge or
 `python tests/desktop_close_smoke.py` and `python tests/desktop_close_smoke.py --discard` exercise genuine native close events, generated draft choices, revision conflict, save failure/timeout, persistence and workspace reopening. They use Qt on Linux or Cocoa/WKWebView on macOS. Automated choices are not a physical-user usability test.
 
 `python tests/browser_close_recovery.py` exercises real localhost HTTP and Chromium with each stalled summary endpoint, late replies, the next edit/save and failed PUTs. The native smoke also accepts `--stall-refresh saved`, `--stall-refresh review-activity` and `--stall-refresh library`; macOS CI runs all three. Controller unit tests separately cover late request, poll and consume replies and stalled cleanup. A browser pass does not establish native-platform qualification.
+## Keyboard focus
+
+Tab to the frame image (or use the skip-to-viewer link) for Left/Right, B and Space frame actions. Focused buttons and links keep their native Enter/Space behaviour; text, select and content-editable fields keep editing keys. Open dialogs suppress frame shortcuts. Ctrl/Cmd+S still saves the frame outside a dialog. `tests/browser_smoke.py` uses actual Chromium key input; `tests/desktop_keyboard_smoke.py` uses genuine Qt or Cocoa key events and checks trusted DOM input. This is targeted regression coverage, not an accessibility certification or a physical-Mac usability sign-off.

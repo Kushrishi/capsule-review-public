@@ -84,6 +84,9 @@ jobs:
           python tests/desktop_close_smoke.py --stall-refresh saved
           python tests/desktop_close_smoke.py --stall-refresh review-activity
           python tests/desktop_close_smoke.py --stall-refresh library
+      - name: Native WebKit focus-aware keyboard input
+        timeout-minutes: 2
+        run: python tests/desktop_keyboard_smoke.py
       - name: Native generated restricted pixel control
         timeout-minutes: 2
         run: python tests/desktop_restricted_smoke.py

@@ -26,13 +26,16 @@ from .full_span_evidence import export_full_span_evidence, export_saved_evidence
 from .evidence_receipt import account_review_evidence
 from .interval_evidence import read_review_export
 from .importer import MAX_FILE_BYTES, import_sources, natural_key, now, validate_filename
-from .models import ImportMeta, IntervalCreate, LocalPredictionRequest, PositionUpdate, PredictionImport, ReviewUpdate
+from .models import ImportMeta, IntervalCreate, LocalPredictionRequest, PositionUpdate, PredictionImport, ProjectSave, ReviewUpdate
 from .store import Store
 from .detections import DetectionImport, save_detections, detection_runs, detection_frames, CLASSES
 from .source_coverage import summarize_source_spacing
 from .prediction_service import DuplicateRunError, save_predictions
 from .priority import compare_priority_methods, list_prioritizable_runs, priority_queue
 from .baseline_data import read_json
+from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
+                              MAX_FRAMES as MAX_PROJECT_FRAMES,
+                              export_project, import_project, inspect_project)
 
 STATIC = Path(__file__).parent / 'static'
 MAX_UPLOAD_BYTES = 512 * 1024 * 1024
@@ -43,6 +46,7 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
     store = Store(root)
     token = secrets.token_urlsafe(32)
     inference_lock = threading.Lock()
+    project_lock = threading.Lock()
     app = FastAPI(title='Capsule Review', version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None if restricted_generated else '/openapi.json')
     app.state.store = store
@@ -72,7 +76,10 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
                 size = int(request.headers.get('content-length', '0'))
             except ValueError:
                 return JSONResponse({'detail': 'Invalid request length.'}, 400)
-            if size < 0 or size > MAX_UPLOAD_BYTES:
+            # A full-size project also needs the small multipart form envelope.
+            body_limit = (MAX_PROJECT_BYTES + 64 * 1024 if request.url.path in {
+                '/api/projects/inspect', '/api/projects/open'} else MAX_UPLOAD_BYTES)
+            if size < 0 or size > body_limit:
                 return JSONResponse({'detail': 'Upload exceeds the 512-MiB limit.'}, 413)
         response = await call_next(request)
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -101,12 +108,79 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
     def config():
         return {'version': __version__, 'token': token, 'model_bundled': False,
                 'desktop_folder_import': getattr(app.state, 'desktop_folder_import', False),
-                'max_upload_files': 1000, 'max_upload_bytes': MAX_UPLOAD_BYTES}
+                'max_upload_files': 1000, 'max_upload_bytes': MAX_UPLOAD_BYTES,
+                'project_limits': {'max_bytes': MAX_PROJECT_BYTES, 'max_frames': MAX_PROJECT_FRAMES}}
 
     if restricted_generated:
         from .restricted_demo import configure
         configure(app, store)
         return app
+
+    @app.post('/api/studies/{study_id}/project')
+    async def save_project(study_id: str, payload: ProjectSave):
+        """Save one complete, editable examination; no model execution or weights."""
+        require_study(study_id)
+        if not project_lock.acquire(blocking=False):
+            raise HTTPException(409, 'Another project operation is running. Try again when it finishes.')
+        folder = None
+        try:
+            folder = Path(tempfile.mkdtemp(prefix='.project-save-', dir=store.root))
+            archive = folder / 'review.capsule-project.zip'
+            queue = payload.queue.model_dump() if payload.queue else None
+            await run_in_threadpool(export_project, store, study_id, archive, queue=queue)
+            return FileResponse(
+                archive, media_type='application/zip',
+                headers={'Content-Disposition':
+                         f'attachment; filename="review-{study_id[:8]}.capsule-project.zip"'},
+                background=BackgroundTask(shutil.rmtree, folder, ignore_errors=True),
+            )
+        except (ValueError, LookupError) as exc:
+            if folder:
+                shutil.rmtree(folder, ignore_errors=True)
+            raise HTTPException(422, str(exc)) from exc
+        except OSError as exc:
+            if folder:
+                shutil.rmtree(folder, ignore_errors=True)
+            raise HTTPException(422, 'The project could not be saved. Check workspace files and free space.') from exc
+        finally:
+            project_lock.release()
+
+    async def read_project_upload(file: UploadFile, *, opening: bool,
+                                  expected_sha256: str | None = None):
+        """Inspect and open both validate the actual uploaded bytes independently."""
+        if not project_lock.acquire(blocking=False):
+            await file.close()
+            raise HTTPException(409, 'Another project operation is running. Try again when it finishes.')
+        try:
+            with tempfile.TemporaryDirectory(prefix='.project-upload-', dir=store.root) as folder:
+                archive = Path(folder) / 'project.zip'
+                total = 0
+                with archive.open('wb') as output:
+                    while block := await file.read(1024 * 1024):
+                        total += len(block)
+                        if total > MAX_PROJECT_BYTES:
+                            raise HTTPException(413, 'Projects must be at most 512 MiB.')
+                        output.write(block)
+                if opening:
+                    return await run_in_threadpool(import_project, store, archive,
+                                                   expected_sha256=expected_sha256)
+                return await run_in_threadpool(inspect_project, archive)
+        except (ValueError, LookupError) as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except OSError as exc:
+            raise HTTPException(422, 'The project could not be opened. Check free workspace space.') from exc
+        finally:
+            await file.close()
+            project_lock.release()
+
+    @app.post('/api/projects/inspect')
+    async def inspect_uploaded_project(file: UploadFile = File(...)):
+        return await read_project_upload(file, opening=False)
+
+    @app.post('/api/projects/open', status_code=201)
+    async def open_uploaded_project(file: UploadFile = File(...),
+                                    expected_sha256: str = Form(..., pattern=r'^[a-f0-9]{64}$')):
+        return await read_project_upload(file, opening=True, expected_sha256=expected_sha256)
 
     @app.post('/api/studies/{study_id}/detections', status_code=201)
     def import_detections(study_id: str, payload: DetectionImport):

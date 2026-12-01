@@ -2,18 +2,25 @@
 const $ = (id) => document.getElementById(id);
 const SYNTHETIC_DEMO_RUN_ID = 'capsule-review-synthetic-demo-v1';
 const state = {token: '', studies: [], study: null, frame: null, dirty: false, busy: false,
-  desktopImportBusy: false, saving: false, switching: false, modelBusy: false, auditBusy: false, models: [], playing: false, timer: null, files: [], thumbsStart: -1, thumbsData: [], sourceCoverage: null,
+  desktopImportBusy: false, saving: false, switching: false, modelBusy: false, auditBusy: false, intervalBusy: false, projectBusy: false, models: [], playing: false, timer: null, files: [], thumbsStart: -1, thumbsData: [], sourceCoverage: null,
   intervals: [], intervalStart: null, savedFrameCount: 0, savedPositions: [],
-  prioritySources: [], priorityQuery: null, priorityData: null, priorityBusy: false};
+  prioritySources: [], priorityQuery: null, priorityData: null, priorityBusy: false,
+  projectLimits: {max_bytes: 512 * 1024 * 1024, max_frames: 25000}};
 let toastTimer;
 let detectionData = null;
 let detectionRuns = [];
+let projectPreview = null;
+let projectInspectController = null;
+let projectOpening = false;
 
 function syncControls() {
-  const running = state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy;
+  const running = state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy;
   const blocked = running || !state.frame;
   for (const id of ['importBtn','emptyImportBtn','demoBtn']) $(id).disabled = running || state.desktopImportBusy;
   for (const button of document.querySelectorAll('.study-button')) button.disabled = running;
+  for (const button of document.querySelectorAll('.interval-entry-actions button')) button.disabled = running;
+  $('openProjectBtn').disabled = running || state.desktopImportBusy || state.priorityBusy;
+  $('saveProjectBtn').disabled = running || state.desktopImportBusy || state.priorityBusy || !state.study;
   for (const id of ['bookmark','reviewLabel','reviewNote','jumpInput','scrubber','playBtn','zoomBtn','predictionImportBtn']) $(id).disabled = blocked;
   for (const id of ['detectionImportBtn','detectionRun','detectionCategory','nextDetection']) $(id).disabled = blocked || (id !== 'detectionImportBtn' && !detectionRuns.length);
   $('runModelBtn').disabled = blocked || !$('localModel').value;
@@ -29,6 +36,7 @@ function syncControls() {
   $('auditBtn').disabled = running || !state.study || (state.savedFrameCount === 0 && state.intervals.length === 0);
   $('savedEvidenceBtn').disabled = running || !state.study || state.savedFrameCount === 0;
   $('fullSpanBtn').disabled = running || !state.study || state.intervals.length === 0;
+  $('exportBtn').disabled = running || !state.study || (state.savedFrameCount === 0 && state.intervals.length === 0);
   const priorityBlocked = running || state.priorityBusy || !state.prioritySources.length;
   for (const id of ['prioritySource', 'priorityCount', 'priorityMethod', 'priorityBuild']) $(id).disabled = priorityBlocked;
   $('priorityPrev').disabled = priorityBlocked || !state.priorityData || state.priorityData.offset === 0;
@@ -64,7 +72,7 @@ async function refreshLibrary(options = {}) {
   if (!state.studies.length) $('studies').append(textElement('p', 'No examinations imported.', 'muted'));
   for (const study of state.studies) {
     const button = textElement('button', '', `study-button${state.study?.id === study.id ? ' active' : ''}`);
-    button.disabled = state.busy || state.switching || state.saving;
+    button.disabled = state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy;
     button.append(textElement('strong', study.title), textElement('span', `${study.frame_count.toLocaleString()} frames · ${study.saved_count} saved`));
     if (study.synthetic) button.append(textElement('span', 'SYNTHETIC TEST DATA', 'test-tag'));
     button.addEventListener('click', () => selectStudy(study.id).catch(fail)); $('studies').append(button);
@@ -118,7 +126,7 @@ function renderSourceStep(position) {
   stepEl.hidden = !message;
 }
 async function selectStudy(id) {
-  if (state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy) return;
+  if (state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy) return;
   state.switching = true; syncControls();
   try {
   stopPlayback(); if (state.dirty && !(await saveReview())) return;
@@ -179,7 +187,7 @@ async function saveReview(options = {}) {
   } finally { state.saving = false; syncControls(); }
 }
 async function navigate(position, force = false) {
-  if (!state.study || state.busy || state.modelBusy || (state.switching && !force)) return false;
+  if (!state.study || state.busy || state.modelBusy || state.intervalBusy || state.projectBusy || (state.switching && !force)) return false;
   position = Math.max(0, Math.min(state.study.frame_count - 1, Number(position)));
   if (!Number.isFinite(position) || !Number.isInteger(position)) return false;
   if (state.frame?.position === position && !force) return true;
@@ -346,12 +354,15 @@ async function loadIntervals() {
     const remove = textElement('button', 'Remove interval', 'quiet compact');
     remove.setAttribute('aria-label', `Remove interval ${start} to ${end}`);
     remove.addEventListener('click', async () => {
+      if (state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy) return;
       if (!window.confirm(`Remove marked image interval ${start}–${end}? The deletion is recorded in export history.`)) return;
+      state.intervalBusy = true; syncControls();
       try {
         await api(`${base()}/intervals/${interval.id}`, {method:'DELETE'});
         await loadIntervals();
         announce('Interval removed.');
       } catch (error) {fail(error);}
+      finally {state.intervalBusy = false; syncControls();}
     });
     actions.append(remove); entry.append(actions); $('intervals').append(entry);
   }
@@ -366,7 +377,9 @@ $('intervalCancelBtn').addEventListener('click', () => {
   renderIntervalDraft(); announce('Unsaved interval cancelled.');
 });
 $('intervalEndBtn').addEventListener('click', async () => {
-  if (!state.frame || state.intervalStart === null || state.frame.position <= state.intervalStart) return;
+  if (!state.frame || state.intervalStart === null || state.frame.position <= state.intervalStart ||
+      state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy) return;
+  stopPlayback(); state.intervalBusy = true; syncControls();
   try {
     await api(`${base()}/intervals`, {method:'POST', body:JSON.stringify({
       start_position:state.intervalStart, end_position:state.frame.position,
@@ -376,6 +389,7 @@ $('intervalEndBtn').addEventListener('click', async () => {
     renderIntervalDraft(); await loadIntervals();
     announce('Reviewer-marked image interval saved locally.');
   } catch (error) {fail(error);}
+  finally {state.intervalBusy = false; syncControls();}
 });
 async function playbackTick() {
   if (!state.playing || !state.frame) return;
@@ -394,7 +408,7 @@ $('zoomBtn').addEventListener('click', () => {const on = $('imageStage').classLi
 $('saveBtn').addEventListener('click', () => saveReview());
 $('bookmark').addEventListener('change', async () => {stopPlayback(); markDirty(); await saveReview();});
 for (const id of ['reviewLabel','reviewNote']) $(id).addEventListener('input', () => {stopPlayback(); markDirty();});
-window.addEventListener('beforeunload', (event) => {if (state.dirty) {event.preventDefault(); event.returnValue = '';}});
+window.addEventListener('beforeunload', (event) => {if (state.dirty || state.projectBusy) {event.preventDefault(); event.returnValue = '';}});
 // Native shell reads this narrow state machine; it exposes no filesystem/Python API.
 let nativeClose = null;
 function closeButtons(disabled) {
@@ -403,7 +417,7 @@ function closeButtons(disabled) {
 window.capsuleDesktopClose = (command, nonce) => {
   if (command === 'request') {
     stopPlayback();
-    if (nativeClose || state.saving || state.busy || state.switching || state.modelBusy || state.auditBusy || document.querySelector('dialog[open]')) {
+    if (nativeClose || state.saving || state.busy || state.switching || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy || document.querySelector('dialog[open]')) {
       fail(new Error('Finish the current action or close its dialog before closing the application.'));
       return 'cancel';
     }
@@ -457,13 +471,24 @@ $('draftCloseSave').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {event.preventDefault(); saveReview(); return;}
-  if (document.querySelector('dialog[open]') || ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName) || !state.frame) return;
+  if (event.defaultPrevented || event.isComposing) return;
+  const dialogOpen = Boolean(document.querySelector('dialog[open]'));
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault(); if (!dialogOpen) saveReview(); return;
+  }
+  if (dialogOpen || event.ctrlKey || event.metaKey || event.altKey || !state.frame) return;
+  const target = event.target;
+  // Preserve native activation/editing, including nested content within controls.
+  if (!(target instanceof Element) || target.isContentEditable || target.closest(
+    'button,a[href],input,textarea,select,summary,[role="button"],[role="link"],[role="textbox"],[role="slider"],[role="combobox"]'
+  )) return;
+  if (target !== document.body && !$('viewer').contains(target)) return;
   if (event.key === 'ArrowLeft') {event.preventDefault(); $('prevBtn').click();}
   if (event.key === 'ArrowRight') {event.preventDefault(); $('nextBtn').click();}
   if (event.key.toLowerCase() === 'b') {event.preventDefault(); $('bookmark').click();}
-  if (event.code === 'Space') {event.preventDefault(); $('playBtn').click();}
+  if (event.key === ' ' || event.code === 'Space') {event.preventDefault(); $('playBtn').click();}
 });
+
 function openImport() {stopPlayback(); $('importDialog').showModal();}
 $('importBtn').addEventListener('click', openImport); $('emptyImportBtn').addEventListener('click', openImport);
 $('helpBtn').addEventListener('click', () => {$('helpDialog').showModal();});
@@ -660,14 +685,177 @@ $('exportBtn').addEventListener('click', async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000); announce('Review exported. Open review.html inside the ZIP.');
   } catch (e) {fail(e);}
 });
+$('saveProjectBtn').addEventListener('click', async () => {
+  if (!state.study || state.busy || state.switching || state.saving || state.modelBusy ||
+      state.auditBusy || state.intervalBusy || state.projectBusy || state.desktopImportBusy || state.priorityBusy) return;
+  if (state.intervalStart !== null) {
+    fail(new Error('Finish or cancel the unsaved image interval before saving a project.'));
+    return;
+  }
+  const studyId = state.study.id;
+  stopPlayback(); clearError(); state.projectBusy = true; syncControls();
+  $('projectStatus').hidden = false;
+  $('projectStatus').textContent = 'Saving the current review before preparing the project…';
+  try {
+    if (!(await saveReview()) || state.dirty) throw new Error('The current review was not saved. Resolve the save error before saving a project.');
+    if (state.study?.id !== studyId) throw new Error('The examination changed. Select it again before saving a project.');
+    $('projectStatus').textContent = 'Preparing a project ZIP with all imported images and saved work…';
+    const response = await fetch(`/api/studies/${studyId}/project`, {
+      method: 'POST', headers: {'X-Review-Token': state.token, 'Content-Type': 'application/json'},
+      body: JSON.stringify({queue: state.priorityQuery}),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(typeof data.detail === 'string' ? data.detail : `Project could not be saved (${response.status}).`);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = `review-${studyId.slice(0, 8)}.capsule-project.zip`;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    $('projectStatus').textContent = 'Project ZIP prepared and download started. Keep the file private; use Open project to reopen it.';
+    announce('Project download started. All imported images and saved work are included.');
+  } catch (error) {
+    $('projectStatus').textContent = 'Project ZIP was not saved. Your examination remains in this workspace.';
+    fail(error);
+  } finally {state.projectBusy = false; syncControls();}
+});
+
+$('openProjectBtn').addEventListener('click', () => {
+  if (state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy ||
+      state.intervalBusy || state.projectBusy || state.desktopImportBusy || state.priorityBusy) return;
+  stopPlayback(); projectPreview = null; $('projectFile').value = ''; $('projectFile').click();
+});
+$('projectFile').addEventListener('change', async () => {
+  const file = $('projectFile').files[0]; $('projectFile').value = '';
+  if (!file || state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy ||
+      state.intervalBusy || state.projectBusy || state.desktopImportBusy || state.priorityBusy) return;
+  stopPlayback(); clearError(); projectPreview = null;
+  $('projectSummary').replaceChildren(); $('projectSummary').hidden = true;
+  $('projectError').textContent = ''; $('projectConfirmOpen').disabled = true;
+  $('projectInspectStatus').textContent = 'Checking project contents and image identities…';
+  $('projectCancel').disabled = false; $('projectDialog').showModal();
+  state.projectBusy = true; syncControls();
+  const controller = new AbortController(); projectInspectController = controller;
+  try {
+    if (file.size > state.projectLimits.max_bytes) throw new Error(`Project ZIPs must be at most ${(state.projectLimits.max_bytes / 1024 / 1024).toLocaleString()} MiB.`);
+    const form = new FormData(); form.append('file', file, file.name);
+    const summary = await api('/api/projects/inspect', {method: 'POST', body: form, signal: controller.signal});
+    if (controller.signal.aborted || !$('projectDialog').open) return;
+    if (!summary || typeof summary.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(summary.sha256)) {
+      throw new Error('The project could not be verified. Choose the project ZIP again.');
+    }
+    for (const [label, value] of [
+      ['Title', summary.title], ['Imported images', summary.frame_count],
+      ['Saved reviews', summary.saved_reviews], ['Review history entries', summary.review_events],
+      ['Marked intervals', summary.intervals], ['Prediction runs', summary.prediction_runs],
+      ['Detection runs', summary.detection_runs], ['Review queue', summary.queue_included ? 'Included' : 'None'],
+      ['Data', summary.synthetic ? 'Synthetic test images' : 'Imported research images'],
+      ['Project format', summary.format_version], ['File SHA-256', summary.sha256],
+    ]) {
+      $('projectSummary').append(textElement('dt', label), textElement('dd',
+        typeof value === 'number' ? value.toLocaleString() : String(value)));
+    }
+    projectPreview = {file, summary}; $('projectSummary').hidden = false;
+    $('projectInspectStatus').textContent = 'Project checked. Confirm below to open it as a new examination.';
+    $('projectConfirmOpen').disabled = false;
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      $('projectInspectStatus').textContent = 'This project could not be opened.';
+      $('projectError').textContent = error.message || String(error);
+    }
+  } finally {
+    projectInspectController = null; state.projectBusy = false; syncControls();
+  }
+});
+function cancelProjectOpen() {
+  if (projectOpening) return;
+  projectInspectController?.abort(); projectPreview = null;
+  $('projectConfirmOpen').disabled = true; $('projectDialog').close();
+}
+$('projectCancel').addEventListener('click', cancelProjectOpen);
+$('projectDialog').addEventListener('cancel', event => {event.preventDefault(); cancelProjectOpen();});
+$('projectDialog').addEventListener('close', () => {projectPreview = null;});
+$('projectConfirmOpen').addEventListener('click', async () => {
+  if (!projectPreview || projectOpening || state.projectBusy || state.busy || state.switching ||
+      state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.desktopImportBusy || state.priorityBusy) return;
+  if (state.intervalStart !== null) {
+    $('projectError').textContent = 'Cancel this dialog and finish or cancel the unsaved image interval before opening a project.';
+    return;
+  }
+  const preview = projectPreview;
+  let imported = null, submitted = false;
+  projectOpening = true; state.projectBusy = true; syncControls();
+  $('projectCancel').disabled = true; $('projectConfirmOpen').disabled = true;
+  $('projectError').textContent = '';
+  $('projectInspectStatus').textContent = 'Saving your current review before opening the project…';
+  try {
+    if (!(await saveReview()) || state.dirty) throw new Error('The current review was not saved. Cancel and resolve the save error before opening a project.');
+    const form = new FormData(); form.append('file', preview.file, preview.file.name);
+    form.append('expected_sha256', preview.summary.sha256);
+    $('projectInspectStatus').textContent = 'Opening the checked project. Keep this window open until it finishes…';
+    submitted = true;
+    const result = await api('/api/projects/open', {method: 'POST', body: form});
+    imported = result.study;
+    if (!imported?.id) throw new Error('Opening was not confirmed. Check Examinations before trying again.');
+    projectPreview = null; $('projectDialog').close();
+    $('projectStatus').hidden = false; $('projectStatus').textContent = 'Loading the opened examination…';
+    // selectStudy owns its switching lock. Release this lock immediately before
+    // calling it, then protect queue restoration once selection has completed.
+    state.projectBusy = false;
+    try {await selectStudy(imported.id);}
+    finally {state.projectBusy = true; syncControls();}
+    if (state.study?.id !== imported.id || !state.frame) throw new Error('The project was imported, but the examination did not finish loading. Open it from Examinations.');
+    if (result.queue) {
+      const queue = result.queue;
+      const source = state.prioritySources.findIndex(item => item.run === queue.run && item.label === queue.label);
+      if (source < 0 || !Number.isSafeInteger(queue.selected_count) || queue.selected_count < 1 ||
+          queue.selected_count > state.study.frame_count) throw new Error('The project was imported, but its saved review queue could not be restored.');
+      $('prioritySource').value = String(source); $('priorityCount').value = String(queue.selected_count);
+      $('priorityMethod').value = queue.method;
+      if ($('priorityMethod').value !== queue.method) throw new Error('The project was imported, but its review-queue method is unavailable.');
+      await loadPriorityPage(0);
+      if (!state.priorityQuery || ['run', 'label', 'selected_count', 'method'].some(key => state.priorityQuery[key] !== queue[key])) {
+        throw new Error('The project was imported, but its saved review queue did not finish loading.');
+      }
+    }
+    $('projectStatus').textContent = `Opened “${imported.title}” as a new examination${result.queue ? ', with its saved review queue' : ''}.`;
+    announce('Project opened locally. Existing examinations were kept.');
+    $('viewer').focus();
+  } catch (error) {
+    if (imported?.id) {
+      $('projectStatus').hidden = false;
+      $('projectStatus').textContent = 'The project was imported. Open it from Examinations if the viewer did not finish loading; do not import it again.';
+      fail(error);
+    } else {
+      $('projectInspectStatus').textContent = submitted
+        ? 'Opening was not confirmed. Check Examinations before trying this file again.'
+        : 'Your current examination remains open.';
+      $('projectError').textContent = error.message || String(error);
+    }
+    if (submitted) {
+      projectPreview = null;
+      try {await refreshLibrary();} catch (_) {fail(new Error('The examination list could not refresh. Reopen the application to check whether the project was imported.'));}
+    }
+  } finally {
+    projectOpening = false; state.projectBusy = false;
+    $('projectCancel').disabled = false; $('projectConfirmOpen').disabled = !projectPreview;
+    syncControls();
+  }
+});
 $('predictionImportBtn').addEventListener('click', () => $('predictionFile').click());
 $('predictionFile').addEventListener('change', async () => {
-  const file = $('predictionFile').files[0]; if (!file) return; stopPlayback();
+  const file = $('predictionFile').files[0];
+  if (!file || !state.study || state.busy || state.switching || state.saving || state.modelBusy ||
+      state.auditBusy || state.intervalBusy || state.projectBusy) return;
+  stopPlayback(); state.modelBusy = true; syncControls();
   try {if (file.size > 20 * 1024 * 1024) throw new Error('Prediction JSON must be at most 20 MiB.');
     if (!(await saveReview())) return;
     const payload = JSON.parse(await file.text()); await api(`${base()}/predictions`, {method:'POST', body:JSON.stringify(payload)});
-    state.study = await api(base()); await navigate(state.frame.position, true); await loadPriorityRuns(); announce('Model output imported; reviewer notes are unchanged.');
-  } catch (e) {fail(e);} finally {$('predictionFile').value = '';}
+    state.study = await api(base());
+    state.modelBusy = false; await navigate(state.frame.position, true);
+    state.modelBusy = true; syncControls(); await loadPriorityRuns(); announce('Model output imported; reviewer notes are unchanged.');
+  } catch (e) {fail(e);} finally {state.modelBusy = false; $('predictionFile').value = ''; syncControls();}
 });
 
 function resetPriorityDisplay() {
@@ -902,6 +1090,10 @@ $('runModelBtn').addEventListener('click', async () => {
 
 (async () => {
   try {const config = await api('/api/config'); state.token = config.token; if (config.desktop_folder_import) enableDesktopImport(); $('version').textContent = `v${config.version}`;
+    if (config.project_limits) state.projectLimits = config.project_limits;
+    for (const element of document.querySelectorAll('.project-limits')) {
+      element.textContent = `Up to ${state.projectLimits.max_frames.toLocaleString()} images / ${(state.projectLimits.max_bytes / 1024 / 1024).toLocaleString()} MiB per project ZIP.`;
+    }
     await refreshLibrary(); if (state.studies.length) await selectStudy(state.studies[0].id);
   } catch (e) {fail(e);}
 })();

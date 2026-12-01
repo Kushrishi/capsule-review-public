@@ -60,3 +60,16 @@ class PredictionImport(StrictModel):
 
 class LocalPredictionRequest(StrictModel):
     model_id: str = Field(pattern=r"^[a-f0-9]{24}$")
+
+
+class ProjectQueue(StrictModel):
+    """A saved review recipe, never a request to fit or run a model."""
+
+    run: int = Field(ge=1, strict=True)
+    label: str = Field(min_length=1, max_length=120)
+    selected_count: int = Field(ge=1, le=200_000, strict=True)
+    method: Literal['score', 'score_diverse', 'score_bin', 'uniform', 'score_guarded']
+
+
+class ProjectSave(StrictModel):
+    queue: ProjectQueue | None = None

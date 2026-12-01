@@ -1,6 +1,6 @@
 # Capsule Review — reproducible research demonstration
 
-Updated November 11, 2026. This five-minute walkthrough runs the local viewer with synthetic images and generated scores, then displays published Galar aggregate results. It requires no medical archive, model checkpoint or GPU.
+Updated November 30, 2026. This walkthrough runs the local viewer with synthetic images and generated scores, demonstrates a portable review, then displays published Galar aggregate results. It requires no medical archive, model checkpoint or GPU.
 
 The demo exercises the research software. Its sample scores are not predictions from the blood CNN trained and retrospectively evaluated in the private experiments; those weights and individual medical outputs remain private.
 
@@ -47,6 +47,59 @@ Open **http://127.0.0.1:8765** on the same computer. The server binds to `127.0.
 | 6 | From the header, select **Study results**. Keep **10% · primary** and **Highest score per chronology bin**; note the **negative** difference. Change to **25% · secondary**, review individual examination results, and return to 10%. | Actual previously published, locked Galar aggregate data are inspectable independently of the synthetic demo | New inference, a new clinical study, or confirmation of clinical benefit |
 
 If the button **Verify evidence** is unavailable, save at least one reviewer note or interval first. The local verification uses the actual saved selection and history. Exported demonstration ZIPs should be treated as test outputs, not medical documentation.
+
+### Save the review and continue in a clean workspace
+
+After saving a note and interval and building a review queue, choose **Save project**.
+This downloads one `.capsule-project.zip` containing the complete imported
+examination and its saved review state. Finish any unsaved interval first.
+
+Stop the first server and launch a second workspace:
+
+```bash
+capsule-review --data-dir ./reopened-demo serve
+```
+
+Choose **Open project**, select the downloaded file, inspect the verified summary,
+and choose **Open project** in the dialog. The new examination opens at the saved
+frame. Its notes, bookmarks, review revisions/history, intervals/history, imported
+scores/detections and saved queue remain editable. Edit the note and save it again.
+The original workspace and source image folder are not needed to continue.
+
+The project contains Capsule's normalized imported PNGs, thumbnails and original
+source-identity records. It does not recover unimported video frames, original
+compressed files or EXIF metadata. It carries existing model outputs and
+provenance, not executable model weights. Each open creates a separate examination;
+it does not synchronize or merge two people's edits. Files are unencrypted and
+must be kept private when they contain private images or notes. The ZIP limit is
+512 MiB and 25,000 imported images, with a 32 MiB metadata limit; oversized
+examinations are rejected without producing a partial project.
+
+The same workflow can be verified without a browser:
+
+```bash
+capsule-review project inspect review.capsule-project.zip
+capsule-review --data-dir ./reopened-demo project open review.capsule-project.zip
+capsule-review --data-dir ./reopened-demo serve
+```
+
+`capsule-review --data-dir ./demo-workspace studies` lists examination IDs. To save
+one from the command line, use `capsule-review --data-dir ./demo-workspace project
+save STUDY_ID review.capsule-project.zip`. The destination must be new. The optional
+`project open --expected-sha256 CHECKSUM` argument binds opening to an earlier
+inspection. File hashes verify internal integrity and the inspected bytes; they
+do not authenticate an author or establish medical validity.
+
+The generated acceptance walkthrough exercises the real browser download and a
+second localhost server with the original workspace removed:
+
+```bash
+python tests/browser_project_roundtrip.py
+```
+
+It retains the generated project, screenshots and its verification result under
+`test-results/project-roundtrip`. This establishes an automated software round
+trip; usefulness to an independent human reviewer remains a separate observation.
 
 ## B. Scientific discussion — what to say and what to show
 

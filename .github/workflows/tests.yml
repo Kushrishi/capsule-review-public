@@ -78,6 +78,8 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_smoke.py --with-test-model
       - run: python tests/browser_close_recovery.py
+      - name: Save and reopen a complete generated project in a fresh workspace
+        run: python tests/browser_project_roundtrip.py
       - run: python tests/browser_blinded_review_smoke.py
       - run: python tests/restricted_browser_smoke.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -88,4 +90,5 @@ jobs:
             test-results/browser/viewer-mobile.png
             test-results/browser/synthetic-queue-demo.png
             test-results/browser/synthetic-policy-comparison.png
+            test-results/project-roundtrip/
           if-no-files-found: error
