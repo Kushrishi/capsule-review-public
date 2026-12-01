@@ -1,5 +1,7 @@
-"""Genuine native key input on generated data, not dispatched DOM KeyboardEvents."""
+"""Genuine native key input on generated data, including verified teardown."""
+import faulthandler
 import json
+import multiprocessing as mp
 import os
 from pathlib import Path
 import platform
@@ -13,11 +15,23 @@ def main():
     from capsule_review.desktop import run_window
     errors, checks = [], []
     original = webview.create_window
-    watchdog = threading.Timer(90, lambda: os._exit(124))
+    initial_threads = set(threading.enumerate())
+    def timed_out():
+        print('FAIL native keyboard smoke timed out; live thread stacks follow', flush=True)
+        faulthandler.dump_traceback()
+        os._exit(124)
+    watchdog = threading.Timer(90, timed_out)
     watchdog.daemon = True; watchdog.start()
     def create(*a, **kw):
         window = original(*a, **kw)
         started = threading.Event()
+        loaded = threading.Condition()
+        load_generation = 0
+        def did_load():
+            nonlocal load_generation
+            with loaded:
+                load_generation += 1
+                loaded.notify_all()
         def js(expression):
             return window.gui.evaluate_js('JSON.stringify('+expression+')', window.uid, True)
         def wait(expression):
@@ -96,23 +110,47 @@ def main():
                 window.run_js("document.querySelector('a.research-link').focus()")
                 key('Space'); time.sleep(.2)
                 assert js('state.playing') is False
+                with loaded:
+                    previous_load = load_generation
                 key('Enter'); wait("location.pathname === '/static/locked-results.html'")
+                with loaded:
+                    assert loaded.wait_for(lambda: load_generation > previous_load, 15), 'Native results navigation did not finish loading'
+                    previous_load = load_generation
                 window.run_js('history.back()')
                 wait("location.pathname === '/' && typeof state !== 'undefined' && state.frame !== null && !state.busy")
+                # DOM/app readiness can precede pywebview's non-daemon injection
+                # thread. Wait for this navigation's native loaded callback before
+                # teardown can stop the Cocoa event loop that thread still needs.
+                with loaded:
+                    assert loaded.wait_for(lambda: load_generation > previous_load, 15), 'Native return navigation did not finish loading'
                 checks.append('focused link keeps native Space and Enter navigation without playback')
             except BaseException as exc:
                 errors.append(repr(exc))
             finally:
                 window.confirm_close = False; window.destroy()
+        window.events.loaded += did_load
         window.events.loaded += drive
         return window
     with tempfile.TemporaryDirectory(prefix='capsule-key-generated-') as root:
         webview.create_window = create
         try: run_window(Path(root)/'workspace')
         finally: webview.create_window = original
-    watchdog.cancel()
+    deadline = time.monotonic() + 5
+    for thread in threading.enumerate():
+        if thread not in initial_threads and not thread.daemon:
+            thread.join(max(0, deadline - time.monotonic()))
+    remaining = [thread for thread in threading.enumerate()
+                 if thread not in initial_threads and not thread.daemon]
+    children = mp.active_children()
+    if remaining or children:
+        errors.append('Native teardown left threads=' + repr([(thread.name, thread.ident) for thread in remaining])
+                      + ' children=' + repr([(child.name, child.pid) for child in children]))
+        faulthandler.dump_traceback()
+    else:
+        checks.append('native window shutdown leaves no backend children or new non-daemon threads')
     print(json.dumps({'platform':platform.platform(),'checks':checks,'errors':errors},indent=2),flush=True)
     if errors: raise AssertionError(errors)
+    watchdog.cancel()
 
 
 if __name__ == '__main__': main()
