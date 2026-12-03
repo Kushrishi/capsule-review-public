@@ -13,12 +13,12 @@ import subprocess
 
 MAX_TRACKED_FILE_BYTES = 2 * 1024 * 1024
 
-# Manually inspected synthetic UI captures from browser smoke run 43461132951.
-# Desktop is cropped to its first 1180 pixels; the comparison is unaltered.
+# Manually inspected captures of the generated 24-frame browser-smoke fixture.
+# Desktop: native 1440x1180 viewport; comparison: the six-method table.
 # A path alone never permits a replacement image: exact bytes must match.
 REVIEWED_SYNTHETIC_SCREENSHOTS = {
-    "docs/images/viewer-desktop.png": "cbda5fa7c0154a2c8c8f9eda319264ea1a4f59deab072185950f0297f080516b",
-    "docs/images/synthetic-policy-comparison.png": "d80f5c298e9dc52a35177c644c1f408cdcf6e8bc0c37351480deaf7ccac9b462",
+    "docs/images/viewer-desktop.png": "7544843cf25aed1a6f8a1cd7fc2487e7e725ea1028e1c467e45b773f6133f50d",
+    "docs/images/synthetic-policy-comparison.png": "933c0f0cc7b0594cb604e6adaa1db260f200365359ff9e5f2d9f4101c8c19c34",
 }
 
 PRIVATE_SUFFIXES = frozenset({
