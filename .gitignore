@@ -7,6 +7,9 @@ __pycache__/
 build/
 dist/
 workspace/
+# Workspaces created by the public demo and portable-project walkthrough.
+/demo-workspace/
+/reopened-demo/
 data/
 exports/
 playwright-report/
