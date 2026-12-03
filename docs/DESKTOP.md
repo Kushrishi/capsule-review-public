@@ -2,7 +2,7 @@
 
 The optional desktop launcher opens the existing Capsule Review viewer in a native
 pywebview window. FastAPI, import, review, detection records, queue comparison and
-exports use the same application code and database as browser mode. No server,
+exports use the same application code and database as browser mode. No remote server,
 account, cloud connection or model download is needed during use. This is research
 software, not a clinical application. No model weights or medical images are bundled.
 
@@ -143,9 +143,11 @@ Credentials are regenerated each launch and are not saved in the workspace or
 passed in process command-line arguments. No application Python API is exposed to
 JavaScript, and the webview uses a temporary browser profile.
 
-Closing the window asks for confirmation and stops its backend. **Save review**
-before closing: confirmation does not save an unfinished text draft. A lost launcher
-pipe, including forced termination of the parent, shuts down the backend too.
+Closing the window with an unsaved frame draft offers **Save and close**,
+**Discard**, and **Cancel**. A failed or unconfirmed save keeps the window open;
+see [Closing a draft](#closing-a-draft) for the recovery limits. Once closing is
+confirmed, the launcher stops its backend. A lost launcher pipe, including forced
+termination of the parent, shuts down the backend too.
 Shutdown is bounded; a stuck worker is terminated after a grace period. If the
 backend fails while the window is open, the launcher closes the window and reports
 an error. Workspace initialization and duplicate desktop launches also report errors.
@@ -202,7 +204,7 @@ For a displayless Linux test environment only:
 
 ```sh
 QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python tests/desktop_gui_smoke.py
-python tests/desktop_gui_smoke.py --kill-backend
+QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python tests/desktop_gui_smoke.py --kill-backend
 ```
 
 The native save picker is replaced with a temporary generated-output path by that

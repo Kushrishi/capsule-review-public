@@ -26,7 +26,9 @@ def test_status_is_derived_from_frozen_public_aggregates():
     assert recent["tempered_top51_positive_images"] == 148
     assert recent["signal_threshold_met"] is False
     assert recent["model_promoted"] is False
-    assert result["reserved_galar_61_80"] == "unopened"
+    assert result["reserved_galar_61_80"] == "labels not interpreted or used for model development or evaluation"
+    assert "decompressed reserved CSV bytes" in result["reserved_galar_61_80_access_disclosure"]
+    assert "GALAR_RUN_COVERAGE_RESULTS.md" in result["reserved_galar_61_80_access_disclosure"]
 
 
 @pytest.mark.parametrize("mutate", [

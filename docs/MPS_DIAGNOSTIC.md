@@ -12,10 +12,9 @@ The following PyTorch/Torchvision pair has an official macOS installation comman
 its MPS behavior on this M3 Max is still untested. Do not mix incompatible wheels.
 
 ```sh
-git clone https://github.com/Kushrishi/capsule-review-public.git
+git clone --branch main https://github.com/Kushrishi/capsule-review-public.git
 cd capsule-review-public
-# Check out the reviewed diagnostic PR branch until it is merged:
-git switch work/mps-generated-diagnostic
+git rev-parse HEAD > /tmp/capsule-mps-revision.txt
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip

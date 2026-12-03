@@ -4,13 +4,15 @@ The repository contains software, synthetic test fixtures, immutable protocols a
 
 ## Actions boundary
 
-Ordinary Python 3.11/3.12/3.13 software tests, the synthetic browser/local-model integration and synthetic research integrity checks remain enabled. The thirteen source-acquisition, source-index, source-analysis and pretrained-weight workflows are manual-only and have a job-level repository-private guard. They cannot execute in a public repository. Use an independently controlled private environment for future real-data work; do not remove this guard to recover a public CI result.
+Ordinary Python 3.11/3.12/3.13 software tests, synthetic browser/local-model integration, native macOS checks and synthetic research integrity checks remain enabled. The two active research workflows, `galar-frozen-mobilenet.yml` and `galar-negative-expansion-cv.yml`, are manual-only and have a job-level repository-private guard. They cannot execute in a public repository. Fourteen earlier research recipes are preserved outside the active workflow directory in [the archive](../archive/research-workflows/README.md); they are not executable workflows on current `main`. Use an independently controlled private environment for future real-data work; do not remove the guards or reactivate archived recipes to recover a public CI result.
 
 Before changing visibility, disable the historical source workflows in repository Actions settings too, because old branches and reruns can retain earlier unguarded definitions. Remove sensitive retained artifacts only after matching their bytes and SHA-256 digests against durable private copies. Review historical logs and every reachable branch and PR, not just the current tree. Never rewrite history or delete workflow runs without the owner's explicit approval.
 
 ## Research integrity
 
-Do not change frozen protocol files, aggregate outputs, held-out identities or study conclusions during release cleanup. Galar 11–20 and authors' 61–80 remain reserved; privacy auditing must not open their source labels or pixels. Public CI uses synthetic data and does not acquire medical source images. No clinical model is promoted by a successful CI run.
+Do not change frozen protocol files, aggregate outputs, held-out identities or study conclusions during release cleanup. Galar 11–20 is a completed, locked historical study. The authors' reserved 61–80 labels have not been interpreted or used for model development or evaluation. An earlier archive-wide CRC check did decompress their CSV bytes without interpreting those labels; the [source-run audit discloses that access and its correction](GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). The corrected implementation reads only explicitly permitted members. Do not claim the reserved files were never accessed.
+
+Privacy auditing must not open either cohort's source labels or pixels, rerun the historical study or retune against its results. Public CI does not acquire medical source images; generated fixtures and retained public aggregate checks do not establish clinical validity. No clinical model is promoted by a successful CI run.
 
 ## Source history
 

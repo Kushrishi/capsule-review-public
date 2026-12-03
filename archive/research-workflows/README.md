@@ -2,7 +2,7 @@
 
 These 14 GitHub Actions YAML files were moved **without modifying their contents** from `.github/workflows/` in main commit `8d6993035ed866c001acee149229ee0385a9b2a9` during the 2026-11-10 repository consolidation.
 
-They are **historical research, acquisition, or source-index recipes**, not part of current routine CI. Most jobs are gated to private repositories; the old Galar 31–40 index job also had an obsolete branch-specific push trigger. The four active workflow definitions remain in [GitHub Actions](../../.github/workflows/): `tests.yml`, `public-source-privacy.yml`, `galar-frozen-mobilenet.yml`, and `galar-negative-expansion-cv.yml`.
+They are **historical research, acquisition, or source-index recipes**, not part of current routine CI. Most jobs are gated to private repositories; the old Galar 31–40 index job also had an obsolete branch-specific push trigger. The five active workflow definitions remain in [GitHub Actions](../../.github/workflows/): `tests.yml`, `public-source-privacy.yml`, `macos-desktop.yml`, `galar-frozen-mobilenet.yml`, and `galar-negative-expansion-cv.yml`.
 
 **Archive is not executable in GitHub Actions.** GitHub only discovers workflow definitions in `.github/workflows/`. Keeping these source files here preserves the exact historical run configurations and dependency references while removing obsolete buttons and one-off triggers from the active Actions menu. **All referenced Python scripts, tests, dated research reports and result aggregates remain untouched.** Original execution context, Actions logs and private data are not reproduced by this archive.
 
