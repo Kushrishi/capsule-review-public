@@ -78,8 +78,8 @@ def audit(a: dict) -> dict:
         auc, ap = sum(x["auc"])/3, sum(x["ap"])/3
         hits = {k:sum(x["hits"][k]) for k in BUDGETS}
         reported = a["macro"][m]
-        if (abs(auc-reported["mean_roc_auc"]) > 1e-8 or
-            abs(ap-reported["mean_average_precision"]) > 1e-8 or
+        if (abs(auc-_metric(reported["mean_roc_auc"])) > 1e-8 or
+            abs(ap-_metric(reported["mean_average_precision"])) > 1e-8 or
             hits != reported["pooled_positive_image_hits"]):
             raise ValueError("Published macro mismatches underlying examinations.")
         macro[m] = {"mean_auc":auc,"mean_ap":ap,"pooled_positive_hits":hits}
