@@ -294,3 +294,86 @@ def test_pending_marker_write_failure_removes_staging(complete_project, tmp_path
     assert list(target.images.iterdir()) == []
     with target.connect() as db:
         assert db.execute("SELECT COUNT(*) FROM studies").fetchone()[0] == 0
+
+
+def test_import_rejects_insufficient_space_before_reading_media(complete_project, tmp_path, monkeypatch):
+    _, _, _, archive, _ = complete_project
+    target = Store(tmp_path / "target")
+    usage = shutil.disk_usage(target.root)
+    monkeypatch.setattr(packages.shutil, "disk_usage", lambda path: usage._replace(free=0))
+    read = zipfile.ZipFile.read
+    def no_media_reads(archive, name, *args, **kwargs):
+        assert not name.startswith("images/"), "Low-space preflight must precede image extraction"
+        return read(archive, name, *args, **kwargs)
+    monkeypatch.setattr(zipfile.ZipFile, "read", no_media_reads)
+    with pytest.raises(OSError, match="free space"):
+        packages.import_project(target, archive)
+    assert list(target.root.glob(".import-*")) == []
+    assert list(target.images.iterdir()) == []
+    with target.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM studies").fetchone()[0] == 0
+
+
+def test_export_rejects_insufficient_space_before_writing_media(complete_project, tmp_path, monkeypatch):
+    store, study, queue, original, summary = complete_project
+    usage = shutil.disk_usage(tmp_path)
+    monkeypatch.setattr(packages.shutil, "disk_usage", lambda path: usage._replace(free=0))
+    def no_media_writes(*args, **kwargs):
+        raise AssertionError("Low-space preflight must precede archive writes")
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", no_media_writes)
+    output = tmp_path / "no-space.zip"
+    with pytest.raises(OSError, match="free space"):
+        packages.export_project(store, study, output, queue)
+    assert not output.exists()
+    assert list(tmp_path.glob("capsule-project-*")) == []
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == summary["sha256"]
+
+
+def test_import_space_loss_during_extraction_removes_partial_media(complete_project, tmp_path, monkeypatch):
+    _, _, _, archive, _ = complete_project
+    target = Store(tmp_path / "target")
+    usage = shutil.disk_usage(target.root)
+    writes = []
+    opened = Path.open
+    def track(path, *args, **kwargs):
+        if path.parent.name.startswith(".import-") and path.suffix in {".png", ".jpg"}:
+            writes.append(path.name)
+        return opened(path, *args, **kwargs)
+    monkeypatch.setattr(Path, "open", track)
+    monkeypatch.setattr(packages.shutil, "disk_usage", lambda path: usage._replace(
+        free=0 if len(writes) >= 3 else 1024**3))
+    with pytest.raises(OSError, match="free space"):
+        packages.import_project(target, archive)
+    assert len(writes) == 3
+    assert list(target.root.glob(".import-*")) == []
+    assert list(target.images.iterdir()) == []
+    with target.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM studies").fetchone()[0] == 0
+
+
+def test_export_space_loss_during_save_preserves_original(complete_project, tmp_path, monkeypatch):
+    store, study, queue, original, summary = complete_project
+    usage = shutil.disk_usage(tmp_path)
+    writes = []
+    write = zipfile.ZipFile.writestr
+    def track(archive, name, *args, **kwargs):
+        writes.append(name)
+        return write(archive, name, *args, **kwargs)
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", track)
+    monkeypatch.setattr(packages.shutil, "disk_usage", lambda path: usage._replace(
+        free=0 if len(writes) >= 2 else 1024**3))
+    output = tmp_path / "interrupted-save.zip"
+    with pytest.raises(OSError, match="free space"):
+        packages.export_project(store, study, output, queue)
+    assert len(writes) == 2
+    assert not output.exists()
+    assert list(tmp_path.glob("capsule-project-*")) == []
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == summary["sha256"]
+
+
+def test_inspection_remains_read_only_when_workspace_is_full(complete_project, monkeypatch):
+    _, _, _, archive, summary = complete_project
+    def no_disk_check(path):
+        raise AssertionError("Read-only inspection does not need extraction space")
+    monkeypatch.setattr(packages.shutil, "disk_usage", no_disk_check)
+    assert packages.inspect_project(archive) == summary
