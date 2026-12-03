@@ -15,7 +15,7 @@ import zipfile
 
 import pytest
 
-from capsule_review.full_span_evidence import verify_full_span_evidence
+from capsule_review.full_span_evidence import export_saved_evidence, verify_full_span_evidence
 from capsule_review.importer import import_sources
 
 
@@ -129,6 +129,53 @@ def test_full_span_missing_interval_and_corrupted_pixels_fail_closed(client, hea
     response = client.get(base + "/full-span-export")
     assert response.status_code == 422
     assert not list(app.state.store.root.glob(".full-span-evidence-*"))
+
+
+@pytest.mark.parametrize("endpoint, kind", [
+    ("full-span-export", "full-span"), ("saved-evidence-export", "saved-image"),
+])
+def test_evidence_title_keeps_export_kind_separate_from_frame_label(
+        client, headers, study, endpoint, kind):
+    _add_interval(client, headers, study, 0, 2)
+    response = client.put(_base(study) + "/frames/2/review", headers=headers,
+                          json={"revision": 0, "bookmarked": True, "note": "Generated fixture",
+                                "label": "Distinct <reviewer label>"})
+    assert response.status_code == 200
+    response = client.get(_base(study) + "/" + endpoint)
+    assert response.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        page = archive.read("index.html").decode()
+    assert f"<title>Capsule Review {kind} evidence</title>" in page
+    assert "Distinct &lt;reviewer label&gt;</li>" in page
+
+
+@pytest.mark.parametrize("collision", ["existing-file", "dangling-link", "concurrent-file"])
+def test_export_never_removes_an_output_it_did_not_create(
+        client, app, headers, study, tmp_path, monkeypatch, collision):
+    import capsule_review.full_span_evidence as module
+
+    _review(client, headers, study, 0)
+    output = tmp_path / "already-owned.zip"
+    original_bytes = b"Unrelated existing output must survive."
+    if collision == "existing-file":
+        output.write_bytes(original_bytes)
+    elif collision == "dangling-link":
+        output.symlink_to(tmp_path / "missing-target.zip")
+    else:
+        original_zipfile = module.zipfile.ZipFile
+
+        def create_before_exclusive_open(*args, **kwargs):
+            output.write_bytes(original_bytes)
+            return original_zipfile(*args, **kwargs)
+
+        monkeypatch.setattr(module.zipfile, "ZipFile", create_before_exclusive_open)
+    with pytest.raises(FileExistsError):
+        export_saved_evidence(app.state.store, study["id"], output)
+    if collision == "dangling-link":
+        assert output.is_symlink()
+        assert output.readlink() == tmp_path / "missing-target.zip"
+    else:
+        assert output.read_bytes() == original_bytes
 
 
 def test_512_imported_frame_realistic_scripted_plan_has_no_missing_interval_interiors(
