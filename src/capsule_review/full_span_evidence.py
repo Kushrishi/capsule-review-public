@@ -145,9 +145,9 @@ def export_saved_evidence(store: Store, study_id: str, output: Path) -> dict:
 
 def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: bool) -> dict:
     """Create a **new** opt-in ZIP on local disk; fail closed and never overwrite."""
-    label = "Saved-image" if saved_only else "Full-span"
-    if output.exists():
-        raise FileExistsError("Refusing to overwrite an existing full-span archive.")
+    kind_label = "Saved-image" if saved_only else "Full-span"
+    if output.exists() or output.is_symlink():
+        raise FileExistsError("Refusing to overwrite an existing evidence archive.")
     study, rows, intervals, events, interval_history, suggestions = _local_snapshot(store, study_id, saved_only=saved_only)
     saved = {row["position"] for row in rows
              if row["bookmarked"] or row["note"] or row["label"]}
@@ -157,7 +157,7 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
     if not chosen:
         raise ValueError("Save at least one image to export saved evidence.")
     if len(chosen) > MAX_FULL_IMAGES:
-        raise ValueError(f"{label} selection exceeds the local 50,000-image safety bound.")
+        raise ValueError(f"{kind_label} selection exceeds the local 50,000-image safety bound.")
 
     complete = _source_manifest(study, rows)
     record = {
@@ -184,8 +184,10 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
     cards = []
     count_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
+    created_output = False
     try:
         with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+            created_output = True
             for row in rows:
                 position = row["position"]
                 if position not in chosen:
@@ -210,7 +212,7 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
                 path = store.images / study_id / f"{position}.png"
                 size = path.stat().st_size
                 if size > MAX_IMAGE_BYTES or size <= 0 or count_bytes + size > MAX_TOTAL_IMAGE_BYTES:
-                    raise ValueError(f"{label} image exceeds the local per-image or 8-GiB safety limit.")
+                    raise ValueError(f"{kind_label} image exceeds the local per-image or 8-GiB safety limit.")
                 digest = hashlib.sha256()
                 with path.open("rb") as source, archive.open(relative, "w", force_zip64=True) as destination:
                     while chunk := source.read(1024 * 1024):
@@ -220,13 +222,13 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
                     raise ValueError("Local normalized display image SHA-256 does not match its import identity.")
                 count_bytes += size
                 record["frames"].append(item)
-                label = html.escape(row["label"] or (
+                frame_label = html.escape(row["label"] or (
                     "Saved frame" if position in saved else
                     "Interval boundary" if position in endpoints else "Included span image"
                 ))
                 cards.append(
                     f'<li><a href="{relative}">Imported frame {position + 1}</a>'
-                    f' · {label}</li>'
+                    f' · {frame_label}</li>'
                 )
             if len(record["frames"]) != len(chosen):
                 raise ValueError("Local study image positions changed during full-span export.")
@@ -238,7 +240,7 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
                 '<meta http-equiv="Content-Security-Policy" content="default-src '
                 "&apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src &apos;self&apos;; "
                 'base-uri &apos;none&apos;; form-action &apos;none&apos;">'
-                f'<title>Capsule Review {label.lower()} evidence</title>'
+                f'<title>Capsule Review {kind_label.lower()} evidence</title>'
                 '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:900px;'
                 'margin:35px auto;padding:0 24px;color:#16353c}li{margin:6px 0}'
                 'a{color:#075f65}small{color:#516970}</style></head><body>'
@@ -258,13 +260,14 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
             archive.writestr("index.html", html_page)
             metadata = json.dumps(record, indent=2, ensure_ascii=False)
             if len(metadata.encode('utf-8')) > MAX_MANIFEST_BYTES:
-                raise ValueError(f'{label} metadata exceeds its verification limit.')
+                raise ValueError(f'{kind_label} metadata exceeds its verification limit.')
             archive.writestr("evidence.json", metadata)
         # Independently reopen and checksum the *actual ZIP bytes* before serving.
         verifier = verify_saved_evidence if saved_only else verify_full_span_evidence
         return verifier(output, complete)
     except Exception:
-        output.unlink(missing_ok=True)
+        if created_output:
+            output.unlink(missing_ok=True)
         raise
 
 
