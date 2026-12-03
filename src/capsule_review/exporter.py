@@ -8,12 +8,16 @@ import json
 import zipfile
 
 from . import __version__
-from .importer import now
+from .importer import MAX_NORMALIZED_IMAGE_BYTES, now
 from .store import Store
 from .suggestion_evidence import snapshot_suggestions
 
 MAX_EXPORT_FRAMES = 250
+MAX_EXPORT_IMAGE_BYTES = MAX_NORMALIZED_IMAGE_BYTES
 MAX_EXPORT_BYTES = 128 * 1024 * 1024
+MAX_EXPORT_METADATA_BYTES = 32 * 1024 * 1024
+MAX_EXPORT_HTML_BYTES = 180 * 1024 * 1024
+MAX_EXPORT_ZIP_BYTES = 400 * 1024 * 1024
 
 
 def export_review(store: Store, study_id: str) -> bytes:
@@ -71,7 +75,7 @@ def export_review(store: Store, study_id: str) -> bytes:
     byte_total = 0
     for row in rows:
         image = store.images / study_id / f"{row['position']}.png"
-        if image.stat().st_size > MAX_EXPORT_BYTES:
+        if image.stat().st_size > MAX_EXPORT_IMAGE_BYTES:
             raise ValueError('Selected image exceeds the export image-size limit.')
         raw = image.read_bytes()
         if hashlib.sha256(raw).hexdigest() != row['display_sha256']:
@@ -153,12 +157,19 @@ h1{{font-size:36px;line-height:1.15}}h2{{font-size:20px;margin:8px 0}}article{{d
         "interval_history": interval_events,
     }
     metadata = json.dumps(manifest, indent=2, ensure_ascii=False)
-    if len(metadata.encode('utf-8')) > 32 * 1024**2:
+    metadata_bytes = metadata.encode('utf-8')
+    document_bytes = document.encode('utf-8')
+    if len(metadata_bytes) > MAX_EXPORT_METADATA_BYTES:
         raise ValueError('Review metadata exceeds the 32-MiB verification limit.')
+    if len(document_bytes) > MAX_EXPORT_HTML_BYTES:
+        raise ValueError('Review illustration exceeds the 180-MiB verification limit.')
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr('review.html', document)
-        archive.writestr('review.json', metadata)
+        archive.writestr('review.html', document_bytes)
+        archive.writestr('review.json', metadata_bytes)
         for relative, raw in images:
             archive.writestr(relative, raw)
-    return buffer.getvalue()
+    result = buffer.getvalue()
+    if len(result) > MAX_EXPORT_ZIP_BYTES:
+        raise ValueError('Review archive exceeds the 400-MiB verification limit.')
+    return result

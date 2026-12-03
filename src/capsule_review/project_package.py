@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from . import __version__
 from .detections import DetectionImport, Frame as DetectionFrame, Provenance
-from .importer import MAX_PIXELS, now, validate_filename, _remove_import_metadata
+from .importer import MAX_NORMALIZED_IMAGE_BYTES, MAX_PIXELS, now, validate_filename, _remove_import_metadata
 from .models import ModelInfo
 from .priority import METHODS, select_positions
 from .store import Store
@@ -35,7 +35,7 @@ from .store import Store
 MAX_UPLOAD_BYTES = 512 * 1024**2
 MAX_EXPANDED_BYTES = 2 * 1024**3
 MAX_JSON_BYTES = 32 * 1024**2
-MAX_IMAGE_BYTES = 96 * 1024**2  # A valid 24-MP RGB PNG can exceed the source-file cap.
+MAX_IMAGE_BYTES = MAX_NORMALIZED_IMAGE_BYTES
 MAX_THUMB_BYTES = 1024**2
 MAX_FRAMES = 25_000
 MAX_EVENTS = 100_000
