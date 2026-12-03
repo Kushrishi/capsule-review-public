@@ -6,6 +6,7 @@ study and remaps database IDs while retaining imported provenance and history.
 """
 from __future__ import annotations
 
+import errno
 import hashlib
 import io
 import json
@@ -38,6 +39,7 @@ MAX_IMAGE_BYTES = 96 * 1024**2  # A valid 24-MP RGB PNG can exceed the source-fi
 MAX_THUMB_BYTES = 1024**2
 MAX_FRAMES = 25_000
 MAX_EVENTS = 100_000
+SPACE_RESERVE_BYTES = 16 * 1024**2
 RECEIPT_NAME = "project-receipt.json"
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Id = Annotated[int, Field(gt=0, le=2**63 - 1)]
@@ -290,6 +292,13 @@ def _read_file(path, limit):
     return raw
 
 
+def _require_space(path, required_bytes):
+    # This is a best-effort preflight, not a reservation: another process can
+    # consume space later. Existing failure cleanup must still remain in place.
+    if shutil.disk_usage(path).free < required_bytes + SPACE_RESERVE_BYTES:
+        raise OSError(errno.ENOSPC, "Not enough free space to transfer this project safely.")
+
+
 def _image(raw, frame, thumbnail=False):
     digest = frame.thumbnail_sha256 if thumbnail else frame.display_sha256
     size = frame.thumbnail_bytes if thumbnail else frame.image_bytes
@@ -369,11 +378,17 @@ def _verified(path, staging=None, expected_sha256=None):
                                                for f in project.frames for ext in ("png", "jpg")}
                 if set(names) != expected:
                     raise ValueError("Project has missing or unexpected archive members.")
+                if staging is not None:
+                    # Include metadata in the estimate for the database/receipt,
+                    # even though only image members are extracted verbatim.
+                    _require_space(staging, total)
                 for frame in project.frames:
                     for ext, thumb, limit in (("png", False, MAX_IMAGE_BYTES), ("jpg", True, MAX_THUMB_BYTES)):
                         name = f"images/{frame.position}.{ext}"
                         if archive.getinfo(name).file_size > limit:
                             raise ValueError("Project image exceeds its size limit.")
+                        if staging is not None:
+                            _require_space(staging, archive.getinfo(name).file_size)
                         raw = archive.read(name)
                         _image(raw, frame, thumb)
                         if staging is not None:
@@ -479,6 +494,7 @@ def _export_project(store, study_id, destination, queue):
                 expanded += len(png) + len(jpg)
                 if expanded > MAX_EXPANDED_BYTES:
                     raise ValueError("Expanded project exceeds 2 GiB.")
+                _require_space(Path(temporary), len(png) + len(jpg))
                 archive.writestr(f"images/{frame['position']}.png", png)
                 archive.writestr(f"images/{frame['position']}.jpg", jpg)
                 if staged.stat().st_size > MAX_UPLOAD_BYTES:
@@ -493,6 +509,7 @@ def _export_project(store, study_id, destination, queue):
             raw = project.model_dump_json().encode()
             if len(raw) > MAX_JSON_BYTES:
                 raise ValueError("Project metadata exceeds 32 MiB.")
+            _require_space(Path(temporary), len(raw))
             archive.writestr("project.json", raw, compress_type=zipfile.ZIP_DEFLATED)
         del png, jpg  # Release the last media buffers before the independent readback.
         summary = inspect_project(staged)
@@ -560,8 +577,7 @@ def import_project(store: Store, path: Path, expected_sha256: str | None = None)
     try:
         (temporary / ".import-pending").write_text(study_id)
         project, summary = _verified(Path(path), temporary, expected_sha256)
-        if shutil.disk_usage(store.root).free < 16 * 1024**2:
-            raise OSError("Insufficient workspace space to publish the project.")
+        _require_space(store.root, 0)
         temporary.rename(destination)
         with store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
