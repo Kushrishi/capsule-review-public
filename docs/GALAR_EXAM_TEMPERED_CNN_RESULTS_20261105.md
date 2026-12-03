@@ -61,7 +61,7 @@ There were **two receipt-writing interruptions** after some complete training/in
 
 The **private** 949,542-byte, 26-file research archive has SHA-256 `9dd1cca41d07299191cd867886ddfa7c1d84d8b188a9ff349b8067ca541f1ea1` and was saved in the user's access-controlled Library. It holds fitting/replay scripts, receipts, the 8 checkpoints and 8 prediction arrays, an individual source-record/label manifest and source-dependency hashes; **no original medical PNG or cached image pixel tensor**. The temporary rescaled-image bank was deleted after packaging; original source-image archives remain separate private dependencies.
 
-Public Git contains only the [source-free weighting and split implementation](../src/capsule_review/exam_balance.py), its [synthetic tests](../tests/test_exam_balance.py), the [auditable aggregate](../experiments/galar-exam-tempered-cnn-20261105/aggregate.json), and [aggregate integrity regression tests](../tests/test_exam_balance_record.py). No private per-frame score, label or checkpoint is promoted to Git or the viewer.
+Public Git contains only the [source-free weighting and split implementation](../src/capsule_review/exam_balance.py), its [synthetic tests](../tests/research/test_exam_balance.py), the [auditable aggregate](../experiments/galar-exam-tempered-cnn-20261105/aggregate.json), and [aggregate integrity regression tests](../tests/research/test_exam_balance_record.py). No private per-frame score, label or checkpoint is promoted to Git or the viewer.
 
 ## Scientific decision and next highest-value task
 

@@ -181,7 +181,7 @@ Automated process/HTTP tests:
 
 ```sh
 python -m pip install -e '.[dev,desktop]'
-python -m pytest -q tests/test_desktop.py
+python -m pytest -q tests/product/test_desktop.py
 ```
 
 These exercise authenticated startup, denied reads/writes without a session,
@@ -196,15 +196,15 @@ window and checks persisted review data. The second invocation kills the backend
 and checks that the production window supervisor reports the failure:
 
 ```sh
-python tests/desktop_gui_smoke.py
-python tests/desktop_gui_smoke.py --kill-backend
+python -m tests.desktop.desktop_gui_smoke
+python -m tests.desktop.desktop_gui_smoke --kill-backend
 ```
 
 For a displayless Linux test environment only:
 
 ```sh
-QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python tests/desktop_gui_smoke.py
-QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python tests/desktop_gui_smoke.py --kill-backend
+QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python -m tests.desktop.desktop_gui_smoke
+QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python -m tests.desktop.desktop_gui_smoke --kill-backend
 ```
 
 The native save picker is replaced with a temporary generated-output path by that
@@ -263,10 +263,10 @@ that run; this is not a GUI interaction or end-to-end image latency measurement.
 Reproduce generated-data measurements on Linux, one fresh process per size:
 
 ```sh
-python tests/desktop_import_benchmark.py --frames 1000
-python tests/desktop_import_benchmark.py --frames 12000
-python tests/desktop_import_benchmark.py --frames 3000 --desktop
-python -m pytest -q tests/test_desktop_folder_import.py
+python -m tests.desktop.desktop_import_benchmark --frames 1000
+python -m tests.desktop.desktop_import_benchmark --frames 12000
+python -m tests.desktop.desktop_import_benchmark --frames 3000 --desktop
+python -m pytest -q tests/product/test_desktop_folder_import.py
 ```
 
 The folder-import native smoke adds the real desktop selection IPC, authenticated
@@ -276,7 +276,7 @@ requests during that large-study navigation. The native picker result is stubbed
 with a generated folder, so human picker interaction remains unverified:
 
 ```sh
-QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python tests/desktop_gui_smoke.py --folder-import
+QT_API=pyqt6 QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 python -m tests.desktop.desktop_gui_smoke --folder-import
 ```
 
 Windows/macOS native picking, permissions/reparse points, platform-specific disk
@@ -304,7 +304,7 @@ remain unchanged. It can also be started with **Run workflow** in GitHub Actions
 
 Process/API tests cover package/entrypoint startup, authenticated loopback access,
 workspace locking, persistence, folder jobs, cancellation, process-kill recovery,
-annotations and exports. The separate `tests/macos_desktop_smoke.py` invokes the
+annotations and exports. The separate `tests/desktop/macos_desktop_smoke.py` invokes the
 production launcher with real AppKit/WKWebView: a visible native window, session
 bootstrap, 64 generated frames, native selection IPC, last-frame navigation,
 notes, blob review download, authenticated full-span download and window shutdown.
@@ -317,8 +317,8 @@ success. No screenshots or generated examinations are published as CI artifacts.
 To repeat the native test on a Mac after installing the desktop/test extras:
 
 ```sh
-python tests/macos_desktop_smoke.py
-python tests/macos_desktop_smoke.py --kill-backend
+python -m tests.desktop.macos_desktop_smoke
+python -m tests.desktop.macos_desktop_smoke --kill-backend
 ```
 
 Final physical-Mac check (generated images only):
@@ -395,9 +395,9 @@ Once the API confirms a saved revision, the three summary refreshes share a two-
 
 Close negotiation uses native-to-page calls, with no JavaScript/Python bridge or filesystem API. Native replies are bounded to two seconds; a choice expires after two minutes and leaves the window open. If the web engine stops replying, close is rejected rather than silently discarding the draft. Only one native call may remain outstanding. If it later returns, another close attempt first confirms cleanup of the expired request, then starts a fresh request; its late reply cannot authorize closing. A permanently stalled engine may require an operating-system force quit; unsaved text cannot be recovered after a force quit, process kill, power loss or backend failure. Signals/backend failure still use the existing forced shutdown and import recovery. This protects ordinary native close, not crash recovery of unsaved drafts.
 
-`python tests/desktop_close_smoke.py` and `python tests/desktop_close_smoke.py --discard` exercise genuine native close events, generated draft choices, revision conflict, save failure/timeout, persistence and workspace reopening. They use Qt on Linux or Cocoa/WKWebView on macOS. Automated choices are not a physical-user usability test.
+`python -m tests.desktop.desktop_close_smoke` and `python -m tests.desktop.desktop_close_smoke --discard` exercise genuine native close events, generated draft choices, revision conflict, save failure/timeout, persistence and workspace reopening. They use Qt on Linux or Cocoa/WKWebView on macOS. Automated choices are not a physical-user usability test.
 
-`python tests/browser_close_recovery.py` exercises real localhost HTTP and Chromium with each stalled summary endpoint, late replies, the next edit/save and failed PUTs. The native smoke also accepts `--stall-refresh saved`, `--stall-refresh review-activity` and `--stall-refresh library`; macOS CI runs all three. Controller unit tests separately cover late request, poll and consume replies and stalled cleanup. A browser pass does not establish native-platform qualification.
+`python -m tests.browser.browser_close_recovery` exercises real localhost HTTP and Chromium with each stalled summary endpoint, late replies, the next edit/save and failed PUTs. The native smoke also accepts `--stall-refresh saved`, `--stall-refresh review-activity` and `--stall-refresh library`; macOS CI runs all three. Controller unit tests separately cover late request, poll and consume replies and stalled cleanup. A browser pass does not establish native-platform qualification.
 ## Keyboard focus
 
-Tab to the frame image (or use the skip-to-viewer link) for Left/Right, B and Space frame actions. Focused buttons and links keep their native Enter/Space behaviour; text, select and content-editable fields keep editing keys. Open dialogs suppress frame shortcuts. Ctrl/Cmd+S still saves the frame outside a dialog. `tests/browser_smoke.py` uses actual Chromium key input; `tests/desktop_keyboard_smoke.py` uses genuine Qt or Cocoa key events and checks trusted DOM input. This is targeted regression coverage, not an accessibility certification or a physical-Mac usability sign-off.
+Tab to the frame image (or use the skip-to-viewer link) for Left/Right, B and Space frame actions. Focused buttons and links keep their native Enter/Space behaviour; text, select and content-editable fields keep editing keys. Open dialogs suppress frame shortcuts. Ctrl/Cmd+S still saves the frame outside a dialog. `tests/browser/browser_smoke.py` uses actual Chromium key input; `tests/desktop/desktop_keyboard_smoke.py` uses genuine Qt or Cocoa key events and checks trusted DOM input. This is targeted regression coverage, not an accessibility certification or a physical-Mac usability sign-off.

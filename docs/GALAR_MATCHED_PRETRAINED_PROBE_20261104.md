@@ -49,7 +49,7 @@ The strongest next model-development question is whether **greater diversity of 
 
 - [Full public non-identifying aggregate](../experiments/galar-matched-pretrained-probe-20261104/aggregate.json) includes every examination and all four reference models, including losses.
 - [Reproducible probe implementation](../scripts/matched_pretrained_probe.py) validates the original feature bank and prior CNN reference package, enforces examination exclusion and saves fitted coefficients/predictions to a **private, non-repository directory**. It does not contain the original medical data.
-- [Synthetic isolation tests](../tests/test_matched_pretrained_probe_synthetic.py) and [aggregate regression tests](../tests/test_matched_pretrained_probe_record.py) run without the original clinical images.
+- [Synthetic isolation tests](../tests/research/test_matched_pretrained_probe_synthetic.py) and [aggregate regression tests](../tests/research/test_matched_pretrained_probe_record.py) run without the original clinical images.
 - The **private** package contains all three fitted scalers/linear probes, 1,536 source-associated predictions, audit receipts and independent replay, with SHA256 verification. Its image-derived features and labels are **never** part of public GitHub.
 - The archived feature cache, original pretrained weights provenance and previous private CNN comparison are separate provenance dependencies; the newly created archive is not a copy of the full source-image archive.
 

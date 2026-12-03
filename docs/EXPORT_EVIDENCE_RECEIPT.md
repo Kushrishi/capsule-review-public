@@ -51,7 +51,7 @@ A public-only synthetic end-to-end test creates a real local application study, 
 
 Run:
 
-    python -m pytest -q tests/test_evidence_receipt.py tests/test_interval_evidence.py tests/test_interval_evidence_export_integration.py
+    python -m pytest -q tests/product/test_evidence_receipt.py tests/product/test_interval_evidence.py tests/product/test_interval_evidence_export_integration.py
 
 The same tests run in standard public CI on Python 3.11, 3.12 and 3.13, and the browser/local-model test continues to guard the actual viewer.
 

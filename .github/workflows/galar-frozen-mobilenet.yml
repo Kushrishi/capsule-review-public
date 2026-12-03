@@ -6,8 +6,8 @@ on:
       - 'docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json'
       - 'scripts/galar_frozen_mobilenet_cv.py'
       - 'scripts/verify_galar_frozen_mobilenet_cv.py'
-      - 'tests/test_galar_frozen_mobilenet_cv.py'
-      - 'tests/test_galar_frozen_mobilenet_cv_record.py'
+      - 'tests/research/test_galar_frozen_mobilenet_cv.py'
+      - 'tests/research/test_galar_frozen_mobilenet_cv_record.py'
       - '.github/workflows/galar-frozen-mobilenet.yml'
 permissions:
   contents: read
@@ -25,6 +25,6 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' 'torchvision>=0.24,<0.26'
           python -m pip install -e '.[dev]' 'scikit-learn>=1.5,<2'
       - name: Synthetic source-integrity, fold-separation and aggregate-regression tests
-        run: python -m pytest -q tests/test_galar_frozen_mobilenet_cv.py tests/test_galar_frozen_mobilenet_cv_record.py
+        run: python -m pytest -q tests/research/test_galar_frozen_mobilenet_cv.py tests/research/test_galar_frozen_mobilenet_cv_record.py
       - name: Static Python source syntax checks
         run: python -m py_compile scripts/galar_frozen_mobilenet_cv.py scripts/verify_galar_frozen_mobilenet_cv.py

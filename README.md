@@ -58,8 +58,10 @@ At 10%, unrestricted highest-score ranking retrieved **305 blood-positive images
 | Primary outcome and frozen commitments | [Locked 11–20 report](docs/GALAR_UNSEEN_11_20_RESULTS.md) |
 | Active scientific decision and next evidence gate | [Status](docs/PROJECT_STATUS.md) · [Plan](docs/ROADMAP.md) |
 | Dated reproducibility material | `docs/` · `experiments/` · `scripts/` |
-| Synthetic and application tests | `tests/` |
+| Application tests | `tests/product/` |
+| Research tests and record checks | `tests/research/` |
+| Browser and native desktop checks | `tests/browser/` · `tests/desktop/` |
 
-Historical protocols, failed experiments and aggregate results are retained for auditability. They should not be mistaken for active model recommendations.
+Historical protocols, failed experiments and aggregate results are retained for auditability. They should not be mistaken for active model recommendations. Commands in dated reports and archived workflows refer to their recorded source revision.
 
-For development checks, install `python -m pip install -e '.[dev]'` and run `python -m pytest -q`.
+For development checks, install `python -m pip install -e '.[dev]'` and run `python -m pytest -q`. Run the browser smoke check with `python -m tests.browser.browser_smoke`.

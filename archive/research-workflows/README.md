@@ -8,7 +8,7 @@ They are **historical research, acquisition, or source-index recipes**, not part
 
 ## Byte-for-byte provenance
 
-Every archived file retains its original Git blob SHA-1. `tests/test_workflow_archive.py` independently verifies Git blob hashes and the live workflow allowlist.
+Every archived file retains its original Git blob SHA-1. `tests/product/test_workflow_archive.py` independently verifies Git blob hashes and the live workflow allowlist.
 
 | Archived YAML | Original Git blob SHA-1 |
 | --- | --- |

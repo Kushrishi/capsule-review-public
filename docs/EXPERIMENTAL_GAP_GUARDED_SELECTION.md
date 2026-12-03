@@ -95,16 +95,16 @@ method menu. The comparison shows raw score sums beside omission measures. The
 default remains `score_bin`; all five pre-existing methods preserve their
 algorithms and ordering. Saved projects retain and reproduce the new method.
 
-`tests/test_optimal_gap_guarded.py` compares the actual implementation against
+`tests/product/test_optimal_gap_guarded.py` compares the actual implementation against
 exhaustive enumeration of all small subsets, including tie rules, tiny/subnormal
 scores and constrained-class counterexamples. It checks all 4,560 workloads for
 N=1..95, a 200,000-position sequence, label-blind API behavior and project
-save/inspect/reopen. `tests/browser_guarded_optimizer.py` demonstrates the joint
+save/inspect/reopen. `tests/browser/browser_guarded_optimizer.py` demonstrates the joint
 example and method-preserving project transfer in a real browser.
 
 ```bash
-python -m pytest -q tests/test_optimal_gap_guarded.py tests/test_gap_guarded.py
-python tests/browser_guarded_optimizer.py
+python -m pytest -q tests/product/test_optimal_gap_guarded.py tests/product/test_gap_guarded.py
+python -m tests.browser.browser_guarded_optimizer
 ```
 
 This is a new exact implementation in Capsule, using standard dynamic
@@ -113,13 +113,13 @@ improvement, reference-standard qualification or R1/R2 arm acceptance is claimed
 
 ## Engineering verification
 
-`tests/test_gap_guarded.py` covers all K for N=1..95 (4,560 deterministic workload pairs), constant scores, clustered scores, invalid values, an artificially hidden positive interval, exact-K read-only API behavior, annotation/reviewer immutability, and a 200,000-position performance-sized case. The standard browser/local-model smoke tests additionally select the fifth method and verify the equal-workload comparison renders correctly. The existing `unseen_evaluation.LOCKED_METHODS` remains the **exact original four**; no new policy is permitted in replay of the November 4 Galar commitment.
+`tests/product/test_gap_guarded.py` covers all K for N=1..95 (4,560 deterministic workload pairs), constant scores, clustered scores, invalid values, an artificially hidden positive interval, exact-K read-only API behavior, annotation/reviewer immutability, and a 200,000-position performance-sized case. The standard browser/local-model smoke tests additionally select the fifth method and verify the equal-workload comparison renders correctly. The existing `unseen_evaluation.LOCKED_METHODS` remains the **exact original four**; no new policy is permitted in replay of the November 4 Galar commitment.
 
 Run engineering tests, not a medical assessment:
 
 ```bash
 python -m pip install -e '.[dev]'
-python -m pytest -q tests/test_gap_guarded.py tests/test_priority.py tests/test_priority_comparison.py tests/test_unseen_galar_synthetic_end_to_end.py
+python -m pytest -q tests/product/test_gap_guarded.py tests/product/test_priority.py tests/product/test_priority_comparison.py tests/research/test_unseen_galar_synthetic_end_to_end.py
 ```
 
 ## Scientific next step, **not performed here**

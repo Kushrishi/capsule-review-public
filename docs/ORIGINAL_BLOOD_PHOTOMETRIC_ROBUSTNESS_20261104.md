@@ -41,8 +41,8 @@ The candidate checkpoint SHA-256 is `16dff266f242d3bce7a510a0f13f158500776bd2f9e
 
 - [`src/capsule_review/photo_robustness.py`](../src/capsule_review/photo_robustness.py) implements the exact seed-isolated tensor augmentation and fixed deterministic stress-test transformations, without using labels, notes or private images.
 - [`scripts/train_blood_photo_candidate.py`](../scripts/train_blood_photo_candidate.py) verifies every fitting PNG against the private original manifest, runs the fixed 8-epoch recipe and saves its checkpoint **only under an explicitly supplied private directory**. It never downloads data, selects a model on the evaluated examinations or touches the reserved cohorts.
-- [`tests/test_photo_robustness.py`](../tests/test_photo_robustness.py) exercises seed determinism, RGB tensor boundaries, gradients, malformed input rejection, manifest identity failure and a synthetic one-epoch training smoke.
-- [`tests/test_photo_robustness_record.py`](../tests/test_photo_robustness_record.py) validates the public aggregate, source-boundary flags and **negative transfer in exam 27**.
+- [`tests/test_photo_robustness.py`](../tests/research/test_photo_robustness.py) exercises seed determinism, RGB tensor boundaries, gradients, malformed input rejection, manifest identity failure and a synthetic one-epoch training smoke.
+- [`tests/test_photo_robustness_record.py`](../tests/research/test_photo_robustness_record.py) validates the public aggregate, source-boundary flags and **negative transfer in exam 27**.
 
 The private exact experiment ran with original model preprocessing and verified source PNG hashes. This public source is a reusable training implementation; the private archive preserves the precise run script, original checkpoint and provenance, per-exam aggregate, perturbation output and run log.
 

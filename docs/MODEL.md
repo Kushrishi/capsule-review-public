@@ -91,7 +91,7 @@ The predictor checks stored image and model hashes. Exact training-image overlap
 
 ```bash
 python -m pytest -q
-python tests/browser_smoke.py --with-test-model
+python -m tests.browser.browser_smoke --with-test-model
 ```
 
 The model tests actually optimize neural-network weights and exercise prediction persistence using geometric fixtures. They do not establish endoscopy accuracy. Synthetic models require an explicit test flag and cannot be run on examinations marked as real. No test-model checkpoint is bundled as a medical model.

@@ -64,6 +64,6 @@ Only after defensible ground-truth semantics, provenance and cohort separation a
 - [Current decision and limitations](PROJECT_STATUS.md) · [active research plan](ROADMAP.md)
 - [Frozen 11–20 contract](GALAR_UNSEEN_11_20_EVALUATION_LOCK.json) · [complete primary report](GALAR_UNSEEN_11_20_RESULTS.md) · [public aggregate](../experiments/galar-unseen-11-20-20261104/aggregate.json)
 - [Later controlled representation result](FROZEN_REPRESENTATION_SHORT_EVENT_RESULTS_20261109.md) · [independent replay](REPRESENTATION_TRANSFER_ERROR_PERSISTENCE_20261109.md)
-- [Public source tests](../tests/test_priority.py) · [verification guide](VERIFICATION.md) · [`scripts/project_status.py`](../scripts/project_status.py)
+- [Public source tests](../tests/product/test_priority.py) · [verification guide](VERIFICATION.md) · [`scripts/project_status.py`](../scripts/project_status.py)
 
 This synthesis is a map to the original, immutable experimental reports, not an invitation to modify historical outcomes or merge incompatible evaluation populations.

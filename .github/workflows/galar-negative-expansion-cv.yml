@@ -10,8 +10,8 @@ on:
       - 'scripts/compare_galar_negative_expansion.py'
       - 'scripts/verify_galar_negative_expansion_cv.py'
       - 'scripts/verify_galar_negative_expansion_pixels.py'
-      - 'tests/test_galar_negative_expansion_record.py'
-      - 'tests/test_galar_negative_expansion_training.py'
+      - 'tests/research/test_galar_negative_expansion_record.py'
+      - 'tests/research/test_galar_negative_expansion_training.py'
       - 'experiments/galar-negative-expansion-cv-2026-11-02/**'
   workflow_dispatch:
 permissions:
@@ -48,5 +48,5 @@ jobs:
           PY
       - name: Check training-source isolation and image-free synthetic model behavior
         run: |
-          python -m pytest -q tests/test_galar_negative_expansion_record.py tests/test_galar_negative_expansion_training.py
+          python -m pytest -q tests/research/test_galar_negative_expansion_record.py tests/research/test_galar_negative_expansion_training.py
           python -m py_compile scripts/galar_negative_expansion_cv.py scripts/compare_galar_negative_expansion.py scripts/verify_galar_negative_expansion_cv.py scripts/verify_galar_negative_expansion_pixels.py

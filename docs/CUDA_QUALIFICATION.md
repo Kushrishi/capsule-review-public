@@ -67,7 +67,7 @@ cd /opt/capsule-review
 git rev-parse HEAD > /tmp/capsule-cuda-revision.txt
 python -m pip install -e '.[dev,spatial]'
 python -m pip freeze > /tmp/capsule-cuda-environment.txt
-CAPSULE_REQUIRE_ISOLATION=1 python -m pytest -q tests/test_spatial_executor_security.py tests/test_cuda_qualification.py
+CAPSULE_REQUIRE_ISOLATION=1 python -m pytest -q tests/research/test_spatial_executor_security.py tests/research/test_cuda_qualification.py
 python -m capsule_review.cuda_qualification --output /tmp/capsule-cuda-qualification --timeout 1800
 ```
 
