@@ -1,7 +1,7 @@
-"""Real UI + FastAPI TestClient; browser networking is replaced with in-process delivery.
+"""Exercise the real UI over localhost, with optional in-process delivery.
 
-This tests UI logic, DOM/rendering and API behaviour, not a deployed/localhost
-browser session, CSP enforcement, or the transport security of a real browser origin.
+The in-process option replaces browser networking with FastAPI TestClient and
+does not verify localhost transport or the security policy of a real origin.
 """
 from pathlib import Path
 import argparse, json, socket, subprocess, sys, time, zipfile, tempfile
@@ -395,6 +395,87 @@ with sync_playwright() as p:
     page.locator('#jumpInput').press('Tab')
     wait_for_js(page, "document.getElementById('jumpInput').value === '3' && document.getElementById('sourceStep').hidden")
     checks.append('Browser flags the exceptional source step without warning at each regular +5 step')
+    # Imported deterministic suggestions exercise editing without training a
+    # model or using medical images. A delayed save must lock every label action.
+    wait_for_js(page, "!state.busy && !state.switching && !state.saving")
+    current_id = page.evaluate('state.study.id')
+    current_manifest = client.get('/api/studies/' + current_id + '/manifest').json()
+    copy_fixture = {
+        'schema_version': 1, 'study_id': current_id,
+        'model': {'name': 'Generated label-copy fixture (not AI)', 'version': 'fixture-1',
+                  'run_id': 'label-copy-fixture'},
+        'predictions': [{'position': frame['position'], 'image_sha256': frame['source_sha256'],
+                         'label': 'Fixture label', 'score': 0.5}
+                        for frame in current_manifest['frames']],
+    }
+    page.locator('#predictionFile').set_input_files({
+        'name': 'label-copy-fixture.json', 'mimeType': 'application/json',
+        'buffer': json.dumps(copy_fixture).encode(),
+    })
+    wait_for_js(page, "!state.modelBusy && !state.busy && document.querySelector('#predictions button')")
+    copy_label = page.get_by_role('button', name='Use as reviewer label', exact=True)
+    page.locator('#reviewLabel').fill('Label submitted before response')
+    held_saves = []
+    def hold_save(route):
+        held_saves.append(route)
+    page.route('**/frames/*/review', hold_save)
+    page.locator('#saveBtn').click()
+    wait_for_js(page, 'state.saving')
+    assert copy_label.is_disabled()
+    # A disabled native button ignores activation and cannot alter the payload
+    # after the PUT has been captured. Real editing resumes after acknowledgement.
+    copy_label.evaluate('(button) => button.click()')
+    assert page.locator('#reviewLabel').input_value() == 'Label submitted before response'
+    deadline = time.monotonic() + 6
+    while not held_saves and time.monotonic() < deadline:
+        page.wait_for_timeout(50)
+    assert held_saves, 'Review save was not intercepted'
+    held_saves[0].continue_()
+    page.unroute('**/frames/*/review', hold_save)
+    wait_for_js(page, '!state.saving && !state.dirty')
+    position = page.evaluate('state.frame.position')
+    stored = client.get(f'/api/studies/{current_id}/frames/{position}').json()['review']
+    assert stored['label'] == page.locator('#reviewLabel').input_value() == 'Label submitted before response'
+    assert copy_label.is_enabled()
+    copy_label.click()
+    assert page.locator('#reviewLabel').input_value() == 'Fixture label'
+    assert page.evaluate('state.dirty') is True
+    page.locator('#saveBtn').click()
+    wait_for_js(page, '!state.saving && !state.dirty')
+    assert client.get(f'/api/studies/{current_id}/frames/{position}').json()['review']['label'] == 'Fixture label'
+    checks.append('Prediction label actions stay locked during save and create a persisted draft after acknowledgement')
+    held_frames = []
+    def hold_frame(route):
+        held_frames.append(route)
+    next_frame = position + 1
+    frame_route = f'**/frames/{next_frame}'
+    page.route(frame_route, hold_frame)
+    page.locator('#nextBtn').click()
+    wait_for_js(page, 'state.busy')
+    assert copy_label.is_disabled()
+    copy_label.evaluate('(button) => button.click()')
+    assert page.evaluate('state.dirty') is False
+    deadline = time.monotonic() + 6
+    while not held_frames and time.monotonic() < deadline:
+        page.wait_for_timeout(50)
+    assert held_frames, 'Frame navigation was not intercepted'
+    held_frames[0].continue_()
+    page.unroute(frame_route, hold_frame)
+    wait_for_js(page, f'state.frame.position === {next_frame} && !state.busy')
+    assert page.locator('#reviewLabel').input_value() == ''
+    assert copy_label.is_enabled()
+    assert client.get(f'/api/studies/{current_id}/frames/{position}').json()['review']['label'] == 'Fixture label'
+    assert client.get(f'/api/studies/{current_id}/frames/{next_frame}').json()['review']['label'] == ''
+    checks.append('Prediction label actions stay locked while switching frames and preserve each frame review')
+    page.locator('#speed').select_option('1')
+    page.locator('#playBtn').click()
+    wait_for_js(page, 'state.playing && !state.busy')
+    copy_label.click()
+    assert page.evaluate('state.playing') is False
+    assert page.evaluate('state.dirty') is True
+    page.locator('#saveBtn').click()
+    wait_for_js(page, '!state.saving && !state.dirty')
+    checks.append('Applying a prediction label pauses playback for explicit review')
     if args.with_test_model:
         from test_baseline_data import make_dataset
         from capsule_review.baseline_data import prepare_manifest
