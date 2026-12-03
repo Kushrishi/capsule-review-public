@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-AGG = ROOT / "experiments" / "galar23-full-span-real-pixel-replay-2026-11-03" / "aggregate.json"
-REPORT = ROOT / "docs" / "GALAR23_FULL_SPAN_REAL_PIXEL_REPLAY.md"
+AGG = ROOT / "research/experiments" / "galar23-full-span-real-pixel-replay-2026-11-03" / "aggregate.json"
+REPORT = ROOT / "research/docs" / "GALAR23_FULL_SPAN_REAL_PIXEL_REPLAY.md"
 
 
 def test_real_image_retention_counts_are_consistent_with_frozen_selection():

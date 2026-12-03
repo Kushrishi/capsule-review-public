@@ -2,7 +2,7 @@
 
 **November 6, 2026. Executed source qualification and annotation assessment; no additional clinical images, CNN inference, training or performance estimate.**
 
-[Contract frozen before assessment](BENCHMARK_EXPANSION_CONTRACT_20261106.md) · [Results](../experiments/benchmark-source-qualification-20261106/) · [Offline assessment code](../scripts/assess_benchmark_sources.py)
+[Contract frozen before assessment](BENCHMARK_EXPANSION_CONTRACT_20261106.md) · [Results](../experiments/benchmark-source-qualification-20261106/) · [Offline assessment code](../../scripts/assess_benchmark_sources.py)
 
 ## Decision
 

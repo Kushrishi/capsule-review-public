@@ -15,9 +15,9 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCKED = ROOT / "experiments/galar-unseen-11-20-20261104/aggregate.json"
-DEVELOPMENT = ROOT / "experiments/galar-matched-pretrained-probe-20261104/aggregate.json"
-EXAM_BALANCED = ROOT / "experiments/galar-exam-tempered-cnn-20261105/aggregate.json"
+LOCKED = ROOT / "research/experiments/galar-unseen-11-20-20261104/aggregate.json"
+DEVELOPMENT = ROOT / "research/experiments/galar-matched-pretrained-probe-20261104/aggregate.json"
+EXAM_BALANCED = ROOT / "research/experiments/galar-exam-tempered-cnn-20261105/aggregate.json"
 
 
 def load(path: Path) -> dict:
@@ -146,7 +146,7 @@ def summarize(locked: dict, development: dict, balanced: dict | None = None) -> 
         "reserved_galar_61_80": "labels not interpreted or used for model development or evaluation",
         "reserved_galar_61_80_access_disclosure": (
             "An earlier archive-wide CRC check decompressed reserved CSV bytes without interpreting labels. "
-            "See docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed."
+            "See research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed."
         ),
         "next_gate": "obtain authenticated patient/device grouping and diverse positive examinations before another model study",
     }

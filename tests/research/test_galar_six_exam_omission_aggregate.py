@@ -9,9 +9,9 @@ import json
 
 
 ROOT = Path(__file__).resolve().parents[2]
-AUDIT = ROOT / "experiments/galar-six-exam-omission-2026-11-03/aggregate.json"
-OLDER = ROOT / "experiments/galar-priority-score-2026-11-03/aggregate.json"
-REPORT = ROOT / "docs/GALAR_SIX_EXAM_OMISSION_SPAN_RESULTS.md"
+AUDIT = ROOT / "research/experiments/galar-six-exam-omission-2026-11-03/aggregate.json"
+OLDER = ROOT / "research/experiments/galar-priority-score-2026-11-03/aggregate.json"
+REPORT = ROOT / "research/docs/GALAR_SIX_EXAM_OMISSION_SPAN_RESULTS.md"
 CASES = ("21", "23", "25", "27", "29", "30")
 METHODS = {"uniform", "score", "score_diverse", "score_bin"}
 BUDGETS = (25, 51, 128, 256, 384, 512)

@@ -4,8 +4,8 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULT = json.loads((ROOT / 'experiments/rhode-s288/sequence_selection_results.json').read_text())
-SPEC = json.loads((ROOT / 'docs/SEQUENCE_SELECTION_SPEC.json').read_text())
+RESULT = json.loads((ROOT / 'research/experiments/rhode-s288/sequence_selection_results.json').read_text())
+SPEC = json.loads((ROOT / 'research/docs/SEQUENCE_SELECTION_SPEC.json').read_text())
 
 
 def test_real_results_identity_and_scope():

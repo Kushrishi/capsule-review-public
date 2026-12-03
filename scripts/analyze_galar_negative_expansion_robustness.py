@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = ROOT / "experiments/galar-negative-expansion-cv-2026-11-02/paired_comparison.json"
+DEFAULT_INPUT = ROOT / "research/experiments/galar-negative-expansion-cv-2026-11-02/paired_comparison.json"
 ORIGINAL_EVALUATED = (1, 2, 3, 4, 5, 6, 7, 8, 21, 23, 25, 27, 29, 30)
 HIGH_SUPPORT = (1, 7, 25, 27, 29, 30)
 # These are the frozen model-fitting folds intersected with HIGH_SUPPORT.
@@ -121,7 +121,7 @@ def analyze(paired: dict) -> dict:
     return {
         "schema_version": 1,
         "study": "post-hoc-public-aggregate-examination-robustness-audit",
-        "source": "experiments/galar-negative-expansion-cv-2026-11-02/paired_comparison.json",
+        "source": "research/experiments/galar-negative-expansion-cv-2026-11-02/paired_comparison.json",
         "high_support_examinations": list(HIGH_SUPPORT),
         "sampled_unit": "whole previously inspected examination, not image or patient",
         "exam_level_auc_differences": {str(e): differences[e] for e in HIGH_SUPPORT},

@@ -20,7 +20,7 @@ import acquire_galar35_private as m
 def public_aggregate():
     return json.loads(
         (Path(__file__).resolve().parents[2] /
-         "experiments/galar-31-40-index-20261105/aggregate.json").read_text()
+         "research/experiments/galar-31-40-index-20261105/aggregate.json").read_text()
     )
 
 
@@ -254,7 +254,7 @@ def test_original_png_private_package_verified_without_public_artifacts(tmp_path
 def test_real_offline_preflight_does_not_require_7zip_or_network(tmp_path, monkeypatch, capsys):
     """The label/source gate is usable where archive extraction is unavailable."""
     aggregate = Path(__file__).resolve().parents[2] / (
-        "experiments/galar-31-40-index-20261105/aggregate.json"
+        "research/experiments/galar-31-40-index-20261105/aggregate.json"
     )
     fake_labels = tmp_path / "private-corrected-source-labels.zip"
     fake_labels.write_bytes(b"synthetic-test-fixture")
@@ -284,7 +284,7 @@ def test_real_offline_preflight_does_not_require_7zip_or_network(tmp_path, monke
 
 def test_acquisition_still_requires_real_7zip(tmp_path, monkeypatch):
     aggregate = Path(__file__).resolve().parents[2] / (
-        "experiments/galar-31-40-index-20261105/aggregate.json"
+        "research/experiments/galar-31-40-index-20261105/aggregate.json"
     )
     fake_labels = tmp_path / "private-corrected-source-labels.zip"
     fake_labels.write_bytes(b"synthetic-test-fixture")

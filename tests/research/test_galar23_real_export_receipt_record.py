@@ -13,7 +13,7 @@ import pytest
 from capsule_review.evidence_receipt import _position_coverage, _uniform_at_equal_workload
 
 ROOT = Path(__file__).resolve().parents[2]
-DIR = ROOT / "experiments" / "galar23-interval-real-pilot-2026-11-03"
+DIR = ROOT / "research/experiments" / "galar23-interval-real-pilot-2026-11-03"
 RECEIPT = DIR / "export_evidence_receipt.json"
 PREVIOUS = DIR / "aggregate.json"
 

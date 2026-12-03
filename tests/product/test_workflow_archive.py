@@ -48,6 +48,6 @@ def test_archived_workflows_are_byte_identical_to_the_original_git_blobs():
 
 
 def test_historical_acquisition_document_links_to_preserved_workflow():
-    doc = (ROOT / "docs" / "GALAR_21_30_ACQUISITION.md").read_text(encoding="utf-8")
+    doc = (ROOT / "research/docs" / "GALAR_21_30_ACQUISITION.md").read_text(encoding="utf-8")
     assert "../archive/research-workflows/galar-block0-acquisition.yml" in doc
     assert "../.github/workflows/galar-block0-acquisition.yml" not in doc

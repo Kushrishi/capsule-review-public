@@ -7,7 +7,7 @@ import pytest
 from scripts.audit_development_fold_readiness import audit, SOURCE
 
 ROOT=Path(__file__).resolve().parents[2]
-RECORD=ROOT/"experiments/galar-group-readiness-20261105/aggregate.json"
+RECORD=ROOT/"research/experiments/galar-group-readiness-20261105/aggregate.json"
 
 
 def test_group_audit_matches_canonical_original_selection():

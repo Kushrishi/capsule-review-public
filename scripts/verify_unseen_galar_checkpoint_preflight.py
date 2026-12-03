@@ -112,7 +112,7 @@ def main() -> int:
     parser.add_argument("--private-pilot", type=Path, required=True)
     parser.add_argument(
         "--spec", type=Path,
-        default=Path(__file__).resolve().parents[1] / "docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json",
+        default=Path(__file__).resolve().parents[1] / "research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json",
     )
     args = parser.parse_args()
     summary = audit_package(args.private_pilot, json.loads(args.spec.read_text(encoding="utf-8")))

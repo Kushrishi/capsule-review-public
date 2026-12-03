@@ -2,7 +2,7 @@
 
 No acquisition, inference, checkpoint deserialization or fitting. Output contains
 only examination aggregates. Source labels/scores never enter public Actions.
-See docs/CHRONOLOGY_CONTROL_LOCK_20261106.md for the analysis boundary.
+See research/docs/CHRONOLOGY_CONTROL_LOCK_20261106.md for the analysis boundary.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def verified_reference_scores(archive: Path):
                     or type(r["reference"]) is not int or r["reference"] not in (0, 1)):
                 raise ValueError("Unknown labels, duplicate identities or invalid reference roles.")
             identities.add(key)
-        public_old = json.loads((ROOT / "experiments/galar-exam-tempered-cnn-20261105/aggregate.json").read_text())
+        public_old = json.loads((ROOT / "research/experiments/galar-exam-tempered-cnn-20261105/aggregate.json").read_text())
         result = {arm: {} for arm in ARMS}
         for i, heldout in enumerate(HELDOUT_FOLDS, 1):
             fold = old["folds"][i - 1]

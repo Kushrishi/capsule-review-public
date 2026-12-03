@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-SUMMARY = (Path(__file__).resolve().parents[2] / "experiments"
+SUMMARY = (Path(__file__).resolve().parents[2] / "research/experiments"
            / "galar23-pixel-density-2026-11-02" / "summary.json")
 
 

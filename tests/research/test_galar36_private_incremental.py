@@ -20,7 +20,7 @@ import acquire_galar36_private_incremental as m
 
 def index():
     return json.loads((Path(__file__).resolve().parents[2] /
-        "experiments/galar-31-40-index-20261105/aggregate.json").read_text())
+        "research/experiments/galar-31-40-index-20261105/aggregate.json").read_text())
 
 
 def test_live_verified_source_36_contract_and_reused_block_ranges():

@@ -118,7 +118,7 @@ def test_bad_release_checksum_cannot_be_used(tmp_path):
 
 
 def test_saved_aggregate_is_frozen_exploratory_record():
-    p = SCRIPT.parents[1] / 'experiments/galar-v2-2026-11-01/review_budget_audit.json'
+    p = SCRIPT.parents[1] / 'research/experiments/galar-v2-2026-11-01/review_budget_audit.json'
     if not p.exists():
         pytest.skip('Aggregate has not been generated for the branch yet.')
     x = json.loads(p.read_text(encoding='utf-8'))
@@ -164,7 +164,7 @@ def test_reject_reserved_examinations_before_any_budget_calculation(tmp_path):
 
 
 def test_previous_metrics_must_match_the_frozen_audit(tmp_path):
-    p = SCRIPT.parents[1] / 'experiments/galar-v2-2026-11-01/review_budget_audit.json'
+    p = SCRIPT.parents[1] / 'research/experiments/galar-v2-2026-11-01/review_budget_audit.json'
     if not p.exists():
         pytest.skip('Aggregate has not been generated for the branch yet.')
     original = json.loads(p.read_text())
@@ -190,7 +190,7 @@ def test_previous_metrics_must_match_the_frozen_audit(tmp_path):
 
 
 def test_public_record_contains_no_individual_prediction_or_frame_identity():
-    p = SCRIPT.parents[1] / 'experiments/galar-v2-2026-11-01/review_budget_audit.json'
+    p = SCRIPT.parents[1] / 'research/experiments/galar-v2-2026-11-01/review_budget_audit.json'
     if not p.exists():
         pytest.skip('Aggregate has not been generated for the branch yet.')
     obj = json.loads(p.read_text())

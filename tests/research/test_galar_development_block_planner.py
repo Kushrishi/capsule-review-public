@@ -19,7 +19,7 @@ import plan_galar31_40_development_blocks as planner
 def official_index():
     return json.loads(
         (Path(__file__).resolve().parents[2] /
-         "experiments/galar-31-40-index-20261105/aggregate.json").read_text()
+         "research/experiments/galar-31-40-index-20261105/aggregate.json").read_text()
     )
 
 

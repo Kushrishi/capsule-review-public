@@ -15,7 +15,7 @@ Usage:
     --corrected-labels /private/20251215_Labels_Updated.zip \
     --frozen-scores /private/capsule-galar-frozen-transfer-private-repro.zip \
     --appearance-scores /private/galar-appearance-audit-private.zip \
-    --prior-aggregate experiments/galar-run-coverage-2026-11-02/aggregate.json \
+    --prior-aggregate research/experiments/galar-run-coverage-2026-11-02/aggregate.json \
     --output /private/galar-source-run-four-policy-audit.json
 
 Requires exact original SHA-256s. No image identifiers, patient metadata,

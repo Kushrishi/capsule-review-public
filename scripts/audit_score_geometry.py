@@ -43,7 +43,7 @@ def main():
     if digest(label_path)!=LABEL_SHA:raise ValueError('Corrected label archive changed.')
     result={'schema_version':1,'record_type':'frozen-score-geometry-control-development-v1',
             'contract_commit':'74d8586ebc4e626068669ee688a9dfe36f3ca4a6',
-            'contract_sha256':digest(ROOT/'docs/SCORE_GEOMETRY_CONTROL_PLAN_20261106.md'),
+            'contract_sha256':digest(ROOT/'research/docs/SCORE_GEOMETRY_CONTROL_PLAN_20261106.md'),
             'development_only':True,'new_training':False,'new_inference':False,
             'authors_61_80_opened':False,'galar_11_20_reopened':False,
             'pixel_bytes_reverified_this_analysis':False,
@@ -79,7 +79,7 @@ def main():
             raise ValueError('Incomplete source/label join.')
         labels=[int(r['blood']) for r in rows];runs=annotation_runs(labels,frames,5)
         if sum(labels)!=positives or len(runs)!=total_runs:raise ValueError('Historical denominator mismatch.')
-        historical=json.loads((ROOT/'experiments'/f'galar{exam}-full-source-2026110{5 if exam==35 else 6}'/'aggregate.json').read_text())
+        historical=json.loads((ROOT/'research/experiments'/f'galar{exam}-full-source-2026110{5 if exam==35 else 6}'/'aggregate.json').read_text())
         for old,frozen_q in zip(historical['review_results'],expected):
             if old['review_images']!=frozen_q['k'] or old['review_percent']!=frozen_q['review_percent']:
                 raise ValueError('Historical budget mismatch.')

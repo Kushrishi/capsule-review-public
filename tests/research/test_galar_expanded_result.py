@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-EXPERIMENT=ROOT/'experiments/galar-fixed-expanded-2026-11-02'
-SPEC=ROOT/'docs/GALAR_EXPANDED_FIT_SPEC.json'
+EXPERIMENT=ROOT/'research/experiments/galar-fixed-expanded-2026-11-02'
+SPEC=ROOT/'research/docs/GALAR_EXPANDED_FIT_SPEC.json'
 
 
 def read(path):
@@ -50,8 +50,8 @@ def test_frozen_spec_and_training_inputs_have_disjoint_examination_roles():
 
 def test_exam29_locked_reference_metrics_and_all_review_budgets():
     d=read(EXPERIMENT/'exam29-comparison.json')
-    plan=read(ROOT/'experiments/galar-21-30-selection/aggregate.json')
-    source=read(ROOT/'experiments/galar-21-30-source-index/verified-exam29.json')
+    plan=read(ROOT/'research/experiments/galar-21-30-selection/aggregate.json')
+    source=read(ROOT/'research/experiments/galar-21-30-source-index/verified-exam29.json')
     assert d['evaluation_examination']==29 and d['patient_independence_confirmed'] is False
     assert (d['primary_reference_images'],d['primary_reference_blood_positive'])==(512,122)
     assert (d['secondary_enriched_union_images'],d['secondary_enriched_union_blood_positive'])==(1009,372)

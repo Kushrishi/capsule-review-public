@@ -95,7 +95,7 @@ That experiment remains conditional on data qualification; it was not executed h
 
 ## Verification and reproducibility
 
-[Private-only runner](../scripts/audit_score_alignment.py) · [Reusable diagnostic](../src/capsule_review/score_alignment.py) · [Synthetic tests](../tests/research/test_score_alignment.py).
+[Private-only runner](../../scripts/audit_score_alignment.py) · [Reusable diagnostic](../../src/capsule_review/score_alignment.py) · [Synthetic tests](../../tests/research/test_score_alignment.py).
 
 The diagnostic adds no new framework, fitting method or product default. Synthetic counterexamples distinguish pure coarse-location enrichment from within-block association. A separately implemented NumPy replay imported no production selector/diagnostic and matched **288 examination/policy/budget records**, **147,456 circular offsets** and **18 macro summaries** to 1e-12. This checks score-level arithmetic, not original checkpoint re-inference or fresh medical-image verification.
 

@@ -11,7 +11,7 @@ import galar23_pixel_density as p
 
 
 def test_frozen_protocol_is_exact_original_blob():
-    spec=p.validate_protocol(Path(__file__).resolve().parents[2]/'docs'/'GALAR23_PIXEL_DENSITY_SPEC.json')
+    spec=p.validate_protocol(Path(__file__).resolve().parents[2]/'research/docs'/'GALAR23_PIXEL_DENSITY_SPEC.json')
     assert spec['locked_examination']==23
     assert spec['source_images']['block_id']==1
     assert spec['fixed_absolute_reviewer_frames']==[51,128,256,512]

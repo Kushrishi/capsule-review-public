@@ -5,8 +5,8 @@ from pathlib import Path
 import statistics
 
 ROOT = Path(__file__).resolve().parents[2]
-AGG = ROOT / 'experiments' / 'galar-exam-cv-2026-11-02' / 'aggregate.json'
-SPEC = ROOT / 'docs' / 'GALAR_EXAM_CV_SPEC.json'
+AGG = ROOT / 'research/experiments' / 'galar-exam-cv-2026-11-02' / 'aggregate.json'
+SPEC = ROOT / 'research/docs' / 'GALAR_EXAM_CV_SPEC.json'
 CODE = ROOT / 'scripts' / 'galar_exam_cv.py'
 EXAMS = {1,2,3,4,5,6,7,8,21,23,25,27,29,30}
 

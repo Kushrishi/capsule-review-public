@@ -1,6 +1,6 @@
 # Anatomy baseline
 
-The application can now train a compact convolutional model, install it locally and run it from the viewer. **The companion real-data run package now includes a model fitted on verified Galar images.** It uses 4,095 training frames and 1,024 development frames. Its measured failures and evaluation limits are recorded in [REAL_DATA.md](REAL_DATA.md). Geometric fixtures remain software tests only.
+The application can now train a compact convolutional model, install it locally and run it from the viewer. **The companion real-data run package now includes a model fitted on verified Galar images.** It uses 4,095 training frames and 1,024 development frames. Its measured failures and evaluation limits are recorded in [REAL_DATA.md](../research/docs/REAL_DATA.md). Geometric fixtures remain software tests only.
 
 This is an initial anatomical-region baseline, not a finding detector. The original product goal—reviewing potentially important intervals—still requires a separate model and evaluation. Building this baseline establishes a real training-to-viewer path first.
 
@@ -16,7 +16,7 @@ CPU is the default. CUDA or Apple MPS is used only when explicitly requested and
 
 ## Prepare real development data
 
-Obtain the corrected Galar annotations and a manageable set of development examinations. See [DATA.md](DATA.md). Keep source images and downloaded annotations outside the source repository.
+Obtain the corrected Galar annotations and a manageable set of development examinations. See [DATA.md](../research/docs/DATA.md). Keep source images and downloaded annotations outside the source repository.
 
 Expected layout:
 

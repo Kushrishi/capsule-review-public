@@ -8,8 +8,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-AGG = ROOT / "experiments/galar-priority-score-2026-11-03/aggregate.json"
-REPORT = ROOT / "docs/GALAR_PRIORITY_SCORE_REPLAY.md"
+AGG = ROOT / "research/experiments/galar-priority-score-2026-11-03/aggregate.json"
+REPORT = ROOT / "research/docs/GALAR_PRIORITY_SCORE_REPLAY.md"
 
 
 def test_six_exam_aggregate_all_workloads_and_comparator_denominators():

@@ -20,7 +20,7 @@ import galar_appearance_audit as m
 
 
 def test_exact_frozen_protocol_and_source_roles():
-    protocol = Path(__file__).resolve().parents[2] / 'docs/GALAR_APPEARANCE_AUDIT_SPEC.json'
+    protocol = Path(__file__).resolve().parents[2] / 'research/docs/GALAR_APPEARANCE_AUDIT_SPEC.json'
     assert protocol.is_file()
     s = m.load_locked_spec(protocol)
     assert s['population']['exams'] == [25, 27, 29]

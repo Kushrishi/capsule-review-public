@@ -37,8 +37,8 @@ def zip_fixture(tmp_path, overrides=None):
 
 def test_strict_original_frozen_protocol_and_disclosed_amendment():
     root = Path(__file__).resolve().parents[2]
-    spec = root/'docs/GALAR_TRAINING_POOL_SPEC.json'
-    amendment = root/'docs/GALAR_TRAINING_POOL_AMENDMENT.json'
+    spec = root/'research/docs/GALAR_TRAINING_POOL_SPEC.json'
+    amendment = root/'research/docs/GALAR_TRAINING_POOL_AMENDMENT.json'
     assert hashlib.sha256(spec.read_bytes()).hexdigest() == 'c276f887285cad10abb49ad7839e38c89e6fb2dffc854ca2f6a9e5d887c71291'
     assert hashlib.sha256(amendment.read_bytes()).hexdigest() == '41ef0b110894fe84b63d66db4b4ab57de063ff72ed62ae0c801db1230415174a'
     m.validate_spec(json.loads(spec.read_text(encoding='utf-8')))
@@ -47,7 +47,7 @@ def test_strict_original_frozen_protocol_and_disclosed_amendment():
 
 def test_protocol_cannot_reassign_unopened_evaluation_as_fitting():
     root = Path(__file__).resolve().parents[2]
-    spec = json.loads((root/'docs/GALAR_TRAINING_POOL_SPEC.json').read_text(encoding='utf-8'))
+    spec = json.loads((root/'research/docs/GALAR_TRAINING_POOL_SPEC.json').read_text(encoding='utf-8'))
     spec['preexisting_exam_roles']['new_training_pool_label_audit'][0] = 11
     with pytest.raises(ValueError, match='roles/source'):
         m.validate_spec(spec)
@@ -55,7 +55,7 @@ def test_protocol_cannot_reassign_unopened_evaluation_as_fitting():
 
 def test_amendment_cannot_change_roles_or_hide_post_inspection_status():
     root = Path(__file__).resolve().parents[2]
-    a = json.loads((root/'docs/GALAR_TRAINING_POOL_AMENDMENT.json').read_text(encoding='utf-8'))
+    a = json.loads((root/'research/docs/GALAR_TRAINING_POOL_AMENDMENT.json').read_text(encoding='utf-8'))
     a['role_changes'] = True
     with pytest.raises(ValueError, match='amendment'):
         m.validate_amendment(a)
@@ -145,14 +145,14 @@ def test_missing_or_path_traversal_csv_rejected_without_opening_any_values(tmp_p
 
 def test_wrong_source_hash_rejected_before_analyzing_any_labels(tmp_path):
     p = zip_fixture(tmp_path)
-    spec = Path(__file__).resolve().parents[2]/'docs/GALAR_TRAINING_POOL_SPEC.json'
-    a = Path(__file__).resolve().parents[2]/'docs/GALAR_TRAINING_POOL_AMENDMENT.json'
+    spec = Path(__file__).resolve().parents[2]/'research/docs/GALAR_TRAINING_POOL_SPEC.json'
+    a = Path(__file__).resolve().parents[2]/'research/docs/GALAR_TRAINING_POOL_AMENDMENT.json'
     with pytest.raises(ValueError, match='identity mismatch'):
         m.build_report(p, spec, a)
 
 
 def test_aggregate_reference_result_internal_arithmetic():
-    p = Path(__file__).resolve().parents[2]/'experiments/galar-training-pool-2026-11-02/summary.json'
+    p = Path(__file__).resolve().parents[2]/'research/experiments/galar-training-pool-2026-11-02/summary.json'
     report = json.loads(p.read_text(encoding='utf-8'))
     rows = list(report['by_examination'].values())
     assert len(rows) == report['exam_count'] == 40

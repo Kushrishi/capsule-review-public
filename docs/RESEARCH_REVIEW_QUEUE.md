@@ -2,7 +2,7 @@
 
 **November 3, 2026 | Working product feature, not a clinically validated AI model**
 
-**Evidence update — November 4:** the [locked Galar 11–20 study](GALAR_UNSEEN_11_20_RESULTS.md) is complete on all 163,161 eligible source images. At equal 10% workload, score-bin's mean examination-level annotation-run recall was 1.27 percentage points below uniform. The default remains a transparent coverage heuristic, without a demonstrated primary pathology-retrieval advantage. The November 3 evidence below is retained as history; authors' 61–80 remain unopened.
+**Evidence update — November 4:** the [locked Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) is complete on all 163,161 eligible source images. At equal 10% workload, score-bin's mean examination-level annotation-run recall was 1.27 percentage points below uniform. The default remains a transparent coverage heuristic, without a demonstrated primary pathology-retrieval advantage. The November 3 evidence below is retained as history. The authors' 61–80 labels have not been interpreted or used for model development or evaluation; an earlier archive-wide CRC check decompressed their CSV bytes, as [disclosed in the source-run audit](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed).
 
 ## What changed
 
@@ -45,13 +45,13 @@ No network inference, cloud upload, automatic clinical report or diagnostic thre
 
 ## Real original-score retrospective check
 
-On November 3 the same fixed selection methods were compared on **3,072** earlier source-verified original-CNN reference scores from six previously inspected Galar cases. The comparison ran at six equal-K workloads and a second implementation independently rechecked all **144** case–budget–policy results. At K=51, top score retained 95 explicit positive reference images, versus 27 uniform; but it left an average worst imported-ordinal gap of **186.8**, while uniform's was **5**. Several sparse positive examinations remain severe failures. The UI therefore defaults to **one highest-score image per chronology bin** for a transparent imported-position coverage guard, not because it is a confirmed pathology winner. **All real-image conclusions are exploratory, image-level, and not clinical.** See [full honest experiment record](GALAR_PRIORITY_SCORE_REPLAY.md).
+On November 3 the same fixed selection methods were compared on **3,072** earlier source-verified original-CNN reference scores from six previously inspected Galar cases. The comparison ran at six equal-K workloads and a second implementation independently rechecked all **144** case–budget–policy results. At K=51, top score retained 95 explicit positive reference images, versus 27 uniform; but it left an average worst imported-ordinal gap of **186.8**, while uniform's was **5**. Several sparse positive examinations remain severe failures. The UI therefore defaults to **one highest-score image per chronology bin** for a transparent imported-position coverage guard, not because it is a confirmed pathology winner. **All real-image conclusions are exploratory, image-level, and not clinical.** See [full honest experiment record](../research/docs/GALAR_PRIORITY_SCORE_REPLAY.md).
 
 ## What this does NOT validate
 
 This feature provides **working model-guided navigation** and a reproducible, fixed policy ladder—not evidence that any current model detects important medical intervals better than uniform at a given workload. Real Galar score experiments must be evaluated separately, using exact source-image identity, examination-separated cohorts, full original-source annotation-run membership, and nonidentifying public summaries. Sampled blood-positive **images** are not source annotation runs, and source annotation runs are not clinically adjudicated lesions.
 
-The same exact corrected Galar archive must be verified before claiming additional full-source run metrics. Do not open reserved exams 11–20 or the original authors' 61–80 for model tuning or convenience. No automatic model promotion should follow a favorable retrospective workload.
+The same exact corrected Galar archive must be verified before claiming additional full-source run metrics. Do not retune against the already inspected 11–20 outcomes or treat them as an untouched holdout. Do not interpret or use the original authors' 61–80 labels for model development or evaluation. No automatic model promotion should follow a favorable retrospective workload.
 
 ## Verification
 
@@ -76,7 +76,7 @@ The comparison does not consult source annotations, ground-truth labels,
 patient outcomes or reviewer notes. It is intentionally conservative:
 a technically small ordinal gap does **not** imply clinical safety when
 the originally imported sequence is sparse. The exploratory Galar 10 result
-([retrospective evidence-run audit](GALAR10_FOUR_POLICY_SOURCE_RUN_RESULTS.md))
+([retrospective evidence-run audit](../research/docs/GALAR10_FOUR_POLICY_SOURCE_RUN_RESULTS.md))
 illustrates why reviewers should be able to see and inspect gaps, but this
 feature is not tuned or clinically promoted from those already examined cases.
 

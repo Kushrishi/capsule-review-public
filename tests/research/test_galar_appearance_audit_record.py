@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RECORD = ROOT / 'experiments/galar-appearance-audit-2026-11-02'
+RECORD = ROOT / 'research/experiments/galar-appearance-audit-2026-11-02'
 EXPECTED_AGGREGATE_SHA = '09a467b518b74eb89162b4c2fece9619486de617fd6a52523d6aa9548848db9d'
 EXPECTED_PROTOCOL_BLOB = '60b790cc0919f2d80a2d708c77cb08d162149b32'
 
@@ -21,7 +21,7 @@ def read(path):
 
 
 def test_protocol_was_committed_before_new_feature_computation():
-    spec = ROOT / 'docs/GALAR_APPEARANCE_AUDIT_SPEC.json'
+    spec = ROOT / 'research/docs/GALAR_APPEARANCE_AUDIT_SPEC.json'
     raw = spec.read_bytes()
     blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
     assert blob == EXPECTED_PROTOCOL_BLOB
@@ -38,7 +38,7 @@ def test_immutable_aggregate_and_all_locked_strata_appear():
     original = (RECORD / 'aggregate.json').read_bytes()
     assert hashlib.sha256(original).hexdigest() == EXPECTED_AGGREGATE_SHA
     result = json.loads(original)
-    cfg = read(ROOT / 'docs/GALAR_APPEARANCE_AUDIT_SPEC.json')
+    cfg = read(ROOT / 'research/docs/GALAR_APPEARANCE_AUDIT_SPEC.json')
     assert result['protocol_blob_sha'] == EXPECTED_PROTOCOL_BLOB
     assert result['examinations'] == cfg['population']['exams'] == [25,27,29]
     assert result['independent_clinical_validation'] is False

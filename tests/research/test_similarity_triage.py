@@ -8,7 +8,7 @@ import pytest
 from capsule_review.similarity_triage import summarize_private_pair_scores
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/"experiments/galar-visual-similarity-triage-20261105/aggregate.json"
+SOURCE=ROOT/"research/experiments/galar-visual-similarity-triage-20261105/aggregate.json"
 
 
 def synthetic_pair(structure=.65,mae=.03,centre=.04, a=(1,11),b=(2,23)):

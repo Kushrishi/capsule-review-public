@@ -28,7 +28,7 @@ def test_exact_two_exam_source_inventory_and_three_immutable_blocks():
 
 
 def test_immutable_protocol_matches_prepixel_commit():
-    spec=Path(__file__).resolve().parents[2]/'docs'/'GALAR_NEGATIVE_22_24_ACQUISITION_SPEC.json'
+    spec=Path(__file__).resolve().parents[2]/'research/docs'/'GALAR_NEGATIVE_22_24_ACQUISITION_SPEC.json'
     # Test with real tracked source file in GitHub CI, fail if spec omitted.
     if not spec.is_file():
         pytest.skip('Source-only local test fixture does not have the complete repository checkout.')

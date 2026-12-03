@@ -67,7 +67,7 @@ def save_rows(rows, path):
 
 
 def test_verified_official_source_layout_and_bounded_compressed_ranges(profile, tmp_path, monkeypatch):
-    root = Path(__file__).resolve().parents[2] / 'experiments/galar-21-30-source-index'
+    root = Path(__file__).resolve().parents[2] / 'research/experiments/galar-21-30-source-index'
     layout = json.loads((root/'layout.json').read_text())
     receipt = json.loads((root/'receipt.json').read_text())
     rows = fixed_rows()

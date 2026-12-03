@@ -10,26 +10,26 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = (
     ROOT / "README.md",
     ROOT / "AGENTS.md",
-    ROOT / "docs" / "GALAR_UNSEEN_EVALUATION_PLAN.md",
-    ROOT / "docs" / "GALAR_NEGATIVE_22_24_RESULTS.md",
-    ROOT / "docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md",
+    ROOT / "research/docs" / "GALAR_UNSEEN_EVALUATION_PLAN.md",
+    ROOT / "research/docs" / "GALAR_NEGATIVE_22_24_RESULTS.md",
+    ROOT / "research/docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md",
     ROOT / "docs" / "PUBLIC_RELEASE_SAFETY.md",
-    ROOT / "docs" / "PROJECT_MATURITY_AUDIT_20261104.md",
+    ROOT / "research/docs" / "PROJECT_MATURITY_AUDIT_20261104.md",
     ROOT / "docs" / "SUPERVISOR_DEMO.md",
     ROOT / "docs" / "RESEARCH_COLLABORATION_BRIEF.md",
     ROOT / "docs" / "EXPERIMENTAL_GAP_GUARDED_SELECTION.md",
-    ROOT / "docs" / "ORIGINAL_BLOOD_PHOTOMETRIC_ROBUSTNESS_20261104.md",
-    ROOT / "docs" / "GALAR_EXAM_EXCLUDED_ADAPTATION_RESULTS.md",
-    ROOT / "docs" / "MATCHED_PRETRAINED_PROBE_LOCK_20261104.md",
-    ROOT / "docs" / "GALAR_MATCHED_PRETRAINED_PROBE_20261104.md",
+    ROOT / "research/docs" / "ORIGINAL_BLOOD_PHOTOMETRIC_ROBUSTNESS_20261104.md",
+    ROOT / "research/docs" / "GALAR_EXAM_EXCLUDED_ADAPTATION_RESULTS.md",
+    ROOT / "research/docs" / "MATCHED_PRETRAINED_PROBE_LOCK_20261104.md",
+    ROOT / "research/docs" / "GALAR_MATCHED_PRETRAINED_PROBE_20261104.md",
     ROOT / "docs" / "PROJECT_STATUS.md",
     ROOT / "docs" / "ROADMAP.md",
-    ROOT / "docs" / "GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md",
-    ROOT / "docs" / "GALAR_VISUAL_SIMILARITY_TRIAGE_20261105.md",
-    ROOT / "docs" / "GALAR_GROUP_AND_FOLD_READINESS_20261105.md",
-    ROOT / "docs" / "GALAR_EXAM_TEMPERED_CNN_PREANALYSIS_LOCK_20261105.md",
-    ROOT / "docs" / "GALAR_EXAM_TEMPERED_CNN_RESULTS_20261105.md",
-    ROOT / "docs" / "GALAR_CROSS_EXAM_NEIGHBOR_AUDIT_20261105.md",
+    ROOT / "research/docs" / "GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md",
+    ROOT / "research/docs" / "GALAR_VISUAL_SIMILARITY_TRIAGE_20261105.md",
+    ROOT / "research/docs" / "GALAR_GROUP_AND_FOLD_READINESS_20261105.md",
+    ROOT / "research/docs" / "GALAR_EXAM_TEMPERED_CNN_PREANALYSIS_LOCK_20261105.md",
+    ROOT / "research/docs" / "GALAR_EXAM_TEMPERED_CNN_RESULTS_20261105.md",
+    ROOT / "research/docs" / "GALAR_CROSS_EXAM_NEIGHBOR_AUDIT_20261105.md",
 )
 
 
@@ -54,8 +54,8 @@ def test_current_science_is_linked_not_manually_copied_into_readme():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     status = (ROOT / "docs" / "PROJECT_STATUS.md").read_text(encoding="utf-8")
     roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
-    provenance = (ROOT / "docs" / "GALAR_NEGATIVE_22_24_RESULTS.md").read_text(encoding="utf-8")
-    results = (ROOT / "docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md").read_text(encoding="utf-8")
+    provenance = (ROOT / "research/docs" / "GALAR_NEGATIVE_22_24_RESULTS.md").read_text(encoding="utf-8")
+    results = (ROOT / "research/docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md").read_text(encoding="utf-8")
     for record in (provenance, results):
         assert "11,147" in record and "512" in record
     assert "11,147" in roadmap
@@ -70,7 +70,7 @@ def test_current_science_is_linked_not_manually_copied_into_readme():
 
 def test_public_research_docs_do_not_claim_model_promotion():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    provenance = (ROOT / "docs" / "GALAR_NEGATIVE_22_24_RESULTS.md").read_text(encoding="utf-8")
+    provenance = (ROOT / "research/docs" / "GALAR_NEGATIVE_22_24_RESULTS.md").read_text(encoding="utf-8")
     assert "not a clinical decision-support device" in readme
     assert "not a model or clinical validation" in provenance
     assert (ROOT / "docs" / "PUBLIC_RELEASE_SAFETY.md").exists()

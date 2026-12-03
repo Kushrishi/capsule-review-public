@@ -39,7 +39,7 @@ Reference: Le Floch et al. (2025), [official dataset](https://doi.org/10.25452/f
 
 The November 5 status above is superseded **for examination 35 only**. [PR #61](https://github.com/Kushrishi/capsule-review-public/pull/61) completed and privately retained all 9,643 original Galar35 PNGs and block 5, executed the unchanged CNN, and recorded a negative fixed window-3 result. [PR #62](https://github.com/Kushrishi/capsule-review-public/pull/62) found that 16-exam CNN early positive-image retrieval was heterogeneous after conditioning on coarse chronology: macro primary excess **−2.2330 percentage points**. No AI model was promoted.
 
-The previously verified 18-block official index now permits a source-budget comparison for improving *positive-examination diversity* without reacquiring the full 69 GB archive. The new [offline incremental acquisition cost planner](../scripts/plan_galar31_40_development_blocks.py) only reads the public source index, enforces exact publisher source/range/label-count metadata, and never downloads images.
+The previously verified 18-block official index now permits a source-budget comparison for improving *positive-examination diversity* without reacquiring the full 69 GB archive. The new [offline incremental acquisition cost planner](../../scripts/plan_galar31_40_development_blocks.py) only reads the public source index, enforces exact publisher source/range/label-count metadata, and never downloads images.
 
 | Full published-export study added alongside study 35 | Incremental block(s), assuming retained block 5 is reverified | Incremental original compressed bytes | Previously audited blood-positive row fraction | Positive source-annotation runs |
 | --- | --- | ---: | ---: | ---: |

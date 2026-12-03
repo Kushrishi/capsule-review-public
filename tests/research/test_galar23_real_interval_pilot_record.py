@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-AGGREGATE=ROOT/"experiments"/"galar23-interval-real-pilot-2026-11-03"/"aggregate.json"
-REPORT=ROOT/"docs"/"GALAR23_REAL_INTERVAL_PILOT_RESULTS.md"
+AGGREGATE=ROOT/"research/experiments"/"galar23-interval-real-pilot-2026-11-03"/"aggregate.json"
+REPORT=ROOT/"research/docs"/"GALAR23_REAL_INTERVAL_PILOT_RESULTS.md"
 
 
 def test_public_pilot_counts_reproduce_report_without_source_identifier_leakage():

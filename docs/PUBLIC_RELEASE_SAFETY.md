@@ -10,7 +10,7 @@ Before changing visibility, disable the historical source workflows in repositor
 
 ## Research integrity
 
-Do not change frozen protocol files, aggregate outputs, held-out identities or study conclusions during release cleanup. Galar 11–20 is a completed, locked historical study. The authors' reserved 61–80 labels have not been interpreted or used for model development or evaluation. An earlier archive-wide CRC check did decompress their CSV bytes without interpreting those labels; the [source-run audit discloses that access and its correction](GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). The corrected implementation reads only explicitly permitted members. Do not claim the reserved files were never accessed.
+Do not change frozen protocol files, aggregate outputs, held-out identities or study conclusions during release cleanup. Galar 11–20 is a completed, locked historical study. The authors' reserved 61–80 labels have not been interpreted or used for model development or evaluation. An earlier archive-wide CRC check did decompress their CSV bytes without interpreting those labels; the [source-run audit discloses that access and its correction](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). The corrected implementation reads only explicitly permitted members. Do not claim the reserved files were never accessed.
 
 Privacy auditing must not open either cohort's source labels or pixels, rerun the historical study or retune against its results. Public CI does not acquire medical source images; generated fixtures and retained public aggregate checks do not establish clinical validity. No clinical model is promoted by a successful CI run.
 

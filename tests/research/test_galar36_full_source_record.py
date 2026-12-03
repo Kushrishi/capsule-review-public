@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 ROOT=Path(__file__).resolve().parents[2]
-DIR=ROOT/'experiments/galar36-full-source-20261106'
+DIR=ROOT/'research/experiments/galar36-full-source-20261106'
 
 def test_all_equal_workloads_reconcile_and_preserve_early_global_failure():
     a=json.loads((DIR/'aggregate.json').read_text())
@@ -44,5 +44,5 @@ def test_temporal_gains_do_not_hide_net_losses_or_promote_a_model():
     assert a['independent_patient_validation'] is False
     assert a['protected_11_20_reopened'] is False and a['authors_61_80_accessed'] is False
     assert a['execution_provenance']['original_galar35_inference_repeated'] is False
-    old=json.loads((ROOT/'experiments/galar-unseen-11-20-20261104/aggregate.json').read_text())['budget_summary']['10']['policies']
+    old=json.loads((ROOT/'research/experiments/galar-unseen-11-20-20261104/aggregate.json').read_text())['budget_summary']['10']['policies']
     assert 100*(old['score_bin']['mean_defined_examination_run_recall']-old['uniform']['mean_defined_examination_run_recall'])==pytest.approx(-1.2668765,abs=1e-6)

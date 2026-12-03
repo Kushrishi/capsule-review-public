@@ -94,7 +94,7 @@ def test_corrupt_source_identity_and_unsupported_annotation_stride(tmp_path):
 
 
 def test_spec_matches_immutable_frozen_blob():
-    p=Path(__file__).resolve().parents[2]/'docs'/'GALAR_DENSITY_CEILING_SPEC.json'
+    p=Path(__file__).resolve().parents[2]/'research/docs'/'GALAR_DENSITY_CEILING_SPEC.json'
     spec=d.validate_spec(p)
     assert spec['expected_512_reference_positive_counts']['23'] == 4
     assert spec['expected_512_reference_positive_runs']['25'] == 3

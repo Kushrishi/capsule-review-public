@@ -1,7 +1,7 @@
 """Fixed examination-balanced image-CNN fitting utilities (research only).
 
 The high-level experiment is frozen in
-docs/GALAR_EXAM_TEMPERED_CNN_PREANALYSIS_LOCK_20261105.md.
+research/docs/GALAR_EXAM_TEMPERED_CNN_PREANALYSIS_LOCK_20261105.md.
 
 Never infer patient independence from Galar examination numbers. The caller
 must verify original *private* pixel SHA256s, source-reference/enrichment roles

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-RUN=ROOT/'experiments/galar-frozen-transfer-2026-11-02'
+RUN=ROOT/'research/experiments/galar-frozen-transfer-2026-11-02'
 
 
 def load(name):return json.loads((RUN/name).read_text(encoding='utf-8'))
@@ -16,7 +16,7 @@ def test_result_replays_are_bound_to_exact_aggregate_file():
     result_path=RUN/'aggregate.json'
     result=load('aggregate.json')
     verification=load('verification.json')
-    protocol=json.loads((ROOT/'docs/GALAR_FROZEN_TRANSFER_SPEC.json').read_text(encoding='utf-8'))
+    protocol=json.loads((ROOT/'research/docs/GALAR_FROZEN_TRANSFER_SPEC.json').read_text(encoding='utf-8'))
     assert verification['aggregate_sha256']==hashlib.sha256(result_path.read_bytes()).hexdigest()
     assert verification['verified_model_sha256']==result['model_weights_sha256']==protocol['historical_frozen_cnn']['weights_sha256']
     assert verification['private_score_sha256']=='caa85f950ac0912a3a89a3a93aad6c4e24ba1dc186a52e51456bf843e8111812'

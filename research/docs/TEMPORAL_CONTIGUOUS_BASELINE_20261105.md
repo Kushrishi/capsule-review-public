@@ -32,4 +32,4 @@ The method is currently a **software-only experimental control**, not new medica
 
 Positive image recall and distinct expert-annotated event/run recall must remain different endpoints. The 10% workload is a research comparison point, not a hard user-facing review limit. Preserve Galar 11–20 negative primary and leave authors' reserved 61–80 closed.
 
-See [adaptive roadmap](ROADMAP.md), [source qualification blocker](PROJECT_STATUS.md) and [Stage 1 tracking](https://github.com/Kushrishi/capsule-review-public/issues/46).
+See [adaptive roadmap](../../docs/ROADMAP.md), [source qualification blocker](../../docs/PROJECT_STATUS.md) and [Stage 1 tracking](https://github.com/Kushrishi/capsule-review-public/issues/46).

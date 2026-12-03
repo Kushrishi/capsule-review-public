@@ -16,14 +16,14 @@ def fixture_records():
 
 
 def test_fixed_spec_matches_commit_hash():
-    spec=Path(__file__).resolve().parents[2]/'docs/DOMAIN_ADAPTATION_SPEC.json'
+    spec=Path(__file__).resolve().parents[2]/'research/docs/DOMAIN_ADAPTATION_SPEC.json'
     data=m.validate_spec(spec)
     assert data['training']['epochs']==3
     assert data['held_out_training_fold_examinations']==[1,7]
 
 
 def test_spec_tamper_is_rejected(tmp_path):
-    spec=Path(__file__).resolve().parents[2]/'docs/DOMAIN_ADAPTATION_SPEC.json'
+    spec=Path(__file__).resolve().parents[2]/'research/docs/DOMAIN_ADAPTATION_SPEC.json'
     altered=tmp_path/'altered.json'
     altered.write_bytes(spec.read_bytes().replace(b'0.00015',b'0.10000'))
     with pytest.raises(ValueError,match='specification changed'):

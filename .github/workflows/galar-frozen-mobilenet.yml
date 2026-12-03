@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json'
+      - 'research/docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json'
       - 'scripts/galar_frozen_mobilenet_cv.py'
       - 'scripts/verify_galar_frozen_mobilenet_cv.py'
       - 'tests/research/test_galar_frozen_mobilenet_cv.py'

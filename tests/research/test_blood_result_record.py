@@ -6,7 +6,7 @@ import pytest
 
 
 def record():
-    p=Path(__file__).resolve().parents[2]/'experiments/galar-v2-2026-11-01/blood_image_pilot_metrics.json'
+    p=Path(__file__).resolve().parents[2]/'research/experiments/galar-v2-2026-11-01/blood_image_pilot_metrics.json'
     return json.loads(p.read_text(encoding='utf-8'))
 
 

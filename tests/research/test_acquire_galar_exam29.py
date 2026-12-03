@@ -45,7 +45,7 @@ def synthetic_plan(path: Path, *, count=1009, forbidden=None, corrupt_blood=Fals
 
 
 def test_exam29_locked_profile_matches_real_official_7z_index(exam29, tmp_path, monkeypatch):
-    base=Path(__file__).resolve().parents[2]/'experiments/galar-21-30-source-index'
+    base=Path(__file__).resolve().parents[2]/'research/experiments/galar-21-30-source-index'
     layout=json.loads((base/'layout.json').read_text())
     receipt=json.loads((base/'receipt.json').read_text())
     plan=synthetic_plan(tmp_path/'selection.csv')
@@ -62,7 +62,7 @@ def test_exam29_locked_profile_matches_real_official_7z_index(exam29, tmp_path, 
 
 
 def test_exam29_prevents_source_size_and_manifest_tampering(exam29,tmp_path,monkeypatch):
-    base=Path(__file__).resolve().parents[2]/'experiments/galar-21-30-source-index'
+    base=Path(__file__).resolve().parents[2]/'research/experiments/galar-21-30-source-index'
     layout=json.loads((base/'layout.json').read_text())
     receipt=json.loads((base/'receipt.json').read_text())
     path=synthetic_plan(tmp_path/'selection.csv')

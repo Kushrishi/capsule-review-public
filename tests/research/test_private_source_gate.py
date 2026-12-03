@@ -21,7 +21,7 @@ from capsule_review import private_source_gate as gate
 
 ORIGINAL_SPEC = (
     Path(__file__).resolve().parents[2] /
-    "docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
+    "research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
 )
 MODEL_SHA = "f2c77f669b75ddddb4604c2f15070e97b7aef470d4c3af5193dd3e0eacbcc9f3"
 

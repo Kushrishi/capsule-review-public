@@ -44,7 +44,7 @@ At 10%, unrestricted highest-score ranking retrieved **305 blood-positive images
 ## Research boundaries
 
 - **No clinical model was promoted.** This is **not a clinical decision-support device**; medical efficacy, patient-independent generalization, and clinician reading-time savings are unproven.
-- Galar examination IDs have not been authenticated as unique patient IDs. The ten-examination 11–20 evaluation is already inspected. The authors' **61–80** labels have not been interpreted or used for model development or evaluation; an earlier archive-wide CRC check did decompress their CSV bytes, as [disclosed in the source-run audit](docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). Do not describe those files as never accessed.
+- Galar examination IDs have not been authenticated as unique patient IDs. The ten-examination 11–20 evaluation is already inspected. The authors' **61–80** labels have not been interpreted or used for model development or evaluation; an earlier archive-wide CRC check did decompress their CSV bytes, as [disclosed in the source-run audit](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). Do not describe those files as never accessed.
 - Later examination-held-out short-event experiments did not establish reliable cross-examination improvement. A 137-image blinded expert-interpretation pilot is *prepared, not clinically reviewed*. No research collaborator has been sent the images.
 - Private research inputs, original medical images, labels, scores, and weights are excluded from this public repository. The source is publicly visible but **has no software licence**; do not assume permission to redistribute it.
 
@@ -55,9 +55,11 @@ At 10%, unrestricted highest-score ranking retrieved **305 blood-positive images
 | Core viewer and selectors | `src/capsule_review/` |
 | Demonstration and portable handoff | [Five-minute walkthrough](docs/SUPERVISOR_DEMO.md) |
 | Scientific question, methods and main findings | [Research synthesis](docs/RESEARCH_COLLABORATION_BRIEF.md) |
-| Primary outcome and frozen commitments | [Locked 11–20 report](docs/GALAR_UNSEEN_11_20_RESULTS.md) |
+| Primary outcome and frozen commitments | [Locked 11–20 report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md) |
 | Active scientific decision and next evidence gate | [Status](docs/PROJECT_STATUS.md) · [Plan](docs/ROADMAP.md) |
-| Dated reproducibility material | `docs/` · `experiments/` · `scripts/` |
+| Current installation and usage guides | `docs/` |
+| Research protocols, methods and reports | [Research record](research/README.md) |
+| Research utilities | `scripts/` |
 | Application tests | `tests/product/` |
 | Research tests and record checks | `tests/research/` |
 | Browser and native desktop checks | `tests/browser/` · `tests/desktop/` |

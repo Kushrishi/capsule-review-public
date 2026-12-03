@@ -9,7 +9,7 @@ import zipfile
 import pytest
 
 ROOT=Path(__file__).resolve().parents[2]
-RESULTS=ROOT/'experiments/galar-negative-expansion-cv-2026-11-02'
+RESULTS=ROOT/'research/experiments/galar-negative-expansion-cv-2026-11-02'
 sys.path.insert(0,str(ROOT/'scripts'))
 import compare_galar_negative_expansion as comp
 
@@ -18,7 +18,7 @@ def source(path:Path):return json.loads(path.read_text(encoding='utf-8'))
 
 
 def test_immutable_prefit_protocol_and_original_reserved_split():
-    s=ROOT/'docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json'
+    s=ROOT/'research/docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json'
     raw=s.read_bytes()
     blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
     assert blob=='aa15f1ffaba381bb663a2ef3f0e1c578b4fd56c9'
@@ -60,7 +60,7 @@ def test_full_source_and_fold_integrity_without_new_exam_evaluation():
 
 
 def test_old_new_metrics_match_published_original_baseline_exactly():
-    prev=source(ROOT/'experiments/galar-exam-cv-2026-11-02/aggregate.json')
+    prev=source(ROOT/'research/experiments/galar-exam-cv-2026-11-02/aggregate.json')
     new=source(RESULTS/'aggregate.json')
     paired=source(RESULTS/'paired_comparison.json')
     prior=prev['aggregates']['pooled_weighted']
@@ -117,7 +117,7 @@ def test_negative_exams_and_independent_reproduction_receipts():
 def test_comparator_rejects_corrupt_source_or_fold(tmp_path,monkeypatch):
     # Build the connector-private comparator schema from the public prior aggregate:
     # this tests source exclusion guards without publishing any original frame IDs.
-    old_public=source(ROOT/'experiments/galar-exam-cv-2026-11-02/aggregate.json')
+    old_public=source(ROOT/'research/experiments/galar-exam-cv-2026-11-02/aggregate.json')
     data={'source':{'original_image_count':10123},'comparators':{
        'pooled_weighted':{'per_exam':{k:row['pooled_weighted'] for k,row in old_public['exam_results'].items()},
                           'summary':old_public['aggregates']['pooled_weighted']}}}

@@ -116,10 +116,10 @@ trip; usefulness to an independent human reviewer remains a separate observation
 The referenced **annotation run** is a consecutive run of corrected `blood=1` rows at Galar's native +5 source-frame annotation stride, **not** an independently diagnosed lesion. Patient independence was not verified. The study measured annotation retrieval, not lesion sensitivity or physician reading time. Four examinations had zero labeled blood-positive runs; their positive-run recall is **undefined**, not 0% or 100%. The original complete image archive was not durably retained, although the private handoff recovered key commitments, scores and checkpoint.
 
 Source evidence:
-- [Completed locked Galar 11–20 study](GALAR_UNSEEN_11_20_RESULTS.md) and [nonidentifying aggregate](../experiments/galar-unseen-11-20-20261104/aggregate.json).
-- [Original locked evaluation protocol](GALAR_UNSEEN_11_20_EVALUATION_LOCK.json), [research commitment issue #24](https://github.com/Kushrishi/capsule-review-public/issues/24).
-- [Project scientific/software maturity audit](PROJECT_MATURITY_AUDIT_20261104.md), including model variability and failure modes.
-- [External-cohort qualification](EXTERNAL_COHORT_QUALIFICATION_20261104.md) and [conditional replication design](EXTERNAL_REPLICATION_DESIGN_DRAFT_20261104.md).
+- [Completed locked Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) and [nonidentifying aggregate](../research/experiments/galar-unseen-11-20-20261104/aggregate.json).
+- [Original locked evaluation protocol](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json), [research commitment issue #24](https://github.com/Kushrishi/capsule-review-public/issues/24).
+- [Project scientific/software maturity audit](../research/docs/PROJECT_MATURITY_AUDIT_20261104.md), including model variability and failure modes.
+- [External-cohort qualification](../research/docs/EXTERNAL_COHORT_QUALIFICATION_20261104.md) and [conditional replication design](../research/docs/EXTERNAL_REPLICATION_DESIGN_DRAFT_20261104.md).
 
 ## C. Verify the demonstration instead of trusting screenshots
 

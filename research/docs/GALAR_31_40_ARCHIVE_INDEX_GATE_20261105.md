@@ -11,7 +11,7 @@
 
 ## Safeguarded metadata-only workflow
 
-The [bounded source reader](../scripts/probe_galar_archive.py) and [aggregate-only 31–40 index audit](../scripts/audit_galar31_40_index.py) require fresh publisher metadata matching exact file ID, name, size, URL and publisher MD5. They require exact HTTP **206** and **Content-Range**, HTTPS redirect allowlisting, 7z start/NextHeader CRC verification, an **8 MiB total archive-index transfer cap**, and a separate bounded metadata-JSON retrieval. **HTTP 200 full-content responses are rejected before reading**; there is no automatic fallback.
+The [bounded source reader](../../scripts/probe_galar_archive.py) and [aggregate-only 31–40 index audit](../../scripts/audit_galar31_40_index.py) require fresh publisher metadata matching exact file ID, name, size, URL and publisher MD5. They require exact HTTP **206** and **Content-Range**, HTTPS redirect allowlisting, 7z start/NextHeader CRC verification, an **8 MiB total archive-index transfer cap**, and a separate bounded metadata-JSON retrieval. **HTTP 200 full-content responses are rejected before reading**; there is no automatic fallback.
 
 The sparse 7z archive is **logical archive-size only**; only retrieved metadata header/index bytes are physically written. Its full private `7z l -slt` member listing is never published. The audit output contains only aggregate source counts, internal native-grid gaps, block IDs and compressed block-size estimates, and limited source checksums. The workflow uploads only its public-safe aggregate and index receipt; no source image pixels, individual frame IDs, model predictions or patient identifiers are placed in Git.
 

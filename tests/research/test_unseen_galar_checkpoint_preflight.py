@@ -13,7 +13,7 @@ import pytest
 from scripts import verify_unseen_galar_checkpoint_preflight as gate
 
 
-SPEC = Path(__file__).resolve().parents[2] / "docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
+SPEC = Path(__file__).resolve().parents[2] / "research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
 
 
 def _synthetic_archive(tmp_path: Path, *, model_epoch=8, fitted=None,
