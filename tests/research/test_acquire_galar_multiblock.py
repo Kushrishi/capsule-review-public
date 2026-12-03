@@ -91,7 +91,7 @@ def sample_selection(tmp_path, *, forbidden=False):
 
 
 def test_source_receipt_exact_offsets_and_original_plan(tmp_path, monkeypatch):
-    root=Path(__file__).resolve().parents[2]/'experiments/galar-21-30-source-index'
+    root=Path(__file__).resolve().parents[2]/'research/experiments/galar-21-30-source-index'
     layout=json.loads((root/'layout.json').read_text())
     receipt=json.loads((root/'receipt.json').read_text())
     selection=sample_selection(tmp_path)

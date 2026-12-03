@@ -4,15 +4,15 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/galar-negative-expansion-cv.yml'
-      - 'docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json'
-      - 'docs/GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md'
+      - 'research/docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json'
+      - 'research/docs/GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md'
       - 'scripts/galar_negative_expansion_cv.py'
       - 'scripts/compare_galar_negative_expansion.py'
       - 'scripts/verify_galar_negative_expansion_cv.py'
       - 'scripts/verify_galar_negative_expansion_pixels.py'
       - 'tests/research/test_galar_negative_expansion_record.py'
       - 'tests/research/test_galar_negative_expansion_training.py'
-      - 'experiments/galar-negative-expansion-cv-2026-11-02/**'
+      - 'research/experiments/galar-negative-expansion-cv-2026-11-02/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
           python -m pip install -e '.[dev,ml]' 'scikit-learn>=1.6,<2'
       - name: Verify original immutable protocol and exact published research outputs
         run: |
-          test "$(git hash-object docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json)" = "aa15f1ffaba381bb663a2ef3f0e1c578b4fd56c9"
+          test "$(git hash-object research/docs/GALAR_NEGATIVE_EXPANSION_CV_SPEC.json)" = "aa15f1ffaba381bb663a2ef3f0e1c578b4fd56c9"
           python - <<'PY'
           from pathlib import Path
           import hashlib
@@ -41,7 +41,7 @@ jobs:
             'verification.json':'455392eafa17452c662d57a1e60382d26da68284c212c883a0fd5d0a46a5eca6',
             'source_pixel_spotcheck.json':'8e0b63deb545639d7acb8890ab321363ba33c197a14ebf82152c77f37b28310d',
           }
-          root=Path('experiments/galar-negative-expansion-cv-2026-11-02')
+          root=Path('research/experiments/galar-negative-expansion-cv-2026-11-02')
           for name,digest in expected.items():
               assert hashlib.sha256((root/name).read_bytes()).hexdigest()==digest, name
           print('Frozen specification and original nonidentifying outputs byte-identical.')

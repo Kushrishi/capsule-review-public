@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REPORT = ROOT / 'experiments/galar-run-coverage-2026-11-02/aggregate.json'
-SPEC = ROOT / 'docs/GALAR_RUN_COVERAGE_AUDIT_SPEC.json'
+REPORT = ROOT / 'research/experiments/galar-run-coverage-2026-11-02/aggregate.json'
+SPEC = ROOT / 'research/docs/GALAR_RUN_COVERAGE_AUDIT_SPEC.json'
 EXPECTED_AGGREGATE_SHA = '8065f166f2f807b0703d4ef6c28a71d4c452d445db85d8fdd7a4c5313860eb07'
 EXP_POSITIVE_SUPPORT = {9:0,10:213,21:1,23:4,25:14,27:26,29:122,30:120}
 EXP_ORIGINAL_SOURCE_RUNS = {9:0,10:41,21:3,23:28,25:53,27:4,29:107,30:47}

@@ -102,7 +102,7 @@ def main():
         if path.resolve().is_relative_to(ROOT):p.error('Private files must stay outside public Git.')
     if a.private_output.exists():p.error('Refuse overwriting assessment.')
     if hashlib.sha256(a.private_labels.read_bytes()).hexdigest()!=LABEL_SHA:p.error('Wrong official corrected archive.')
-    index=json.loads((ROOT/'experiments/galar-31-40-index-20261105/aggregate.json').read_text())
+    index=json.loads((ROOT/'research/experiments/galar-31-40-index-20261105/aggregate.json').read_text())
     output={'schema_version':1,'assessment_type':'reference_standard_and_cost_not_CNN_evaluation',
             'contract_commit':'5204205f61582c6f78c562e633a1c2a82a6ced30',
             'new_images_acquired':0,'new_model_inference':False,'new_performance_estimate':False,

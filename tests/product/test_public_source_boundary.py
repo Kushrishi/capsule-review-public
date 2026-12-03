@@ -37,12 +37,12 @@ def test_reviewed_screenshots_require_exact_bytes_and_path(tmp_path: Path, relat
     ("images/source_1.json", "private research directory"),
     ("private/predictions.json", "private research directory"),
     ("weights/parameters.json", "private research directory"),
-    ("experiments/medical_frames.zip", "blocked research"),
+    ("research/experiments/medical_frames.zip", "blocked research"),
     ("synthetic/fake_source.PNG", "blocked research"),
     ("data/predictions.csv", "blocked research"),
     ("src/.env", "environment credential"),
     ("config/.env.production", "environment credential"),
-    ("experiments/checkpoint.PTH", "blocked research"),
+    ("research/experiments/checkpoint.PTH", "blocked research"),
 ])
 def test_sensitive_paths_rejected_without_reading_contents(tmp_path: Path, relative: str, reason: str):
     path = tmp_path.joinpath(*relative.split("/"))

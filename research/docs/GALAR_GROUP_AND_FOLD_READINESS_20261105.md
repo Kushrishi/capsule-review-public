@@ -27,7 +27,7 @@ Using **uniform references only** gives a more relevant feasibility diagnostic t
 
 ## Four-fold *feasibility* audit, not a frozen clinical study
 
-The new [read-only auditor](../scripts/audit_development_fold_readiness.py) constructs **four illustrative examination-exclusive folds** with four examinations and 2,048 uniform-reference images each. It places the four largest-positive reference examinations in different folds, then assigns the rest by current positive support and a fixed capacity.
+The new [read-only auditor](../../scripts/audit_development_fold_readiness.py) constructs **four illustrative examination-exclusive folds** with four examinations and 2,048 uniform-reference images each. It places the four largest-positive reference examinations in different folds, then assigns the rest by current positive support and a fixed capacity.
 
 | Illustrative fold | Exams | Reference images | Blood-positive reference images |
 | --- | ---: | ---: | ---: |
@@ -59,4 +59,4 @@ An optional private metadata worksheet is supported via `--private-metadata /pri
 
 **No model promotion.** The completed Galar 11–20 negative primary is unchanged; reserved Galar 61–80 remains unopened.
 
-The [public non-identifying aggregate](../experiments/galar-group-readiness-20261105/aggregate.json) and [synthetic tests](../tests/research/test_development_fold_readiness.py) preserve these conclusions. The private 1,755-byte four-file metadata-provenance package has SHA-256 `790fb023304ef5e786b9e74c9d885061e796ac9d2f21de87a3f24407f82578c7` and was saved to access-controlled Library; original source medical frames remain separately private.
+The [public non-identifying aggregate](../experiments/galar-group-readiness-20261105/aggregate.json) and [synthetic tests](../../tests/research/test_development_fold_readiness.py) preserve these conclusions. The private 1,755-byte four-file metadata-provenance package has SHA-256 `790fb023304ef5e786b9e74c9d885061e796ac9d2f21de87a3f24407f82578c7` and was saved to access-controlled Library; original source medical frames remain separately private.

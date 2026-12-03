@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / 'experiments/galar-21-30-source-index'
+EVIDENCE = ROOT / 'research/experiments/galar-21-30-source-index'
 
 
 def read(p):
@@ -13,7 +13,7 @@ def read(p):
 def test_exam29_acquisition_reconciles_to_original_source_index_and_plan():
     result = read(EVIDENCE / 'verified-exam29.json')
     layout = read(EVIDENCE / 'layout.json')
-    plan = read(ROOT / 'experiments/galar-21-30-selection/aggregate.json')
+    plan = read(ROOT / 'research/experiments/galar-21-30-selection/aggregate.json')
     record = result['independent_private_artifact_verification']
     original = plan['per_examination']['29']
     assert result['source']['official_file_id'] == layout['origin_file_id'] == 45258019

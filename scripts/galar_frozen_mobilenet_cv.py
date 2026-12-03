@@ -1,6 +1,6 @@
 """Frozen pretrained MobileNetV3 full-field feature + logistic probe on Galar fit-only exams.
 
-Method precommitted in docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json before extraction.
+Method precommitted in research/docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json before extraction.
 Never read reserved exams. Private images, per-frame features, IDs and predictions
 must remain outside the source repository. Exam IDs are not verified unique patients.
 """

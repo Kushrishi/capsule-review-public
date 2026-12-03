@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-BASE=ROOT/'experiments/galar25-2026-11-02'
+BASE=ROOT/'research/experiments/galar25-2026-11-02'
 
 
 def read(name):
@@ -14,7 +14,7 @@ def read(name):
 
 
 def test_preacquisition_frozen_spec_integrity_and_role():
-    path=ROOT/'docs/GALAR_25_TRANSFER_SPEC.json'
+    path=ROOT/'research/docs/GALAR_25_TRANSFER_SPEC.json'
     raw=path.read_bytes()
     git_blob=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()
     assert git_blob=='1e30c6bd31feb7e7dd4c7a41cca9513b8947bb7e'

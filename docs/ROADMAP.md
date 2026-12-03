@@ -104,7 +104,7 @@ interval does not imply that every enclosed image depicts the finding.
 Unknown/unassessed positions remain unknown. A small three-video source can
 support descriptive feasibility, not a strong population-performance claim.
 
-The existing [16-examination source audit](GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md)
+The existing [16-examination source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md)
 verified **11,147** selected original images, with
 positive references concentrated in few exams. Verified image bytes do not
 establish patient independence or complete original-video annotation coverage.

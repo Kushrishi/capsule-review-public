@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 
-METRICS = Path(__file__).resolve().parents[2] / 'experiments/galar-v2-2026-11-01/metrics.json'
+METRICS = Path(__file__).resolve().parents[2] / 'research/experiments/galar-v2-2026-11-01/metrics.json'
 
 
 def check_record(record):

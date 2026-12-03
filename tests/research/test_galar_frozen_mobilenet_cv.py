@@ -20,7 +20,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
 import galar_frozen_mobilenet_cv as m
 
-SPEC=ROOT/'docs'/'GALAR_FROZEN_MOBILENET_CV_SPEC.json'
+SPEC=ROOT/'research/docs'/'GALAR_FROZEN_MOBILENET_CV_SPEC.json'
 
 
 def test_frozen_protocol_and_holdout_partition():

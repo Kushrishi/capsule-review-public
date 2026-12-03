@@ -10,7 +10,7 @@ import math
 import pytest
 
 ROOT=Path(__file__).resolve().parents[2]
-RECORD=ROOT/'experiments'/'rhode-replication'
+RECORD=ROOT/'research/experiments'/'rhode-replication'
 SPEC_HASH='c92500af677a12323ea5b8ebf43feb1b17f41bcf44ccfa80e94f28a19289399e'
 EXPECTED_BYTES={'s280':103418092,'s284':115960292}
 EXPECTED_CRC={'s280':'1a870799','s284':'6f1947e6'}
@@ -21,7 +21,7 @@ def load_data():
 
 
 def test_frozen_protocol_and_split_identity():
-    raw=(ROOT/'docs'/'SEQUENCE_SELECTION_SPEC.json').read_bytes()
+    raw=(ROOT/'research/docs'/'SEQUENCE_SELECTION_SPEC.json').read_bytes()
     assert hashlib.sha256(raw).hexdigest()==SPEC_HASH
     x=json.loads(raw)
     assert [p['study'] for p in x['future_studies_selected_without_examining_images_or_labels']]==['s280','s284']
@@ -71,7 +71,7 @@ def test_nonclinical_summary_regenerates_exactly_from_three_studies():
     modulepath=ROOT/'scripts'/'summarize_rhode_replication.py'
     spec=importlib.util.spec_from_file_location('summarize_rhode_replication',modulepath)
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
-    a=load_data();a['s288']=json.loads((ROOT/'experiments'/'rhode-s288'/'sequence_selection_results.json').read_text())
+    a=load_data();a['s288']=json.loads((ROOT/'research/experiments'/'rhode-s288'/'sequence_selection_results.json').read_text())
     assert mod.summarize(a)==json.loads((RECORD/'three-study-summary.json').read_text())
 
 

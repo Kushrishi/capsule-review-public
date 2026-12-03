@@ -85,7 +85,7 @@ def test_corrupted_sequence_rejected(tmp_path,kw):
 
 def test_source_identity_required_for_future_and_unregistered_rejected(tmp_path):
     archive=tmp_path/'test.zip';make_archive(archive)
-    spec=json.loads((ROOT/'docs/SEQUENCE_SELECTION_SPEC.json').read_text())
+    spec=json.loads((ROOT/'research/docs/SEQUENCE_SELECTION_SPEC.json').read_text())
     with pytest.raises(ValueError,match='not included'):
         mod.evaluate(archive,'s001',spec)
     result=mod.evaluate(archive,'s280',spec)

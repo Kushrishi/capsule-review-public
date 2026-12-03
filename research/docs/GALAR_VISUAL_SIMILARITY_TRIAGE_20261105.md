@@ -36,7 +36,7 @@ The Galar authors state that their video study IDs were randomly generated and t
 
 ## Artifacts and checks
 
-The public [aggregate](../experiments/galar-visual-similarity-triage-20261105/aggregate.json) contains only group-level counts and the method definition. A [small verification module](../src/capsule_review/similarity_triage.py), [private-score CLI](../scripts/check_similarity_triage.py) and [synthetic tests](../tests/research/test_similarity_triage.py) recompute the numerical summary and reject malformed/duplicated pairs or unsupported clinical claims.
+The public [aggregate](../experiments/galar-visual-similarity-triage-20261105/aggregate.json) contains only group-level counts and the method definition. A [small verification module](../../src/capsule_review/similarity_triage.py), [private-score CLI](../../scripts/check_similarity_triage.py) and [synthetic tests](../../tests/research/test_similarity_triage.py) recompute the numerical summary and reject malformed/duplicated pairs or unsupported clinical claims.
 
 The full original pair identities, frame-level numeric metrics, exact source verification and executable original-image comparison remain in a **private** six-file research bundle (124,840 bytes, SHA-256 `aaee88df0c857d645b445a339cb796dc8f89bd1cad07f335167dd3cb4125227c`) retained separately in Library. It **does not include any original medical image pixels**; exact reproduction requires the separately retained private source archives. Private candidate metrics SHA-256: `51f8eee0795efc731a74a41f506a9b9b0fad374f65661d47a9cb998d48022f8b`.
 

@@ -13,7 +13,7 @@ import frozen_galar_transfer as m
 
 
 def test_frozen_protocol_was_committed_and_cannot_be_rewritten(tmp_path):
-    spec=ROOT/'docs/GALAR_FROZEN_TRANSFER_SPEC.json'
+    spec=ROOT/'research/docs/GALAR_FROZEN_TRANSFER_SPEC.json'
     a=m.validate_frozen_spec(spec)
     assert a['strict_separation']['allowed_evaluation_ids']==[21,23,30]
     assert '11–20' in a['strict_separation']['disallowed_ids']
@@ -54,7 +54,7 @@ def test_frozen_only_sources_no_reserved_and_no_duplicate_replacement(tmp_path):
         m.extract_source_archives({21:tmp_path/'a',23:tmp_path/'b',61:tmp_path/'held-out'},tmp_path,set())
     with pytest.raises(ValueError,match='Exactly the three prespecified'):
         m.extract_source_archives({21:tmp_path/'a',23:tmp_path/'b'},tmp_path,set())
-    spec=ROOT/'docs/GALAR_FROZEN_TRANSFER_SPEC.json'
+    spec=ROOT/'research/docs/GALAR_FROZEN_TRANSFER_SPEC.json'
     with pytest.raises(ValueError,match='Never place original medical images'):
         m.execute({21:tmp_path/'a',23:tmp_path/'b',30:tmp_path/'c'},tmp_path/'weights',tmp_path/'prior',ROOT/'private-pixels',tmp_path/'result.json',spec)
 
@@ -80,6 +80,6 @@ def test_summary_reports_all_three_positive_examinations_no_cherry_picking():
 
 
 def test_result_checks_are_not_reclassified_as_patient_level():
-    d=(ROOT/'docs/GALAR_FROZEN_TRANSFER_SPEC.json').read_text(encoding='utf-8')
+    d=(ROOT/'research/docs/GALAR_FROZEN_TRANSFER_SPEC.json').read_text(encoding='utf-8')
     assert 'not confirmed unique patient' in d
     assert 'not a blinded preregistration' in d

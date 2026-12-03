@@ -17,8 +17,8 @@ from scripts.audit_galar_run_robustness import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "experiments/galar-run-coverage-2026-11-02/aggregate.json"
-REPORT = ROOT / "experiments/galar-run-robustness-2026-11-03/aggregate.json"
+SOURCE = ROOT / "research/experiments/galar-run-coverage-2026-11-02/aggregate.json"
+REPORT = ROOT / "research/experiments/galar-run-robustness-2026-11-03/aggregate.json"
 
 
 def _source():

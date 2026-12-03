@@ -9,8 +9,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INDEX = ROOT / 'experiments/galar-21-30-source-index'
-G27 = ROOT / 'experiments/galar27-2026-11-02'
+INDEX = ROOT / 'research/experiments/galar-21-30-source-index'
+G27 = ROOT / 'research/experiments/galar27-2026-11-02'
 
 
 def read(path: Path) -> dict:
@@ -20,7 +20,7 @@ def read(path: Path) -> dict:
 def test_exact_frozen_source_population_and_training_roles():
     result = read(G27 / 'aggregate.json')
     receipt = read(G27 / 'verification.json')
-    plan = read(ROOT / 'experiments/galar-21-30-selection/aggregate.json')
+    plan = read(ROOT / 'research/experiments/galar-21-30-selection/aggregate.json')
     expected = plan['per_examination']['27']
     ref = result['primary_512_label_blind_reference']
     secondary = result['secondary_1005_pathology_enriched_union_descriptive_only']
@@ -70,7 +70,7 @@ def test_all_review_budgets_and_preserved_study_heterogeneity():
         'expanded_continued': 21, 'original_checkpoint': 22,
         'original_only_continued': 21, 'red_excess': 15, 'uniform': 2}
     # A pooled reference ROC-AUC would erase these very different case outcomes.
-    old = read(ROOT / 'experiments/galar25-2026-11-02/model-comparison.json')
+    old = read(ROOT / 'research/experiments/galar25-2026-11-02/model-comparison.json')
     assert old['clinical_validity'] is False
     assert methods['original_checkpoint']['roc_auc'] > 0.9
     assert all(0.0 <= v['roc_auc'] <= 1.0 and 0.0 <= v['average_precision'] <= 1.0 for v in methods.values())
@@ -80,7 +80,7 @@ def test_full_original_source_block_coverage_is_not_claimed_as_full_archive_md5(
     coverage = read(G27 / 'source-block-coverage.json')
     index = read(INDEX / 'layout.json')
     from_previous = read(INDEX / 'verified-acquisition-summary.json')
-    exam25 = read(ROOT / 'experiments/galar25-2026-11-02/acquisition-aggregate.json')
+    exam25 = read(ROOT / 'research/experiments/galar25-2026-11-02/acquisition-aggregate.json')
     exam29 = read(INDEX / 'verified-exam29.json')
     exam30 = read(INDEX / 'verified-exam30.json')
     assert coverage['full_original_archive_md5_verified'] is False

@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-RESULT=ROOT/'experiments/galar-frozen-mobilenet-2026-11-02/aggregate.json'
-SPEC=ROOT/'docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json'
+RESULT=ROOT/'research/experiments/galar-frozen-mobilenet-2026-11-02/aggregate.json'
+SPEC=ROOT/'research/docs/GALAR_FROZEN_MOBILENET_CV_SPEC.json'
 ORIGINAL=['1','2','3','4','5','6','7','8','21','23','25','27','29','30']
 FOLDS={'A':[1,3,21,27,29],'B':[2,5,23,25,30],'C':[4,6,7,8]}
 

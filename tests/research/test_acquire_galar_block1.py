@@ -117,7 +117,7 @@ def test_archive_member_mapping_exact_frame_ids(tmp_path,monkeypatch):
 
 def test_index_layout_guard_rejects_wrong_metadata(tmp_path,monkeypatch):
     import zipfile
-    base=Path(__file__).resolve().parents[2]/'experiments/galar-21-30-source-index'
+    base=Path(__file__).resolve().parents[2]/'research/experiments/galar-21-30-source-index'
     layout=json.loads((base/'layout.json').read_text())
     receipt=json.loads((base/'receipt.json').read_text())
     mfile=make_manifest(tmp_path)

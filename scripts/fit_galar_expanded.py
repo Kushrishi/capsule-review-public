@@ -2,7 +2,7 @@
 
 Research only: original 1–8 versus original 1–8 + new 21,23,30.
 Never reads examination 29 or reserved evaluation examinations. Outputs private
-weight checkpoints and provenance. See docs/GALAR_EXPANDED_FIT_SPEC.json.
+weight checkpoints and provenance. See research/docs/GALAR_EXPANDED_FIT_SPEC.json.
 """
 from __future__ import annotations
 

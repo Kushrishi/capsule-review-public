@@ -2,7 +2,7 @@
 
 **November 6, 2026. Executed mechanistic development experiment; no training, inference, image acquisition or model promotion.**
 
-[Analysis contract](SCORE_GEOMETRY_CONTROL_PLAN_20261106.md) · [Aggregate](../experiments/score-geometry-controls-20261106/aggregate.json) · [Independent replay](../experiments/score-geometry-controls-20261106/independent-check.json) · [Private-only runner](../scripts/audit_score_geometry.py)
+[Analysis contract](SCORE_GEOMETRY_CONTROL_PLAN_20261106.md) · [Aggregate](../experiments/score-geometry-controls-20261106/aggregate.json) · [Independent replay](../experiments/score-geometry-controls-20261106/independent-check.json) · [Private-only runner](../../scripts/audit_score_geometry.py)
 
 ## Answer
 

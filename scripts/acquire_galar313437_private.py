@@ -18,7 +18,7 @@ if (preflight.get('lock_commit')!='bd59b4936770d8d782df0e29df5cf8a9df1af15d'
  or preflight.get('py7zr_synthetic_extract_passed') is not True or preflight.get('drive_available_GB_UI',0)<40
  or preflight.get('drive_folder_shared') is not False):raise ValueError('Frozen rights, technical and private capacity evidence required')
 validate_official_catalog(json.loads((p/'catalog-live.json').read_text()),'fitting-31-40')
-blocks,_=validate_index(json.loads((repo/'experiments/galar-31-40-index-20261105/aggregate.json').read_text()))
+blocks,_=validate_index(json.loads((repo/'research/experiments/galar-31-40-index-20261105/aggregate.json').read_text()))
 assert sum(blocks[i]['compressed_bytes'] for i in (0,1,4,7))==14065827988
 parts=p/'new-source-parts';parts.mkdir(exist_ok=True)
 N=50_000_000;work=[]

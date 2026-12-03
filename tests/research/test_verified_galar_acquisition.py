@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RECEIPTS = ROOT / "experiments/galar-21-30-source-index"
-PLAN = ROOT / "experiments/galar-21-30-selection/aggregate.json"
+RECEIPTS = ROOT / "research/experiments/galar-21-30-source-index"
+PLAN = ROOT / "research/experiments/galar-21-30-selection/aggregate.json"
 
 
 def read_json(path):

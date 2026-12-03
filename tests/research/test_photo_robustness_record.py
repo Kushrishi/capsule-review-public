@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "experiments/galar-photo-robustness-20261104/aggregate.json"
+SOURCE = ROOT / "research/experiments/galar-photo-robustness-20261104/aggregate.json"
 
 
 def test_three_exam_source_and_privacy_boundary():

@@ -4,7 +4,7 @@
 
 ## Research objective
 
-Capsule Review's question is not simply whether a CNN can retrieve many `blood=1` **sampled pictures**, but whether model-guided selection can preserve more **different stretches of relevant original annotation evidence** than a strong uniform control at the same human review workload. The new [source-run evaluation script](../scripts/evaluate_galar_source_run_queues.py) calls the **same fixed selection implementation** used by the working viewer, so the scientific results will refer to the actual product methods, not a separate approximate reimplementation.
+Capsule Review's question is not simply whether a CNN can retrieve many `blood=1` **sampled pictures**, but whether model-guided selection can preserve more **different stretches of relevant original annotation evidence** than a strong uniform control at the same human review workload. The new [source-run evaluation script](../../scripts/evaluate_galar_source_run_queues.py) calls the **same fixed selection implementation** used by the working viewer, so the scientific results will refer to the actual product methods, not a separate approximate reimplementation.
 
 This is strictly research. Galar `blood=1` annotation stretches are **not physician-adjudicated lesions**, unique pathology events, diagnosis, sensitivity or time savings.
 

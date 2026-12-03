@@ -30,7 +30,7 @@ def test_explicit_eligible_population_keeps_gap_and_primary_workload(tmp_path, m
     with zipfile.ZipFile(labels, 'w') as z:
         z.writestr('11.csv', content.getvalue())
         z.writestr('61.csv', 'SYNTHETIC RESERVED MEMBER MUST NOT OPEN')
-    original = Path(__file__).resolve().parents[2] / 'docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json'
+    original = Path(__file__).resolve().parents[2] / 'research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json'
     spec = json.loads(original.read_text())
     spec['publisher']['expected_sha256'] = hashlib.sha256(labels.read_bytes()).hexdigest()
     protocol = tmp_path / 'synthetic-protocol.json'

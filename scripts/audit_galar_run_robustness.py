@@ -6,8 +6,8 @@ read. Descriptive/post-hoc only: no patient independence, p-values or promotion.
 
 Example:
   python scripts/audit_galar_run_robustness.py \
-    --input experiments/galar-run-coverage-2026-11-02/aggregate.json \
-    --output experiments/galar-run-robustness-2026-11-03/aggregate.json
+    --input research/experiments/galar-run-coverage-2026-11-02/aggregate.json \
+    --output research/experiments/galar-run-robustness-2026-11-03/aggregate.json
 """
 from __future__ import annotations
 

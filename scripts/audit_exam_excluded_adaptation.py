@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "experiments/galar-exam-excluded-adaptation-20261104/aggregate.json"
+SOURCE = ROOT / "research/experiments/galar-exam-excluded-adaptation-20261104/aggregate.json"
 EXAMS = (23, 25, 27)
 ARMS = ("original_checkpoint", "continued_no_augmentation", "continued_photometric")
 BUDGETS = ("51", "128", "256")

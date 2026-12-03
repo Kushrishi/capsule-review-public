@@ -7,8 +7,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RECORD = ROOT / "experiments/galar23-private-real-app-replay-2026-11-03/aggregate.json"
-REPORT = ROOT / "docs/GALAR23_PRIVATE_APP_REPLAY.md"
+RECORD = ROOT / "research/experiments/galar23-private-real-app-replay-2026-11-03/aggregate.json"
+REPORT = ROOT / "research/docs/GALAR23_PRIVATE_APP_REPLAY.md"
 
 
 def test_private_real_pixel_replay_record_is_scoped_and_complete():

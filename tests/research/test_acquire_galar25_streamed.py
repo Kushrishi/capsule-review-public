@@ -149,7 +149,7 @@ def test_final_package_rejects_incomplete_source_selection(tmp_path):
 
 def test_exact_official_three_block_ranges_and_source_integrity(tmp_path, monkeypatch):
     base.configure_exam_profile(25)
-    root=Path(__file__).resolve().parents[2]/'experiments/galar-21-30-source-index'
+    root=Path(__file__).resolve().parents[2]/'research/experiments/galar-21-30-source-index'
     layout=json.loads((root/'layout.json').read_text())
     receipt=json.loads((root/'receipt.json').read_text())
     fake_plan=tmp_path/'synthetic-private.csv'

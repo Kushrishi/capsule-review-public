@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "experiments/galar-development-source-audit-20261105/aggregate.json"
+SOURCE = ROOT / "research/experiments/galar-development-source-audit-20261105/aggregate.json"
 EXPECTED = (16, 11147, 8192, 526, 1663)
 PRIVATE_KEYS = frozenset(("exam_id", "capsule_system", "collection_site",
                           "patient_group", "patient_mapping_evidence_sha256"))

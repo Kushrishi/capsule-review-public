@@ -51,7 +51,7 @@ Exam 9 still requires all methods to choose their budgeted number of images even
 
 ## Reproduce without private medical data
 
-The standard-library [script](../scripts/audit_galar_run_robustness.py) verifies the **exact SHA-256 of the previously released aggregate**, rejects any unexpected examination (including reserved IDs), checks same-K workloads for every method, reconciles annotated run-length strata and all 100%-candidate ceilings, then regenerates the reported macro, micro, short-run and leave-one-exam-out results.
+The standard-library [script](../../scripts/audit_galar_run_robustness.py) verifies the **exact SHA-256 of the previously released aggregate**, rejects any unexpected examination (including reserved IDs), checks same-K workloads for every method, reconciles annotated run-length strata and all 100%-candidate ceilings, then regenerates the reported macro, micro, short-run and leave-one-exam-out results.
 
 ```bash
 python scripts/audit_galar_run_robustness.py \

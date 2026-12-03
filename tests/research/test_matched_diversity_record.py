@@ -6,12 +6,12 @@ ROOT=Path(__file__).parents[2]
 
 
 def test_frozen_contract_and_all_models_retained():
-    lock=json.loads((ROOT/'docs/MATCHED_DIVERSITY_ABLATION_LOCK_20261107.json').read_text())
+    lock=json.loads((ROOT/'research/docs/MATCHED_DIVERSITY_ABLATION_LOCK_20261107.json').read_text())
     for name,key in [('matched_diversity_ablation.py','harness_sha256'),
                      ('evaluate_matched_diversity.py','evaluation_code_sha256'),
                      ('independent_matched_diversity_replay.py','independent_code_sha256')]:
         assert hashlib.sha256((ROOT/'scripts'/name).read_bytes()).hexdigest()==lock[key]
-    result=json.loads((ROOT/'experiments/matched-diversity-20261107/aggregate.json').read_text())
+    result=json.loads((ROOT/'research/experiments/matched-diversity-20261107/aggregate.json').read_text())
     assert len(result['records'])==42 and result['model_promoted'] is False
     assert result['patient_independence_verified'] is False
     assert result['reserved61_80_opened'] is False
@@ -32,7 +32,7 @@ def test_frozen_contract_and_all_models_retained():
 
 
 def test_independent_replay_scope_and_source_canary():
-    base=ROOT/'experiments/matched-diversity-20261107'
+    base=ROOT/'research/experiments/matched-diversity-20261107'
     proof=json.loads((base/'independent-check.json').read_text())
     assert proof['exam_budget_model_records']==42
     assert proof['policy_sets_replayed']==168

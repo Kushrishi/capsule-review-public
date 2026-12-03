@@ -225,8 +225,8 @@ def build_report(labels_archive: Path, spec_path: Path, amendment_path: Path) ->
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--labels-archive', type=Path, required=True)
-    parser.add_argument('--spec', type=Path, default=Path('docs/GALAR_TRAINING_POOL_SPEC.json'))
-    parser.add_argument('--amendment', type=Path, default=Path('docs/GALAR_TRAINING_POOL_AMENDMENT.json'))
+    parser.add_argument('--spec', type=Path, default=Path('research/docs/GALAR_TRAINING_POOL_SPEC.json'))
+    parser.add_argument('--amendment', type=Path, default=Path('research/docs/GALAR_TRAINING_POOL_AMENDMENT.json'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.output.exists():

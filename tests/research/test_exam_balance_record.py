@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 ROOT=Path(__file__).resolve().parents[2]
-RECORD=ROOT/"experiments/galar-exam-tempered-cnn-20261105/aggregate.json"
-SOURCE=ROOT/"experiments/galar-development-source-audit-20261105/aggregate.json"
+RECORD=ROOT/"research/experiments/galar-exam-tempered-cnn-20261105/aggregate.json"
+SOURCE=ROOT/"research/experiments/galar-development-source-audit-20261105/aggregate.json"
 METHODS=("pooled_class_balanced","tempered_examination_balanced")
 BUDGETS=("51","128","256")
 
@@ -118,7 +118,7 @@ def test_zero_positive_cases_and_hidden_evaluation_boundaries():
 
 
 def test_new_candidate_does_not_rewrite_locked_negative_study():
-    j=json.loads((ROOT/"experiments/galar-unseen-11-20-20261104/aggregate.json").read_text())
+    j=json.loads((ROOT/"research/experiments/galar-unseen-11-20-20261104/aggregate.json").read_text())
     a=j["budget_summary"]["10"]["policies"]
     d=100*(a["score_bin"]["mean_defined_examination_run_recall"]
           -a["uniform"]["mean_defined_examination_run_recall"])

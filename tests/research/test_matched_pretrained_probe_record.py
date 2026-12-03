@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/"experiments/galar-matched-pretrained-probe-20261104/aggregate.json"
+SOURCE=ROOT/"research/experiments/galar-matched-pretrained-probe-20261104/aggregate.json"
 METHODS=("original_checkpoint","continued_no_augmentation",
          "continued_photometric","frozen_mobilenet_v3_linear_probe")
 EXAMS=(23,25,27)
@@ -94,8 +94,8 @@ def test_casewise_difficult_win_and_strong_case_regression():
 
 
 def test_original_locked_experiment_not_rewritten():
-    locked=ROOT/"experiments/galar-unseen-11-20-20261104/aggregate.json"
-    previous=ROOT/"experiments/galar-exam-excluded-adaptation-20261104/aggregate.json"
+    locked=ROOT/"research/experiments/galar-unseen-11-20-20261104/aggregate.json"
+    previous=ROOT/"research/experiments/galar-exam-excluded-adaptation-20261104/aggregate.json"
     assert locked.is_file() and previous.is_file()
     assert set(json.loads(previous.read_text())["per_examination"])=={"23","25","27"}
     assert "score_bin" in locked.read_text()

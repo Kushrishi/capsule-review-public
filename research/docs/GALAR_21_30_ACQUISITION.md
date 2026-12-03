@@ -21,7 +21,7 @@ The first block contains **all 7,478 recorded exam-21 source images**, plus part
 
 ## Fixed fitting-only image selection before pixel access
 
-[`scripts/plan_galar_fitting_images.py`](../scripts/plan_galar_fitting_images.py) created a **private** exact-frame CSV from independently SHA-256-verified corrected label ZIP (file 60383963, SHA-256 `2f5ba84c47d343d51952e78bf22183b9d04ba8c105f625af3cf9ffb20412e52f`).
+[`scripts/plan_galar_fitting_images.py`](../../scripts/plan_galar_fitting_images.py) created a **private** exact-frame CSV from independently SHA-256-verified corrected label ZIP (file 60383963, SHA-256 `2f5ba84c47d343d51952e78bf22183b9d04ba8c105f625af3cf9ffb20412e52f`).
 
 - New fitting studies: **21–30** (10 examinations; six contain blood-positive annotations). Fitting-only source labels were previously inspected in the 21–60 audit.
 - **Enriched fitting candidates:** up to **512 source images per examination**, with up to 50% explicitly blood-positive rows when possible. Selection covers each observed blood-positive annotation run before adding further spaced positives, and fills the remainder with uniformly spaced explicit `blood=0` rows. These negative annotations are not proof of absence of other pathologies.
@@ -33,7 +33,7 @@ Private selection CSV SHA-256: `1aedfcdecbb270687a660acd50f312803ed0884308ea9a09
 
 ## One-block real-image proof and limitations
 
-The archived source-only workflow [`galar-block0-acquisition.yml`](../archive/research-workflows/galar-block0-acquisition.yml) was restricted to examination 21 and one verified block. It first validates the original source ZIP and reproduces the private selection digest, then revalidates the HTTP 206 index and frame-to-archive filenames *before* requesting the larger compressed block. After the bounded transfer, 7z extraction/CRC, PNG decoding, source-byte SHA-256 and package ZIP CRC must all pass. The resulting data remain in a private temporary GitHub Actions artifact and then must be archived outside the repository; the routine never commits medical images or per-image labels.
+The archived source-only workflow [`galar-block0-acquisition.yml`](../../archive/research-workflows/galar-block0-acquisition.yml) was restricted to examination 21 and one verified block. It first validates the original source ZIP and reproduces the private selection digest, then revalidates the HTTP 206 index and frame-to-archive filenames *before* requesting the larger compressed block. After the bounded transfer, 7z extraction/CRC, PNG decoding, source-byte SHA-256 and package ZIP CRC must all pass. The resulting data remain in a private temporary GitHub Actions artifact and then must be archived outside the repository; the routine never commits medical images or per-image labels.
 
 If the block proof succeeds, it does **not** verify the full-archive upstream MD5, because the other nine blocks have not been transferred. Complete source checksum verification requires streaming all compressed blocks and the headers in their original byte order. A failed partial block does not justify lowering integrity checks or accessing evaluation studies 11–20 or 61–80.
 

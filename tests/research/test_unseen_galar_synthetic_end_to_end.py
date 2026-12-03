@@ -17,7 +17,7 @@ import pytest
 from capsule_review import unseen_evaluation as locked
 
 
-SPEC = Path(__file__).resolve().parents[2] / "docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
+SPEC = Path(__file__).resolve().parents[2] / "research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json"
 
 
 def synthetic_inputs(n: int = 600):

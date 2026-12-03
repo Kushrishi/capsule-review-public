@@ -21,7 +21,7 @@ import zipfile
 from capsule_review.similarity_triage import summarize_private_embedding_neighbors
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_RECORD = ROOT / "experiments/galar-cross-exam-neighbor-audit-20261105/aggregate.json"
+PUBLIC_RECORD = ROOT / "research/experiments/galar-cross-exam-neighbor-audit-20261105/aggregate.json"
 PRIVATE_MEMBER = "PRIVATE_verified_top_embedding_neighbors.json"
 MAX_ARCHIVE = 20 * 1024 * 1024
 

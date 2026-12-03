@@ -5,7 +5,7 @@ import pytest
 from capsule_review.similarity_triage import summarize_private_embedding_neighbors
 
 ROOT = Path(__file__).resolve().parents[2]
-AGGREGATE = ROOT / "experiments/galar-cross-exam-neighbor-audit-20261105/aggregate.json"
+AGGREGATE = ROOT / "research/experiments/galar-cross-exam-neighbor-audit-20261105/aggregate.json"
 
 
 def record():

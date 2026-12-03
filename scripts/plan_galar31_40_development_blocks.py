@@ -191,7 +191,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--index", type=Path, default=(
         Path(__file__).resolve().parents[1] /
-        "experiments/galar-31-40-index-20261105/aggregate.json"
+        "research/experiments/galar-31-40-index-20261105/aggregate.json"
     ))
     ap.add_argument("--exam", type=int, action="append", required=True)
     ap.add_argument("--presumed-retained-block", type=int, action="append", default=[])

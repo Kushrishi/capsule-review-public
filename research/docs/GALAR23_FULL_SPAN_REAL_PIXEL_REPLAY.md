@@ -4,7 +4,7 @@
 
 ## What was run
 
-This is the first **private original-image** check of the opt-in [full-span evidence preservation feature](FULL_SPAN_EVIDENCE_EXPORT.md) after its synthetic end-to-end CI release. We recovered the existing verified private source package (1,001 original Galar23 PNGs, including the exact 512 predeclared reference images), the actual previous 79-frame reviewer-export ZIP, its complete 512-position private imported-image manifest and its immutable scripted selection plan.
+This is the first **private original-image** check of the opt-in [full-span evidence preservation feature](../../docs/FULL_SPAN_EVIDENCE_EXPORT.md) after its synthetic end-to-end CI release. We recovered the existing verified private source package (1,001 original Galar23 PNGs, including the exact 512 predeclared reference images), the actual previous 79-frame reviewer-export ZIP, its complete 512-position private imported-image manifest and its immutable scripted selection plan.
 
 All **512 original reference PNG byte SHA-256s** were checked against the independently recorded source receipt. The original Capsule Review RGB/EXIF-transpose/PNG normalization was re-executed for all **295** images included by the full-span policy, and every resulting display SHA-256 matched the prior imported-image manifest. The earlier **79 exported display PNGs matched byte-for-byte**. A new **61,526,727-byte private full-span ZIP** was assembled and independently re-opened. All **295 exported normalized PNG hashes**, complete source-importer identity, saved-review event revisions, active interval creation events, image retention reasons and exact exported membership reconciled. ZIP CRC traversal passed.
 

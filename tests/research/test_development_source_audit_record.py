@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-NEW=ROOT/"experiments/galar-development-source-audit-20261105/aggregate.json"
-OLD=ROOT/"experiments/galar-negative-expansion-cv-2026-11-02/aggregate.json"
+NEW=ROOT/"research/experiments/galar-development-source-audit-20261105/aggregate.json"
+OLD=ROOT/"research/experiments/galar-negative-expansion-cv-2026-11-02/aggregate.json"
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))

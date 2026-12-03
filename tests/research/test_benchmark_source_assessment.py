@@ -32,7 +32,7 @@ def test_zero_blood_is_not_an_assertion_of_normal_examination():
 
 def test_exhaustive_budget_uses_shared_blocks():
     import json
-    index=json.loads((ROOT/'experiments/galar-31-40-index-20261105/aggregate.json').read_text())
+    index=json.loads((ROOT/'research/experiments/galar-31-40-index-20261105/aggregate.json').read_text())
     r=m.enumerate_costs(index)
     assert r['all_nonempty_new_case_subsets_evaluated']==255
     assert r['minimum_support_floor_cohort']['examinations']==[31,34,37]
