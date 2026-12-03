@@ -20,8 +20,8 @@ SEQUENCE_ONLY_PATHS = frozenset({
     "scripts/ci_scope.py",
     "scripts/run_frozen_sequence.py",
     "src/capsule_review/sequence_pipeline.py",
-    "tests/test_ci_scope.py",
-    "tests/test_sequence_pipeline.py",
+    "tests/product/test_ci_scope.py",
+    "tests/research/test_sequence_pipeline.py",
 })
 
 

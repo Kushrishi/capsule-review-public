@@ -62,11 +62,12 @@ sudo apt-get install -y bubblewrap python3.12-venv git
 python3.12 -m venv /opt/capsule-venv
 . /opt/capsule-venv/bin/activate
 python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
-git clone --branch work/cloud-cuda-qualification https://github.com/Kushrishi/capsule-review-public.git /opt/capsule-review
+git clone --branch main https://github.com/Kushrishi/capsule-review-public.git /opt/capsule-review
 cd /opt/capsule-review
+git rev-parse HEAD > /tmp/capsule-cuda-revision.txt
 python -m pip install -e '.[dev,spatial]'
 python -m pip freeze > /tmp/capsule-cuda-environment.txt
-CAPSULE_REQUIRE_ISOLATION=1 python -m pytest -q tests/test_spatial_executor_security.py tests/test_cuda_qualification.py
+CAPSULE_REQUIRE_ISOLATION=1 python -m pytest -q tests/research/test_spatial_executor_security.py tests/research/test_cuda_qualification.py
 python -m capsule_review.cuda_qualification --output /tmp/capsule-cuda-qualification --timeout 1800
 ```
 

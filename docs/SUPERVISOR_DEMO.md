@@ -94,7 +94,7 @@ The generated acceptance walkthrough exercises the real browser download and a
 second localhost server with the original workspace removed:
 
 ```bash
-python tests/browser_project_roundtrip.py
+python -m tests.browser.browser_project_roundtrip
 ```
 
 It retains the generated project, screenshots and its verification result under
@@ -127,14 +127,14 @@ From the installed source directory, run the small automated API/source checks:
 
 ```bash
 python -m pip install -e '.[dev]'
-python -m pytest -q tests/test_demo_scores.py tests/test_locked_results_explorer.py tests/test_public_docs.py
+python -m pytest -q tests/product/test_demo_scores.py tests/product/test_locked_results_explorer.py tests/product/test_public_docs.py
 ```
 
 For a real Chromium end-to-end check that exercises the generated queue, evidence export and results explorer without medical images:
 
 ```bash
 python -m playwright install chromium
-python tests/browser_smoke.py --transport localhost --output test-results/supervisor-demo
+python -m tests.browser.browser_smoke --transport localhost --output test-results/supervisor-demo
 ```
 
 This produces synthetic UI screenshots and a JSON browser result **locally under `test-results/supervisor-demo`**, not as hosted demo media. Tests must pass rather than be edited to suppress an unfavorable result. The regular GitHub CI runs the core suite on Python 3.11/3.12/3.13 plus a browser/local-model smoke test and the public-source privacy check. The optional synthetic-test CNN trained in that heavier CI path is **not a medical model**.

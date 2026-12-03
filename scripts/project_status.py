@@ -143,7 +143,11 @@ def summarize(locked: dict, development: dict, balanced: dict | None = None) -> 
             "model_promoted": False,
         },
         "external_evaluation": "blocked: no independent, fully annotated cohort qualified",
-        "reserved_galar_61_80": "unopened",
+        "reserved_galar_61_80": "labels not interpreted or used for model development or evaluation",
+        "reserved_galar_61_80_access_disclosure": (
+            "An earlier archive-wide CRC check decompressed reserved CSV bytes without interpreting labels. "
+            "See docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed."
+        ),
         "next_gate": "obtain authenticated patient/device grouping and diverse positive examinations before another model study",
     }
 
@@ -175,7 +179,9 @@ def main() -> int:
               f"delta {e['paired_primary_difference_pp']:+.2f} pp; "
               f"positive image hits {e['pooled_top51_positive_images']} -> "
               f"{e['tempered_top51_positive_images']}; NEGATIVE, no promotion")
-        print("External clinical cohort: NOT QUALIFIED. Reserved Galar 61–80: unopened.")
+        print("External clinical cohort: NOT QUALIFIED.")
+        print(f"Reserved Galar 61–80: {state['reserved_galar_61_80']}.")
+        print(state["reserved_galar_61_80_access_disclosure"])
         print("Next: verify development cohort and independent event labels before model claims.")
     return 0
 

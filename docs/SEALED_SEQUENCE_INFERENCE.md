@@ -149,7 +149,7 @@ memory benchmark in a fresh process for meaningful comparisons.
 Synthetic custody and selector checks:
 
 ```bash
-python -m pytest -q tests/test_sequence_pipeline.py
+python -m pytest -q tests/research/test_sequence_pipeline.py
 ```
 
 These tests establish software behavior, not medical performance, patient

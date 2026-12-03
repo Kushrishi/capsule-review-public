@@ -6,7 +6,7 @@ This public repository contains a **local research viewer** plus a historical, v
 
 - **Never claim clinical benefit without independent clinical evidence.** The locked Galar 11–20 **10% primary** showed no advantage over uniform sampling. An annotation run is not a verified lesion; an image-review budget is not measured clinician reading time. No model is promoted.
 - Keep real medical images, individual labels, model scores/checkpoints, private source manifests and patient-related metadata **out of public Git and CI**. Do not upload, publish or email medical images on behalf of the user without explicit authorization and verified data-use requirements.
-- The authors' original Galar **61–80** reserved outcomes remain unopened. Do not retune against inspected 11–20 or reuse them as an untouched holdout. Examination-disjoint is not authenticated patient-disjoint; unknown labels remain unknown.
+- The authors' original Galar **61–80** labels have not been interpreted or used for model development or evaluation. An earlier archive-wide CRC check decompressed their CSV bytes, as [disclosed in the source-run audit](docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed); do not describe those files as never accessed. Do not retune against inspected 11–20 or reuse them as an untouched holdout. Examination-disjoint is not authenticated patient-disjoint; unknown labels remain unknown.
 - Original dated reports, frozen experiment locks and aggregate outcomes (including negative results) are scientific records. Do not overwrite, delete, quietly relabel or move them in a way that breaks verification. Mutable status/roadmap summaries may be shortened, with history retained in Git.
 
 ## Engineering priorities

@@ -35,7 +35,7 @@ For medical AI validity the more important unresolved issue is **authenticated p
 - [Nonidentifying aggregate](../experiments/galar-cross-exam-neighbor-audit-20261105/aggregate.json) preserves both screening populations, thresholds, counts and limitations.
 - [Reusable private-score audit](../src/capsule_review/similarity_triage.py) now supports embedding-neighbour candidate records, validates cross-examination source tokens and pixel-score thresholds, rejects duplicate rows, and returns **only** redacted counts.
 - [Private-archive replay](../scripts/replay_cross_exam_neighbor_audit.py) pins the private archive SHA-256 and reconciles its saved 551 source-pair scores with the public aggregate; it is a **score-level replay**, not an independent original-image re-inference.
-- [Synthetic tests](../tests/test_cross_exam_neighbors.py) cover invalid scores, privacy and unverified-group boundaries.
+- [Synthetic tests](../tests/research/test_cross_exam_neighbors.py) cover invalid scores, privacy and unverified-group boundaries.
 
 The full **11-file, 571,736-byte private research archive** is saved separately in the user's access-controlled ChatGPT Library, SHA-256 `5e43c1a39422ece4a3b1549f47ec397d14f2c6fddd58146b5492e4443ab6e53d`. It contains research scripts, source-frame neighbour indices, 551 private pairwise measurements and SHA-256 receipts, **no original medical pixels** and no copied 10,123×576 image-derived feature matrix. Reproduction requires the separately retained frozen MobileNet feature bank, original PNG archives and prior source audit.
 

@@ -54,9 +54,9 @@ unchanged. A clinical locked-reader interaction policy remains a separate decisi
 ## Regression checks
 
 ```sh
-python -m pytest -q tests/test_restricted_demo.py
-python tests/restricted_browser_smoke.py
-python tests/desktop_restricted_smoke.py
+python -m pytest -q tests/product/test_restricted_demo.py
+python -m tests.browser.restricted_browser_smoke
+python -m tests.desktop.desktop_restricted_smoke
 ```
 
 The last command runs native Qt on Linux or WKWebView on macOS and needs the
