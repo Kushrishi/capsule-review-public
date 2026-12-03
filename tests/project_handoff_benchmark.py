@@ -1,6 +1,7 @@
 """Opt-in, bounded portable-project profile using varied nonmedical images.
 
-Run from a source checkout after installing ``.[dev]``. This exercises the core
+Run on Linux or macOS from a source checkout after installing ``.[dev]``.
+The measurements use POSIX resource and filesystem counters. This exercises the core
 import/package functions and HTTP review edits, not desktop rendering or a human
 usability study. Each invocation uses a fresh temporary workspace. Peak RSS is
 cumulative for the process; disk measurements are end-of-phase allocated bytes,
