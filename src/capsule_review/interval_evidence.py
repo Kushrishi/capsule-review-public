@@ -18,10 +18,11 @@ from pathlib import Path
 import re
 import zipfile
 
+from . import exporter as review_export
+
 OFFICIAL_LABELS_SHA256 = "2f5ba84c47d343d51952e78bf22183b9d04ba8c105f625af3cf9ffb20412e52f"
 ALLOWED_EXAMINATIONS = frozenset(range(21, 31))
 ORIGINAL_ANNOTATION_STEP = 5
-MAX_REVIEW_IMAGE_BYTES = 128 * 1024 * 1024
 SHA_PATTERN = re.compile(r"[a-f0-9]{64}\Z")
 STRATA = ("1-5", "6-25", "26+")
 
@@ -129,22 +130,22 @@ def segment_positive_runs(source_rows: list[dict]) -> tuple[list[dict], dict[int
 
 def read_review_export(path: Path) -> dict:
     """Validate locally exported evidence ZIP; never execute/render the HTML."""
-    if not path.is_file() or path.stat().st_size > 400 * 1024 * 1024:
+    if not path.is_file() or path.stat().st_size > review_export.MAX_EXPORT_ZIP_BYTES:
         raise ValueError("Missing or oversized local Capsule Review export.")
     with zipfile.ZipFile(path) as archive:
         infos = archive.infolist()
         names = [x.filename for x in infos]
         if len(names) != len(set(names)) or not {"review.json", "review.html"} <= set(names):
             raise ValueError("Review export members are missing or duplicated.")
-        if archive.getinfo("review.json").file_size > 32 * 1024 * 1024:
+        if archive.getinfo("review.json").file_size > review_export.MAX_EXPORT_METADATA_BYTES:
             raise ValueError("Review JSON is oversized.")
-        if archive.getinfo("review.html").file_size > 180 * 1024 * 1024:
+        if archive.getinfo("review.html").file_size > review_export.MAX_EXPORT_HTML_BYTES:
             raise ValueError("Review illustration is oversized.")
         review = json.loads(archive.read("review.json"))
         if not isinstance(review, dict) or review.get("schema_version") != 1 or review.get("application") != "capsule-review":
             raise ValueError("Unrecognized Capsule Review export format.")
         frames = review.get("frames")
-        if not isinstance(frames, list) or len(frames) > 250:
+        if not isinstance(frames, list) or len(frames) > review_export.MAX_EXPORT_FRAMES:
             raise ValueError("Unexpected number of exported selected frames.")
         expected = {"review.json", "review.html"}
         total = 0
@@ -157,11 +158,13 @@ def read_review_export(path: Path) -> dict:
                 raise ValueError("Exported image path or identity changed.")
             expected.add(name)
             info = archive.getinfo(name)
-            if info.file_size > 32 * 1024 * 1024:
+            if info.file_size > review_export.MAX_EXPORT_IMAGE_BYTES:
                 raise ValueError("Exported image exceeds the per-image limit.")
+            if total + info.file_size > review_export.MAX_EXPORT_BYTES:
+                raise ValueError("Export image SHA-256 or image budget mismatch.")
             raw = archive.read(info)
             total += len(raw)
-            if total > MAX_REVIEW_IMAGE_BYTES or hashlib.sha256(raw).hexdigest() != _sha(record.get("display_sha256"), "exported display image"):
+            if total > review_export.MAX_EXPORT_BYTES or hashlib.sha256(raw).hexdigest() != _sha(record.get("display_sha256"), "exported display image"):
                 raise ValueError("Export image SHA-256 or image budget mismatch.")
         if set(names) != expected:
             raise ValueError("Extra or unlisted members in local review export.")

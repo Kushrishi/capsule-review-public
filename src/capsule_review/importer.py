@@ -22,6 +22,7 @@ from .store import Store
 
 MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_PIXELS = 24_000_000
+MAX_NORMALIZED_IMAGE_BYTES = 96 * 1024 * 1024  # A 24-MP RGB PNG can exceed the source-file cap.
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 FRAME_RE = re.compile(r"^frame_(\d+)\.(?:png|jpe?g|webp)$", re.I)
 PUBLISHED_IMAGE_RE = re.compile(r"^image-(\d+)\.(?:png|jpe?g|webp)$", re.I)
