@@ -103,7 +103,9 @@ def main():
                     choose_package(page, package)
                     page.locator('#projectConfirmOpen').click()
                     page.locator('#projectDialog').wait_for(state='hidden')
-                    wait_for(page, "state.priorityQuery?.method === 'score_guarded_optimal' && !state.projectBusy && !state.priorityBusy")
+                    wait_for(page, f"state.study?.id !== {json.dumps(study['id'])} && !state.switching && "
+                             "state.priorityQuery?.method === 'score_guarded_optimal' && "
+                             "!state.projectBusy && !state.priorityBusy")
                     assert page.evaluate('state.study.id') != study['id']
                     assert page.evaluate('state.priorityQuery.run') != run
                     assert page.locator('#priorityMethod').input_value() == 'score_guarded_optimal'
