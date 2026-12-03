@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -26,11 +27,15 @@ def extract_rows(foundation_path, prediction_path):
                         for arm in ('classification','ranking'):
                             fname = f'fits/{exam}/{"local_ranking" if arm=="ranking" else arm}-seed{seed}-logits.json' if model=='cnn' else f'predictions/fold{exam}-seed{seed}-{arm}-scores.json'
                             payload=json.loads(z.read(fname))
+                            if any(len(x)!=2 or any(not math.isfinite(v) for v in x) for x in payload['logits']):
+                                raise ValueError('Expected finite two-class logits')
                             # Independent score calculation: positive class raw logit minus negative class.
                             lookup={i: x[1]-x[0] for i,x in zip(payload['endpoint_indices'],payload['logits'])}
                             if len(lookup)!=len(payload['endpoint_indices']):raise ValueError('Duplicate score index')
+                            if any(not math.isfinite(v) for v in lookup.values()):raise ValueError('Nonfinite class margin')
                             for row in pairs:
                                 delta=lookup[row['positive_index']]-lookup[row['negative_index']]
+                                if not math.isfinite(delta):raise ValueError('Nonfinite pair difference')
                                 if delta==0:raise ValueError('Unexpected exact tie; diagnostic consensus requires strict signs')
                                 rows.append({'model':model,'exam':exam,'seed':seed,'arm':arm,
                                              'pair_exam':row['exam'], 'singleton':row['run_length']==1,

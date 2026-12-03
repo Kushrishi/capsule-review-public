@@ -301,10 +301,14 @@ def verify_prior_budget_counts(audit_result: dict, historical_metrics: Path) -> 
             new = audit_result['budget_results'][str(pct)]['per_examination'][str(exam)]
             base_cnn = previous['cnn']['budgets'][str(pct)]['per_examination'][str(exam)]
             base_red = previous['fixed_red_excess_comparator']['budgets'][str(pct)]['per_examination'][str(exam)]
+            current_mean = new['random_100_draws']['mean_positive_frames']
+            previous_mean = base_cnn['random_mean_positive_hits']
+            if not math.isfinite(current_mean) or not math.isfinite(previous_mean):
+                raise ValueError('Historical random means must be finite.')
             if (new['policies']['cnn_top']['positive_frames'] != base_cnn['model_positive_hits']
                     or new['policies']['red_top']['positive_frames'] != base_red['model_positive_hits']
                     or new['policies']['uniform']['positive_frames'] != base_cnn['uniform_positive_hits']
-                    or abs(new['random_100_draws']['mean_positive_frames'] - base_cnn['random_mean_positive_hits']) > 1e-9
+                    or abs(current_mean - previous_mean) > 1e-9
                     or new['budget_images'] != base_cnn['selected']):
                 raise ValueError('Historical frozen sparse-frame budget comparator mismatch.')
 

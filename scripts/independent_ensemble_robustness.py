@@ -62,5 +62,8 @@ if __name__=='__main__':
             for our_key,old_key,new_key in [('raw','mean_margin_correct','raw_mean_margin'),('vote','majority_correct','three_seed_majority')]:
                 assert v[arm,e][our_key]==target[old_key]
                 assert v[arm,e][our_key]==new['methods'][arm][new_key]['rows'][EXAMS.index(e)]['correct']
+                assert v[arm,e][our_key+'_single']==target['singleton_'+old_key]
+                assert v[arm,e][our_key+'_single']==new['methods'][arm][new_key]['rows'][EXAMS.index(e)]['singleton_correct']
             assert v[arm,e]['train_norm']==new['methods'][arm]['train_rms_normalized_mean']['rows'][EXAMS.index(e)]['correct']
+            assert v[arm,e]['train_norm_single']==new['methods'][arm]['train_rms_normalized_mean']['rows'][EXAMS.index(e)]['singleton_correct']
     print('INDEPENDENT verification PASS: 24 sealed vectors; 16 original ensemble aggregates; 8 train-RMS aggregates; singleton matches')

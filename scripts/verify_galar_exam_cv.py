@@ -2,12 +2,16 @@
 
 Private source metadata, per-image scores and model weights never enter Git.
 """
+if not __debug__:
+ raise RuntimeError('Replay verification requires assertions; disable Python optimization.')
+
 import hashlib,json,os
 from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
 from sklearn.metrics import roc_auc_score, average_precision_score
+from replay_validation import finite_absolute_error, validate_galar_cv_roster
 
 ROOT=Path(os.environ.get('CAPSULE_CV_OUTPUT_DIR', '/mnt/data/capsule_next/private_outputs'))
 EXAMS=(1,2,3,4,5,6,7,8,21,23,25,27,29,30)
@@ -26,6 +30,7 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def main():
  report=json.loads((ROOT/'aggregate.json').read_text())
+ validate_galar_cv_roster(report.get('model_records'),('pooled_weighted','exam_balanced_jitter'),EXAMS)
  metadatafile=ROOT/'private_source_metadata.json'
  assert sha(metadatafile)==EXPECTED_SOURCE_META_SHA
  meta=json.loads(metadatafile.read_text())
@@ -57,7 +62,7 @@ def main():
      batch=torch.tensor(np.array(bank[group],copy=True)).permute(0,3,1,2).float().div_(255)
      replay.extend(torch.softmax(model(batch),dim=1)[:,1].tolist())
     saved_scores=[p['score'] for p in expected_by_exam[ex]]
-    diff=max(abs(a-b) for a,b in zip(replay,saved_scores))
+    diff=max(finite_absolute_error(a,b) for a,b in zip(replay,saved_scores))
     maxabs=max(maxabs,diff)
     if diff>1e-7:raise AssertionError(f'Checkpoint replay mismatch: fold={fold}, arm={arm}, exam={ex}, diff={diff}')
     labels=[p['blood'] for p in expected_by_exam[ex]]
@@ -66,9 +71,9 @@ def main():
     auc=roc_auc_score(labels,replay) if 0<sum(labels)<512 else None
     ap=average_precision_score(labels,replay) if sum(labels)>0 else None
     if auc is None:assert res['roc_auc'] is None
-    else:assert abs(auc-res['roc_auc'])<1e-12
+    else:assert finite_absolute_error(auc,res['roc_auc'])<1e-12
     if ap is None:assert res['average_precision'] is None
-    else:assert abs(ap-res['average_precision'])<1e-12
+    else:assert finite_absolute_error(ap,res['average_precision'])<1e-12
     frames=[p['frame'] for p in expected_by_exam[ex]]
     sortedidx=sorted(range(512),key=lambda i:(-replay[i],frames[i]))
     for k in (51,128,256,512):

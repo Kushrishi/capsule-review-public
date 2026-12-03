@@ -146,7 +146,7 @@ def audit(manifest_path: Path, *, images: Path | None = None) -> dict:
         },
         "per_examination": examinations,
         "interpretation": (
-            "No adjacent or five-source-index-neighbouring retained images are present. "
+            "Source-index spacing is summarized above. "
             "Galar annotation/index spacing is not verified native video timing; "
             "even source-index adjacency would not alone certify real continuous video. "
             "Do not calculate video-frame continuity or clinical lesion/interval sensitivity "

@@ -11,6 +11,7 @@ from pretrained_blood_probe import (WEIGHTS_SHA256, SPEC_SHA256, MANIFEST_SHA256
 from blood_image_pilot import validate_manifest
 from capsule_review.baseline_data import image_identity, safe_path
 from blood_image_pilot import evaluate
+from replay_validation import finite_absolute_error
 
 
 def verify(manifest:Path, images:Path, weights:Path, spec:Path, run:Path) -> dict:
@@ -46,14 +47,14 @@ def verify(manifest:Path, images:Path, weights:Path, spec:Path, run:Path) -> dic
         if ((row['exam'],row['frame'],row['source_sha256'],row['blood']) !=
                 (int(z['exam']),int(z['frame']),z['source_sha256'],int(z['blood_label']))):
             raise ValueError('Changed source identity or annotation alignment.')
-        diff=abs(s-float(z['mobilenet_score']))
+        diff=finite_absolute_error(s,float(z['mobilenet_score']))
         largest=max(largest,diff)
         if diff>1e-8:
             raise ValueError('Independent pretrained replay changed a score.')
     reevaluated=evaluate(rows,actual)
     for scope in ['aggregate']:
         for field in ('roc_auc','average_precision','positive','negative'):
-            if abs(reevaluated[scope][field]-metrics['evaluation'][scope][field])>1e-8:
+            if finite_absolute_error(reevaluated[scope][field],metrics['evaluation'][scope][field])>1e-8:
                 raise ValueError('Mismatch in frozen aggregate metric.')
     for exam in ('9','10'):
         for field in ('roc_auc','average_precision','positive','negative'):
@@ -61,7 +62,7 @@ def verify(manifest:Path, images:Path, weights:Path, spec:Path, run:Path) -> dic
             now=reevaluated['by_examination'][exam][field]
             if old is None or now is None:
                 if old is not now:raise ValueError('Null-class handling changed.')
-            elif abs(old-now)>1e-8:raise ValueError('Per-examination metric changed.')
+            elif finite_absolute_error(old,now)>1e-8:raise ValueError('Per-examination metric changed.')
     return {'status':'independent replay passed',
             'data_kind':'real Galar historical development',
             'frames_sha256_and_labels_checked':1024,

@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import tempfile
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -38,17 +39,15 @@ def file_sha(path: Path) -> str:
 
 
 def safe_write_new(path: Path, data: bytes) -> None:
-    if path.exists():
+    if path.exists() or path.is_symlink():
         raise FileExistsError(f'Refusing to replace verified result: {path}')
     path.parent.mkdir(parents=True,exist_ok=True)
-    tmp=path.with_name(path.name+'.tmp')
-    try:
+    with tempfile.TemporaryDirectory(prefix='.recovery-',dir=path.parent) as stage:
+        tmp=Path(stage)/path.name
         with tmp.open('xb') as f:
             f.write(data)
             f.flush(); os.fsync(f.fileno())
-        os.replace(tmp,path)
-    finally:
-        if tmp.exists(): tmp.unlink()
+        os.link(tmp,path)
 
 
 def parse_sources(root: Path):
