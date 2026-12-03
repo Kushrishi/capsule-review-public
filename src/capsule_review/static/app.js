@@ -22,6 +22,7 @@ function syncControls() {
   $('openProjectBtn').disabled = running || state.desktopImportBusy || state.priorityBusy;
   $('saveProjectBtn').disabled = running || state.desktopImportBusy || state.priorityBusy || !state.study;
   for (const id of ['bookmark','reviewLabel','reviewNote','jumpInput','scrubber','playBtn','zoomBtn','predictionImportBtn']) $(id).disabled = blocked;
+  for (const button of $('predictions').querySelectorAll('button')) button.disabled = blocked;
   for (const id of ['detectionImportBtn','detectionRun','detectionCategory','nextDetection']) $(id).disabled = blocked || (id !== 'detectionImportBtn' && !detectionRuns.length);
   $('runModelBtn').disabled = blocked || !$('localModel').value;
   $('localModel').disabled = blocked;
@@ -172,8 +173,7 @@ async function refreshAfterSave(signal) {
 async function saveReview(options = {}) {
   if (!state.frame || !state.dirty) return true;
   if (state.saving) return false;
-  state.saving = true; $('saveStatus').textContent = 'Saving…'; $('saveBtn').disabled = true;
-  const inputIds = ['bookmark', 'reviewLabel', 'reviewNote']; inputIds.forEach(id => $(id).disabled = true);
+  state.saving = true; $('saveStatus').textContent = 'Saving…'; syncControls();
   try {
     const review = await api(`${base()}/frames/${state.frame.position}/review`, {
       method: 'PUT', signal: options.signal, body: JSON.stringify({revision: state.frame.review.revision,
@@ -252,7 +252,11 @@ function renderPredictions() {
     row.append(details);
     if (!example) {
       const copy = textElement('button', 'Use as reviewer label', 'quiet compact');
-      copy.addEventListener('click', () => {$('reviewLabel').value = prediction.label; markDirty();});
+      copy.disabled = $('reviewLabel').disabled;
+      copy.addEventListener('click', () => {
+        if ($('reviewLabel').disabled) return;
+        stopPlayback(); $('reviewLabel').value = prediction.label; markDirty();
+      });
       row.append(copy);
     }
     $('predictions').append(row);
@@ -1011,7 +1015,7 @@ async function loadPriorityPage(offset = 0) {
           ' · Imported frame ' + (item.position + 1).toLocaleString()),
         textElement('small', (generatedExample ? 'Generated example ' : 'Model score ') + Number(item.score).toFixed(3) +
           (result.method === 'uniform' ? ' · not used to select this frame' : '') +
-          ' · Open frame without auto-saving')
+          ' · Open frame')
       );
       button.addEventListener('click', () => {
         stopPlayback();
