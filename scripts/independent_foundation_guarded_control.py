@@ -1,4 +1,8 @@
 """Independent policy and run-hit replay; no production selectors/evaluators."""
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse,csv,io,json,zipfile
 from pathlib import Path
 

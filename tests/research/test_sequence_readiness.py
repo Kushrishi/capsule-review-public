@@ -117,3 +117,16 @@ def test_per_exam_small_gap_does_not_claim_dense_sequence(tmp_path):
     result = mod.audit(mf)
     assert result["source_index_gaps"]["gap_5_or_less_pairs"] == 4
     assert result["status"] == "not_eligible_for_dense_video_evaluation"
+
+
+@pytest.mark.parametrize("indices,adjacent,nearby", [
+    ((0, 45, 90), 0, 0), ((0, 1, 6), 2, 4), ((0,), 0, 0),
+])
+def test_interpretation_does_not_deny_observed_source_adjacency(tmp_path, indices, adjacent, nearby):
+    mf, _, _ = setup_data(tmp_path, indices=indices)
+    result = mod.audit(mf)
+    assert result["source_index_gaps"]["gap_1_pairs"] == adjacent
+    assert result["source_index_gaps"]["gap_5_or_less_pairs"] == nearby
+    assert result["interpretation"].startswith("Source-index spacing is summarized above.")
+    assert "not verified native video timing" in result["interpretation"]
+    assert result["status"] == "not_eligible_for_dense_video_evaluation"

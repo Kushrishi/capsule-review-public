@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from ranged_zip import AcquisitionError, HTTPRangeReader, extract, inspect, main
+import ranged_zip
 
 
 def zip_bytes(entries, compression=ZIP_STORED):
@@ -214,3 +215,91 @@ def test_duplicate_archive_paths_are_not_ambiguous(tmp_path):
     with server(payload) as (url, _):
         with pytest.raises(AcquisitionError, match="duplicate member paths"):
             extract(url, ["dup.avi"], tmp_path, allow_http_for_tests=True)
+
+
+@pytest.mark.parametrize("collision_index", [0, 1])
+@pytest.mark.parametrize("collision_kind", ["file", "dangling_symlink"])
+def test_publication_race_preserves_competing_path(tmp_path, monkeypatch,
+                                                   collision_index, collision_kind):
+    names = ["first.avi", "second.avi"]
+    target = tmp_path / names[collision_index]
+    injected = []
+
+    def race(operation):
+        def publish(source, destination, *args, **kwargs):
+            if Path(destination) == target and not injected:
+                if collision_kind == "file":
+                    target.write_bytes(b"another writer's result")
+                else:
+                    target.symlink_to("missing-original.avi")
+                injected.append(True)
+            return operation(source, destination, *args, **kwargs)
+        return publish
+
+    # Inject at publication, after all destination checks; no timing sleeps.
+    monkeypatch.setattr(ranged_zip.os, "replace", race(ranged_zip.os.replace))
+    monkeypatch.setattr(ranged_zip.os, "link", race(ranged_zip.os.link))
+    with server(zip_bytes([(name, b"generated archive member") for name in names])) as (url, _):
+        with pytest.raises(AcquisitionError, match="Destination") as error:
+            extract(url, names, tmp_path, allow_http_for_tests=True)
+    assert injected == [True]
+    if collision_kind == "file":
+        assert target.read_bytes() == b"another writer's result"
+    else:
+        assert target.is_symlink() and target.readlink() == Path("missing-original.avi")
+    expected_names = [target.name]
+    if collision_index:
+        assert (tmp_path / names[0]).read_bytes() == b"generated archive member"
+        expected_names.append(names[0])
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(expected_names)
+    retained = names[0] if collision_index else "none"
+    assert f"Previously published files not removed ({collision_index}): {retained}" in str(error.value)
+
+
+def test_failed_publication_does_not_remove_replaced_earlier_output(tmp_path, monkeypatch):
+    first, second = tmp_path / "first.avi", tmp_path / "second.avi"
+    real_link = ranged_zip.os.link
+    real_replace = ranged_zip.os.replace
+
+    def race(operation):
+        def publish(source, destination, *args, **kwargs):
+            if Path(destination) == second:
+                first.unlink()
+                first.write_bytes(b"replacement by another writer")
+                second.write_bytes(b"competing second result")
+            return operation(source, destination, *args, **kwargs)
+        return publish
+
+    monkeypatch.setattr(ranged_zip.os, "link", race(real_link))
+    monkeypatch.setattr(ranged_zip.os, "replace", race(real_replace))
+    with server(zip_bytes([("first.avi", b"one"), ("second.avi", b"two")])) as (url, _):
+        with pytest.raises(AcquisitionError, match="Destination"):
+            extract(url, ["first.avi", "second.avi"], tmp_path, allow_http_for_tests=True)
+    assert first.read_bytes() == b"replacement by another writer"
+    assert second.read_bytes() == b"competing second result"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["first.avi", "second.avi"]
+
+
+def test_partial_publication_never_unlinks_final_names(tmp_path, monkeypatch):
+    first, second = tmp_path / "first.avi", tmp_path / "second.avi"
+    real_link, real_unlink = ranged_zip.os.link, Path.unlink
+
+    def collide(source, destination, *args, **kwargs):
+        if Path(destination) == second:
+            second.write_bytes(b"competing second result")
+        return real_link(source, destination, *args, **kwargs)
+
+    def forbid_final_removal(path, *args, **kwargs):
+        if path.parent == tmp_path:
+            raise AssertionError("A final path can change after any ownership observation")
+        return real_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(ranged_zip.os, "link", collide)
+    monkeypatch.setattr(Path, "unlink", forbid_final_removal)
+    with server(zip_bytes([("first.avi", b"complete first member"), ("second.avi", b"two")])) as (url, _):
+        with pytest.raises(AcquisitionError) as error:
+            extract(url, ["first.avi", "second.avi"], tmp_path, allow_http_for_tests=True)
+    assert "Previously published files not removed (1): first.avi" in str(error.value)
+    assert first.read_bytes() == b"complete first member"
+    assert second.read_bytes() == b"competing second result"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["first.avi", "second.avi"]

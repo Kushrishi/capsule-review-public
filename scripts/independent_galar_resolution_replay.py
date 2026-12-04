@@ -92,6 +92,8 @@ def replay(audit_file: Path, folder: Path, aggregate_file: Path, *, pinned_audit
     pub = json.loads(published_bytes)
     if pub["original_png_header_count"] != len(found) or len(pub["per_exam"]) != len(exams):
         raise ValueError("Incorrect public aggregate population")
+    if {row["exam"] for row in pub["per_exam"]} != set(exams):
+        raise ValueError("Incorrect public per-examination coverage")
     for row in pub["per_exam"]:
         exam = row["exam"]
         if exam not in exams or row["selected_image_count"] != sum(counts[exam].values()):

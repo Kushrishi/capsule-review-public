@@ -5,6 +5,10 @@ spot-check fresh PNG->feature inference across each of 14 verified exams.
 Private medical source frame identifiers must not be committed to Git.
 """
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse
 import hashlib
 import io
@@ -24,6 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score,average_precision_score
 
 from galar_exam_cv import OLD_ARCHIVES,NEW_ARCHIVES,FOLDS,EXAMS,BUDGETS
+from replay_validation import finite_absolute_error
 
 PRIOR_META_SHA='78fc3b0d9711b675f3ffe802554d28232a58f01abb36acda60849c96c32fa4c2'
 WEIGHT_SHA='047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f'
@@ -65,7 +70,7 @@ def source_feature_validation(root,meta,bank,weights):
         data=(data-mean)/std
         with torch.no_grad():feature=net(data).mean(dim=(2,3)).numpy().ravel()
         difference=float(np.max(np.abs(feature-np.asarray(bank[i]))))
-        if difference>1e-5:raise ValueError('Fresh original-PNG MobileNet features disagree with saved feature cache.')
+        if finite_absolute_error(difference,0)>1e-5:raise ValueError('Fresh original-PNG MobileNet features disagree with saved feature cache.')
         errors.append(difference)
         sha_list.append(expected_sha)
     with zipfile.ZipFile(root/'private'/'capsule-blood-real-pilot.zip') as z:
@@ -142,7 +147,7 @@ def verify(data_root:Path,workdir:Path,weights:Path,private_out:Path):
             key=(int(exams[i]),int(meta[i]['frame']))
             if key not in predicted or pred_label[key]!=int(labels[i]):
                 raise ValueError('Saved prediction identity or label changed')
-            max_diff=max(max_diff,abs(float(score)-predicted[key]))
+            max_diff=max(max_diff,finite_absolute_error(float(score),predicted[key]))
         for ex in heldout:
             ids=sorted((int(i) for i in eval_ids if exams[i]==ex),key=lambda i:meta[i]['frame'])
             y=np.asarray([labels[i] for i in ids],dtype=np.int64)
@@ -154,8 +159,8 @@ def verify(data_root:Path,workdir:Path,weights:Path,private_out:Path):
             ap=average_precision_score(y,score) if sum(y)>0 else None
             if (auc is None)!=(result['roc_auc'] is None) or (ap is None)!=(result['average_precision'] is None):
                 raise ValueError('Undefined AUC/AP handled incorrectly')
-            if auc is not None and abs(auc-result['roc_auc'])>1e-12:raise ValueError('Heldout AUC replay mismatch')
-            if ap is not None and abs(ap-result['average_precision'])>1e-12:raise ValueError('Heldout AP replay mismatch')
+            if auc is not None and finite_absolute_error(auc,result['roc_auc'])>1e-12:raise ValueError('Heldout AUC replay mismatch')
+            if ap is not None and finite_absolute_error(ap,result['average_precision'])>1e-12:raise ValueError('Heldout AP replay mismatch')
             for k in BUDGETS:
                 ranked=sorted(range(512),key=lambda j:(-score[j],meta[ids[j]]['frame']))
                 got=sum(y[j] for j in ranked[:k]);expected=result['top_k_blood_positive'][str(k)]

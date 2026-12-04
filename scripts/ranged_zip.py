@@ -282,8 +282,20 @@ def extract(url: str, selected: list[str], dest: Path, *,
                 for _, basename in chosen:
                     if (dest / basename).exists() or (dest / basename).is_symlink():
                         raise AcquisitionError(f"Destination changed during extraction: {basename}")
+                published = []
                 for _, basename in chosen:
-                    os.replace(Path(stage) / basename, dest / basename)
+                    try:
+                        # Same-filesystem hard links publish complete bytes exclusively.
+                        os.link(Path(stage) / basename, dest / basename)
+                    except OSError as exc:
+                        # A final name can change after an inode check; never roll it back.
+                        reason = "Destination changed" if isinstance(exc, FileExistsError) else "Destination publication failed"
+                        retained = ", ".join(published) or "none"
+                        raise AcquisitionError(
+                            f"{reason}: {basename}. Previously published files not removed "
+                            f"({len(published)}): {retained}"
+                        ) from exc
+                    published.append(basename)
         return {"url": url, "archive_bytes": reader.size,
                 "source_identity": "archive length and per-member CRC; full archive checksum not verified",
                 "transferred_bytes": reader.transferred_bytes,

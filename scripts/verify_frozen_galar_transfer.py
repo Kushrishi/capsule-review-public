@@ -23,6 +23,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from capsule_review.baseline import AnatomyCNN,image_tensor
 from blood_image_pilot import red_excess
 from frozen_galar_transfer import EXAMS, EXPECTED, MODEL_SHA256, file_sha
+from replay_validation import finite_absolute_error
 
 
 def _load_checkpoint(weights):
@@ -68,8 +69,8 @@ def _original_development_replay(model, images_zip, pilot_zip):
                 paths.append(local)
             values=_score_batch(model,paths)
             for row,score,path in zip(group,values,paths):
-                err=abs(score-float(row['cnn_score']))
-                red_err=abs(red_excess(path)-float(row['red_excess_score']))
+                err=finite_absolute_error(score,float(row['cnn_score']))
+                red_err=finite_absolute_error(red_excess(path),float(row['red_excess_score']))
                 errs.append(err);red_errs.append(red_err)
                 model_scores.append(score);truth.append(int(row['blood_label']))
                 path.unlink()
@@ -77,7 +78,7 @@ def _original_development_replay(model, images_zip, pilot_zip):
         raise ValueError('Original historical 1024-frame replay failed; cannot trust new inference.')
     au=roc_auc_score(truth,model_scores)
     ap=average_precision_score(truth,model_scores)
-    if abs(au-0.7261886154576442)>1e-10 or abs(ap-0.622537869374297)>1e-10:
+    if finite_absolute_error(au,0.7261886154576442)>1e-10 or finite_absolute_error(ap,0.622537869374297)>1e-10:
         raise ValueError('Original historical AUC/AP not reproduced independently.')
     return {'historical_frames_replayed':1024,'historical_cnn_max_abs_score_error':max(errs),
             'historical_red_max_abs_score_error':max(red_errs),
@@ -104,8 +105,8 @@ def _new_exam_replay(model,scores_csv,images_dir,aggregate):
         vals=_score_batch(model,paths)
         for r,p,v in zip(part,paths,vals):
             red=red_excess(p)
-            err_cnn.append(abs(v-float(r['cnn_score'])))
-            err_red.append(abs(red-float(r['red_excess_score'])))
+            err_cnn.append(finite_absolute_error(v,float(r['cnn_score'])))
+            err_red.append(finite_absolute_error(red,float(r['red_excess_score'])))
             by_exam[int(r['exam'])].append({'frame':int(r['frame']),'blood':int(r['blood']),
                                              'reference':int(r['reference_uniform']),
                                              'cnn':v,'red':red})

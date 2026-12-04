@@ -1,4 +1,8 @@
 """Independent sealed-score replay: no production selectors/evaluator imports."""
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import csv,io,json,zipfile,math,pathlib,hashlib,bisect
 import numpy as np
 import argparse

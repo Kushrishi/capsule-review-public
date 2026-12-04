@@ -14,6 +14,7 @@ from torch.utils.data import DataLoader,Dataset
 from capsule_review.baseline import AnatomyCNN,image_tensor
 from capsule_review.baseline_data import safe_path
 from blood_image_pilot import evaluate, red_excess, validate_manifest
+from replay_validation import finite_absolute_error
 
 
 def compare(expected,actual,path='root'):
@@ -26,6 +27,7 @@ def compare(expected,actual,path='root'):
             raise ValueError(f'Length changed: {path}')
         for i,(x,y) in enumerate(zip(expected,actual)):compare(x,y,f'{path}[{i}]')
     elif isinstance(expected,float) or isinstance(actual,float):
+        finite_absolute_error(actual,expected)
         if not math.isclose(expected,actual,rel_tol=1e-8,abs_tol=1e-8):
             raise ValueError(f'Value changed: {path}')
     elif expected!=actual:
@@ -66,10 +68,10 @@ def verify(manifest:Path,images:Path,run:Path) -> dict:
         if (int(x['exam']),int(x['frame']),x['source_sha256'],int(x['blood_label'])) != (
                 r['exam'],r['frame'],r['source_sha256'],r['blood']):
             raise ValueError('Saved predictions do not correspond to the frozen source frames.')
-        if abs(score-float(x['cnn_score']))>1e-7:
+        if finite_absolute_error(score,float(x['cnn_score']))>1e-7:
             raise ValueError('Independent replay of the CNN score differs.')
         red=red_excess(safe_path(images,r['path']))
-        if abs(red-float(x['red_excess_score']))>1e-7:
+        if finite_absolute_error(red,float(x['red_excess_score']))>1e-7:
             raise ValueError('Independent replay of fixed comparator score differs.')
         red_scores.append(red)
     compare(metrics['cnn'],evaluate(dev,scores),'CNN metrics')

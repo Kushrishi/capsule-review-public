@@ -63,6 +63,7 @@ def verify(review_zip:Path,key_zip:Path,originals:list[Path])->dict:
             raise ValueError('Wrong singleton count.')
         # Read actual publisher images independently; never accept a derived pixel summary alone.
         nmatch=0
+        matched=set()
         for outerpath in originals:
             with zipfile.ZipFile(outerpath) as outer:
                 nests=[n for n in outer.namelist() if n.endswith('.zip')]
@@ -82,9 +83,10 @@ def verify(review_zip:Path,key_zip:Path,originals:list[Path])->dict:
                             if sha(i.convert('RGB').tobytes())!=orig['retained_pixel_sha256']:
                                 raise ValueError('Reviewed image differs from publisher RGB pixels.')
                         nmatch+=1
+                        matched.add(k)
                 finally:
                     if inner is not outer:inner.close()
-        if nmatch<137:
+        if matched!=set(observed):
             raise ValueError('At least one reviewer source was not independently reverified.')
         return {'status':'VERIFIED_REVIEW_PREPARATION_ONLY','images':len(items),'source_adjacent_pairs':len(pairs),
                 'singleton_runs':21,'source_bytes_rechecked_at_least':nmatch,

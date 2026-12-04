@@ -151,3 +151,18 @@ def test_independent_replay_good_and_tampered_aggregate(tmp_path):
     out.write_text(json.dumps(published))
     with pytest.raises(ValueError, match="dimensions/encoding"):
         ind_mod.replay(a, s, out, **arguments)
+
+
+def test_independent_replay_requires_each_exam_once(tmp_path):
+    audit, sources, options, _ = make_case(tmp_path)
+    public, _ = mod.audit(audit, sources, **options)
+    # Both generated examinations contain one identical-sized image. Repeating
+    # one valid row keeps every count correct while omitting the other exam.
+    public["per_exam"][1] = public["per_exam"][0]
+    aggregate = tmp_path / "repeated-exam.json"
+    aggregate.write_text(json.dumps(public))
+    with pytest.raises(ValueError, match="examination coverage"):
+        ind_mod.replay(audit, sources, aggregate,
+                       pinned_audit=options["expected_audit_sha"], all_selected=2,
+                       dev_selected=2, archive_names=options["archive_names"],
+                       exams=options["exams"], repo_root=SCRIPT.parents[2])

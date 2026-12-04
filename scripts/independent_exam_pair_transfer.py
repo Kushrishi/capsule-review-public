@@ -3,6 +3,10 @@
 Does not import the production transfer/evaluation scripts or model class.
 Private inputs, checkpoints and raw predictions stay outside public Git.
 """
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse
 import hashlib
 import json

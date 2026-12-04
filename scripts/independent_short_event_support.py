@@ -1,4 +1,8 @@
 """Independent scalar support comparison and independent CNN reconstruction."""
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse
 import json
 import math
