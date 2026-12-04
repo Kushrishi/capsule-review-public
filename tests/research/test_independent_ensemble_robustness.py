@@ -83,3 +83,19 @@ def test_singleton_mismatch_cannot_pass_overall_count_checks(tmp_path, source, m
     result = run_verifier(tmp_path, foundation, old, new)
     assert result.returncode != 0, result.stdout
     assert "INDEPENDENT verification PASS" not in result.stdout
+
+
+@pytest.mark.parametrize("optimization", ("-O", "-OO"))
+def test_optimized_python_cannot_accept_wrong_singleton_count(tmp_path, optimization):
+    foundation, old, new = generated_case(tmp_path)
+    old["rows"][0]["singleton_mean_margin_correct"] -= 1
+    old_path, new_path = tmp_path / "old.json", tmp_path / "new.json"
+    old_path.write_text(json.dumps(old))
+    new_path.write_text(json.dumps(new))
+    result = subprocess.run(
+        [sys.executable, optimization, str(SCRIPT), str(foundation), str(new_path), str(old_path)],
+        capture_output=True, text=True, timeout=20,
+    )
+    assert result.returncode != 0
+    assert "requires assertions; disable Python optimization" in result.stderr
+    assert "INDEPENDENT verification PASS" not in result.stdout

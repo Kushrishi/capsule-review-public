@@ -4,6 +4,10 @@ Reads private sealed evidence only; returns aggregate verification status and ne
 writes source-level results. Distinct from diagnose_representation_transfer.py.
 """
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse
 import hashlib
 import io

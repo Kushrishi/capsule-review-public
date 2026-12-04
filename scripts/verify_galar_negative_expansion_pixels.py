@@ -5,6 +5,10 @@ or private source pixels. This does not re-verify *all* images; that was done by
 source ingest. Here we independently validate the cached input tensor transform.
 """
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import hashlib, io, json, tempfile, zipfile, os
 from pathlib import Path
 import numpy as np

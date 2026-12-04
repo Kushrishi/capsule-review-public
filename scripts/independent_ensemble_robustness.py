@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Independent standard-library readback of PR72 ranking ensembles and sensitivity."""
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 from pathlib import Path
 import hashlib, io, json, zipfile
 

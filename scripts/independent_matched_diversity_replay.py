@@ -1,4 +1,8 @@
 """Independent scalar replay; imports no production selectors or evaluator."""
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse,csv,hashlib,io,json,math
 from pathlib import Path
 import zipfile

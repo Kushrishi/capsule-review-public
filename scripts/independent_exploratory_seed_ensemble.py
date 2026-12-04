@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Independent replay and published-control cross-check, stdlib only."""
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse, hashlib,io,json,zipfile
 from collections import Counter
 from pathlib import Path

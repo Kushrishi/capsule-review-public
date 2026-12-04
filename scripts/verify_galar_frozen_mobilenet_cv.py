@@ -5,6 +5,10 @@ spot-check fresh PNG->feature inference across each of 14 verified exams.
 Private medical source frame identifiers must not be committed to Git.
 """
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse
 import hashlib
 import io

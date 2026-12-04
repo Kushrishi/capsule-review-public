@@ -6,6 +6,10 @@ all six budgets for original CNN, red excess, and uniform source sampling.
 It emits only aggregate verification facts, never original frame IDs or labels.
 """
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")
+
 import argparse,csv,hashlib,io,json,zipfile
 from pathlib import Path
 
