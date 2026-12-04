@@ -4,13 +4,9 @@ A local research viewer for capsule-endoscopy image sequences. Inspect images, c
 
 ![Capsule Review desktop viewer showing a synthetic frame, sequence navigation and human review controls.](docs/images/viewer-desktop.png)
 
-*The working local viewer with synthetic demonstration images. Generated scores are software examples, not predictions from the evaluated blood CNN.*
+*The working viewer with synthetic demonstration images.*
 
-## Try the viewer
-
-Browse an image sequence, add notes/bookmarks/intervals, import model scores, and compare queues at the same selected-image count. Inspect omitted images and export saved evidence. Scores never automatically become human findings, and images outside a queue remain accessible.
-
-The public demonstration uses **24 synthetic images and generated scores**, not predictions from the privately evaluated blood CNN. No medical images or trained pathology weights are distributed.
+## Try it
 
 Requires **Python 3.11+**, Git and a browser. On macOS or Linux:
 
@@ -23,47 +19,37 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**. Follow the [five-minute walkthrough](docs/SUPERVISOR_DEMO.md) for Windows instructions and the complete review task. The server is localhost-only; it has no multiuser authentication.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**. Add notes, bookmarks or intervals; compare queues at the same image count; inspect omitted images. The demo contains **24 synthetic images and generated scores**, not trained-model predictions. No medical images or pathology weights are distributed.
 
-Choose **Save project** to download the imported images, saved observations/history, model outputs and built queue together. **Open project** verifies the ZIP before restoring an editable examination in a new workspace. The original workspace is not needed. Projects contain normalized imported images, not original compressed files or model weights. They are **unencrypted**, with limits of **25,000 images, 512 MiB compressed and 2 GiB expanded**. See the [portable-project walkthrough](docs/SUPERVISOR_DEMO.md#save-the-review-and-continue-in-a-clean-workspace).
+Choose **Save project**, then use **Open project** in a fresh workspace to continue the review. Projects include normalized imported images, observations/history, model outputs and the built queue; they exclude original compressed files and model weights. They are **unencrypted**, limited to **25,000 images, 512 MiB compressed and 2 GiB expanded**. The server is localhost-only and has no multiuser authentication.
+
+The [five-minute walkthrough](docs/SUPERVISOR_DEMO.md) includes Windows setup and the complete save/move/reopen task. [Desktop setup](docs/DESKTOP.md) covers the optional native application.
 
 ![Synthetic demonstration comparing frame-selection policies at the same six-image budget.](docs/images/synthetic-policy-comparison.png)
 
-*Six-image queues from generated scores on the synthetic sequence, separate from the research results below.*
+*Six-image queues from generated scores, separate from the research findings below.*
 
-## Research results
+## Research finding
 
-At an equal image budget, can model-guided selection reach more blood-positive **annotation runs** than evenly spaced (uniform) sampling? An annotation run is a sequence of consecutive positive labels at the dataset’s sampled image intervals; run recall measures the fraction reached by at least one selected image. Whether runs represent clinically distinct findings requires expert review.
+At the same selected-image budget, does model-guided selection reach more blood-positive annotation runs than evenly spaced sampling?
 
-Score-per-bin selection chooses the highest-scoring image in each chronological segment. Uniform selection chooses evenly spaced images; both use the same image count.
+The locked Galar 11–20 study used **163,161 verified images from ten examinations**. At its **10% primary budget**, score-per-chronological-bin selection reached **49.35%** of positive annotation runs on average across six positive-run examinations; uniform sampling reached **50.62%** (**−1.27 percentage points**). The model-guided policy did not improve the primary endpoint. Later development experiments also exposed poor transfer between examinations.
 
-A locked retrospective study used **163,161 source-verified Galar images from ten examinations**. At a prespecified **10% image-review budget**, the score-per-chronological-bin policy reached **49.35%** of blood-positive annotation runs on average across the six positive-run examinations, versus **50.62%** for uniform selection (**−1.27 percentage points**). Uniform performed better at the primary budget. At the secondary 25% budget, score-per-bin was 9.51 percentage points higher, with results varying by examination.
+An annotation run is a sequence of consecutive positive dataset labels, not an independently adjudicated lesion. This result is not diagnostic accuracy or measured clinician time. See the [scientific synthesis](docs/RESEARCH_COLLABORATION_BRIEF.md) and [original report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md) for methods, secondary findings and failures.
 
-At 10%, unrestricted highest-score ranking retrieved **305 blood-positive images but only 28 of 154 distinct positive annotation runs**; uniform sampling retrieved **170 positive images across 63 runs**. More positive *frames* did not mean more distinct positive *runs*. These runs are dataset annotations, **not independently adjudicated lesions**.
+**No clinical model was promoted.** This is **not a clinical decision-support device**. Examination IDs are not authenticated unique patients. Examinations 11–20 have already been inspected. The authors' reserved **61–80** labels were not interpreted or used for development/evaluation; a prior CRC check decompressed their bytes, as [disclosed](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed).
 
-## Research boundaries
+## Documentation and source
 
-- **No clinical model was promoted.** This is **not a clinical decision-support device**; medical efficacy, patient-independent generalization, and clinician reading-time savings are unproven.
-- Galar examination IDs have not been authenticated as unique patient IDs. The ten-examination 11–20 evaluation is already inspected. The authors' **61–80** labels have not been interpreted or used for model development or evaluation; an earlier archive-wide CRC check did decompress their CSV bytes, as [disclosed in the source-run audit](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). Do not describe those files as never accessed.
-- Later examination-held-out short-event experiments did not establish reliable cross-examination improvement. A 137-image blinded expert-interpretation pilot is *prepared, not clinically reviewed*. No research collaborator has been sent the images.
-- Private research inputs, original medical images, labels, scores, and weights are excluded from this public repository. The source is publicly visible but **has no software licence**; do not assume permission to redistribute it.
-
-## Where to look
-
-| Purpose | Location |
+| Task | Start here |
 | --- | --- |
-| Core viewer and selectors | `src/capsule_review/` |
-| Demonstration and portable handoff | [Five-minute walkthrough](docs/SUPERVISOR_DEMO.md) |
-| Scientific question, methods and main findings | [Research synthesis](docs/RESEARCH_COLLABORATION_BRIEF.md) |
-| Primary outcome and frozen commitments | [Locked 11–20 report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md) |
-| Active scientific decision and next evidence gate | [Status](docs/PROJECT_STATUS.md) · [Plan](docs/ROADMAP.md) |
-| Current installation and usage guides | `docs/` |
-| Research protocols, methods and reports | [Research record](research/README.md) |
-| Research utilities | `scripts/` |
-| Application tests | `tests/product/` |
-| Research tests and record checks | `tests/research/` |
-| Browser and native desktop checks | `tests/browser/` · `tests/desktop/` |
+| Use the viewer and move a saved review | [Walkthrough](docs/SUPERVISOR_DEMO.md) |
+| Understand current results and next work | [Status](docs/PROJECT_STATUS.md) · [Plan](docs/ROADMAP.md) |
+| Inspect protocols and retained results | [Research record](research/README.md) |
+| Work on the application | `src/capsule_review/` · `tests/product/` |
+| Inspect historical research utilities | `scripts/` · `tests/research/` |
+| Run interface checks | `tests/browser/` · `tests/desktop/` |
 
-Historical protocols, failed experiments and aggregate results are retained for auditability. They should not be mistaken for active model recommendations. Commands in dated reports and archived workflows refer to their recorded source revision.
+For development, install `python -m pip install -e '.[dev]'`, run `python -m pytest -q`, and run the browser smoke check with `python -m tests.browser.browser_smoke`.
 
-For development checks, install `python -m pip install -e '.[dev]'` and run `python -m pytest -q`. Run the browser smoke check with `python -m tests.browser.browser_smoke`.
+Dated research records retain their original results and source revisions. They are not active model recommendations. Private inputs, labels, scores and weights stay outside this repository. The publicly visible source **has no software licence**; unrestricted redistribution is not granted.
