@@ -61,8 +61,139 @@ def run_verifier(tmp_path, foundation, old, new):
                           capture_output=True, text=True, timeout=20)
 
 
+def rewrite_generated_scores(foundation, change):
+    """Change invented vectors and their invented seals; never use study inputs."""
+    nested_name = "frozen-packages/Short_Event_Support_Preoutcome_Evidence_20261109.zip"
+    with zipfile.ZipFile(foundation) as archive:
+        outer = {name: archive.read(name) for name in archive.namelist()}
+    with zipfile.ZipFile(io.BytesIO(outer[nested_name])) as archive:
+        inner = {name: archive.read(name) for name in archive.namelist()}
+    seal = json.loads(inner["preoutcome-seal.json"])
+    for item in seal["files"]:
+        payload = json.loads(inner[item["path"]])
+        change(payload)
+        raw = json.dumps(payload).encode()
+        inner[item["path"]] = raw
+        item["sha256"] = hashlib.sha256(raw).hexdigest()
+    inner["preoutcome-seal.json"] = json.dumps(seal).encode()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, raw in inner.items():
+            archive.writestr(name, raw)
+    outer[nested_name] = buffer.getvalue()
+    with zipfile.ZipFile(foundation, "w") as archive:
+        for name, raw in outer.items():
+            archive.writestr(name, raw)
+
+
+def zero_generated_counts(old, new):
+    for row in old["rows"]:
+        for key in ("mean_margin_correct", "majority_correct",
+                    "singleton_mean_margin_correct", "singleton_majority_correct"):
+            row[key] = 0
+    for arm in new["methods"].values():
+        for method in arm.values():
+            for row in method["rows"]:
+                row["correct"] = row["singleton_correct"] = 0
+
+
 def test_all_generated_overall_and_singleton_counts_match(tmp_path):
     result = run_verifier(tmp_path, *generated_case(tmp_path))
+    assert result.returncode == 0, result.stderr
+    assert "singleton matches" in result.stdout
+
+
+@pytest.mark.parametrize("invalid", (float("nan"), float("inf"), -float("inf"), True, "1"))
+def test_nonfinite_or_nonnumeric_logits_cannot_be_counted_as_failures(tmp_path, invalid):
+    foundation, old, new = generated_case(tmp_path)
+    rewrite_generated_scores(foundation, lambda p: p.update(logits=[[0.0, invalid] for _ in p["logits"]]))
+    zero_generated_counts(old, new)
+    result = run_verifier(tmp_path, foundation, old, new)
+    assert result.returncode != 0
+    assert "finite numeric logit" in result.stderr
+    assert "verification PASS" not in result.stdout
+
+
+@pytest.mark.parametrize("case,message", (
+    ("length", "equal lengths"),
+    ("duplicate", "unique nonnegative integer"),
+    ("negative", "unique nonnegative integer"),
+    ("boolean", "unique nonnegative integer"),
+    ("fraction", "unique nonnegative integer"),
+    ("missing", "missing required pair endpoints"),
+    ("short_row", "exactly two logits"),
+    ("long_row", "exactly two logits"),
+))
+def test_malformed_vector_cannot_hide_behind_zip_or_index_coercion(tmp_path, case, message):
+    foundation, old, new = generated_case(tmp_path)
+
+    def change(payload):
+        if case == "length":
+            payload["logits"].pop()
+        elif case == "duplicate":
+            payload["endpoint_indices"][0] = payload["endpoint_indices"][1]
+        elif case in ("negative", "boolean", "fraction"):
+            payload["endpoint_indices"][0] = {"negative": -1, "boolean": False, "fraction": 0.5}[case]
+        elif case == "missing":
+            payload["endpoint_indices"].pop()
+            payload["logits"].pop()
+        else:
+            payload["logits"][0] = [0.0] if case == "short_row" else [0.0, 1.0, 2.0]
+
+    rewrite_generated_scores(foundation, change)
+    result = run_verifier(tmp_path, foundation, old, new)
+    assert result.returncode != 0
+    assert message in result.stderr
+    assert "verification PASS" not in result.stdout
+
+
+@pytest.mark.parametrize("case,message", (
+    ("class", "class margin"),
+    ("pair", "training pair margin"),
+    ("square", "squared training margin"),
+    ("square_sum", "training square sum"),
+    ("zero_rms", "RMS must be positive"),
+    ("raw_sum", "raw margin sum"),
+    ("normalized", "normalized margin"),
+    ("normalized_sum", "normalized margin sum"),
+))
+def test_finite_operands_with_invalid_derived_values_are_rejected(tmp_path, case, message):
+    foundation, old, new = generated_case(tmp_path)
+
+    def change(payload):
+        if case == "class":
+            payload["logits"] = [[-1e308, 1e308] for _ in payload["logits"]]
+        elif case == "pair":
+            payload["logits"] = [[0.0, 1e308 if i % 2 else -1e308] for i in payload["endpoint_indices"]]
+        else:
+            held, train = {
+                "square": (1.0, 1e155),
+                "square_sum": (1.0, 1e154),
+                "zero_rms": (1.0, 0.0),
+                "raw_sum": (1e308, 1.0),
+                "normalized": (1e155, 1e-154),
+                "normalized_sum": (1e154, 1e-154),
+            }[case]
+            # The invented first exam owns endpoints 0..45. No real endpoint count is assumed.
+            payload["logits"] = [[0.0, (held if i < 46 else train) if i % 2 else 0.0]
+                                 for i in payload["endpoint_indices"]]
+
+    rewrite_generated_scores(foundation, change)
+    result = run_verifier(tmp_path, foundation, old, new)
+    assert result.returncode != 0
+    assert message in result.stderr
+    assert "verification PASS" not in result.stdout
+
+
+def test_large_finite_derived_values_keep_the_same_generated_results(tmp_path):
+    foundation, old, new = generated_case(tmp_path)
+
+    def change(payload):
+        payload["logits"] = [[0.0, (1e150 if i < 46 else 1e-150) if i % 2 else 0.0]
+                             for i in payload["endpoint_indices"]]
+
+    rewrite_generated_scores(foundation, change)
+    result = run_verifier(tmp_path, foundation, old, new)
     assert result.returncode == 0, result.stderr
     assert "singleton matches" in result.stdout
 

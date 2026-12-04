@@ -16,6 +16,11 @@ import math
 from pathlib import Path
 from zipfile import ZipFile
 
+EXAM_RUN_COUNTS = {23: 23, 25: 20, 29: 11, 30: 15}
+MODELS = ('cnn', 'mobilenet')
+ARMS = ('classification', 'ranking')
+SEEDS = (17, 29, 43)
+
 
 def extract_rows(foundation_path, prediction_path):
     """Replay per-score ordering in a separate implementation using sorted source pairs."""
@@ -23,6 +28,13 @@ def extract_rows(foundation_path, prediction_path):
         manifest = json.loads(primary.read('foundation/support-manifest-private.json'))
         foundation = ZipFile(io.BytesIO(primary.read('frozen-packages/Short_Event_Support_Preoutcome_Evidence_20261109.zip')))
         pairs = sorted(manifest['pairs'], key=lambda p: (p['exam'],p['run_id']))
+        for pair in pairs:
+            if (type(pair['exam']) is not int or pair['exam'] not in EXAM_RUN_COUNTS
+                    or type(pair['run_id']) is not int or pair['run_id'] < 0
+                    or type(pair['run_length']) is not int or not 1 <= pair['run_length'] <= 5
+                    or any(type(pair[k]) is not int or pair[k] < 0 for k in ('positive_index','negative_index'))
+                    or pair['positive_index'] == pair['negative_index']):
+                raise ValueError('Invalid source pair schema')
         with ZipFile(prediction_path) as modern:
             rows = []
             for model,z in (('cnn',foundation),('mobilenet',modern)):
@@ -31,7 +43,12 @@ def extract_rows(foundation_path, prediction_path):
                         for arm in ('classification','ranking'):
                             fname = f'fits/{exam}/{"local_ranking" if arm=="ranking" else arm}-seed{seed}-logits.json' if model=='cnn' else f'predictions/fold{exam}-seed{seed}-{arm}-scores.json'
                             payload=json.loads(z.read(fname))
-                            if any(len(x)!=2 or any(not math.isfinite(v) for v in x) for x in payload['logits']):
+                            indices=payload['endpoint_indices']; logits=payload['logits']
+                            if not isinstance(indices,list) or not isinstance(logits,list) or len(indices)!=len(logits):
+                                raise ValueError('Logit rows and endpoint indices must have equal lengths')
+                            if any(type(i) is not int or i<0 for i in indices):
+                                raise ValueError('Expected nonnegative integer score indices')
+                            if any(not isinstance(x,list) or len(x)!=2 or any(type(v) not in (int,float) or not math.isfinite(v) for v in x) for x in logits):
                                 raise ValueError('Expected finite two-class logits')
                             # Independent score calculation: positive class raw logit minus negative class.
                             lookup={i: x[1]-x[0] for i,x in zip(payload['endpoint_indices'],payload['logits'])}
@@ -47,7 +64,42 @@ def extract_rows(foundation_path, prediction_path):
             return rows
 
 
+def validate_record_roster(records):
+    """Require every frozen model cell to replay the same complete run population."""
+    from collections import Counter, defaultdict
+    cells=defaultdict(set)
+    singletons={}
+    for row in records:
+        run_key=row['run_key']
+        if (row['model'] not in MODELS or row['arm'] not in ARMS
+                or type(row['exam']) is not int or row['exam'] not in EXAM_RUN_COUNTS
+                or type(row['seed']) is not int or row['seed'] not in SEEDS
+                or type(row['pair_exam']) is not int or row['pair_exam'] not in EXAM_RUN_COUNTS
+                or not isinstance(run_key,tuple) or len(run_key)!=2
+                or type(run_key[0]) is not int or run_key[0]!=row['pair_exam']
+                or type(run_key[1]) is not int or run_key[1]<0
+                or type(row['success']) is not bool or type(row['singleton']) is not bool):
+            raise ValueError('Invalid replay record schema')
+        cell=(row['model'],row['arm'],row['exam'],row['seed'])
+        if run_key in cells[cell]:
+            raise ValueError('Duplicate source run in model cell')
+        cells[cell].add(run_key)
+        if run_key in singletons and singletons[run_key]!=row['singleton']:
+            raise ValueError('Inconsistent source run length across model cells')
+        singletons[run_key]=row['singleton']
+    run_keys=set(singletons)
+    if Counter(key[0] for key in run_keys)!=EXAM_RUN_COUNTS:
+        raise ValueError('Expected frozen 69-run population with counts 23/20/11/15')
+    if sum(singletons.values())!=21:
+        raise ValueError('Expected frozen 21-singleton population')
+    expected_cells={(m,a,e,s) for m in MODELS for a in ARMS for e in EXAM_RUN_COUNTS for s in SEEDS}
+    if set(cells)!=expected_cells or any(keys!=run_keys for keys in cells.values()):
+        raise ValueError('Incomplete model/arm/exam/seed/run coverage')
+    return len(cells),len(run_keys)
+
+
 def verify(records, published):
+    cell_count,run_count=validate_record_roster(records)
     from collections import defaultdict
     # Independently aggregate using model/arm and exam filtering; no reuse of the production audit.
     groups=defaultdict(list)
@@ -91,7 +143,7 @@ def verify(records, published):
                 n+=1;agree+=a==b;plus+=(not a and b);minus+=(a and not b)
         tgt=published['objective_decision_agreement'][model]
         assert (agree,plus,minus,n)==(tgt['identical_decisions'],tgt['ranking_only_correct'],tgt['classification_only_correct'],tgt['decisions_compared'])
-    return {'verified':True,'replayed_model_pair_cells':48,'distinct_short_runs':69,'results':summary,
+    return {'verified':True,'replayed_model_pair_cells':cell_count,'distinct_short_runs':run_count,'results':summary,
             'source_level_rows_written':False,'new_training_or_evaluation':False}
 
 
