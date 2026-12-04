@@ -63,22 +63,36 @@ def update(model, optimizer, images, annotations, *, detector, microbatch_size=N
             layer.eval()
     optimizer.zero_grad(set_to_none=True)
     total = images.new_zeros(())
-    for start in range(0, len(images), size):
-        batch = images[start:start + size]
-        targets = annotations[start:start + size]
-        if detector:
-            loss = sum(model(batch, targets).values())
-        else:
-            flags = images.new_zeros((size, 2))
-            for row, item in enumerate(targets):
-                flags[row, item["labels"] - 1] = 1
-            logits = model(normalize(batch, [.485, .456, .406], [.229, .224, .225]))
-            loss = nn.functional.binary_cross_entropy_with_logits(logits, flags)
-        loss = loss * (size / len(images))
-        if not torch.isfinite(loss):
-            raise ValueError("Nonfinite training loss")
-        loss.backward()
-        total += loss.detach()
+    try:
+        for start in range(0, len(images), size):
+            batch = images[start:start + size]
+            targets = annotations[start:start + size]
+            if detector:
+                loss = sum(model(batch, targets).values())
+            else:
+                flags = images.new_zeros((size, 2))
+                for row, item in enumerate(targets):
+                    flags[row, item["labels"] - 1] = 1
+                logits = model(normalize(batch, [.485, .456, .406], [.229, .224, .225]))
+                loss = nn.functional.binary_cross_entropy_with_logits(logits, flags)
+            loss = loss * (size / len(images))
+            if not torch.isfinite(loss):
+                raise ValueError("Nonfinite training loss")
+            loss.backward()
+            total += loss.detach()
+        # Finite losses/contributions can still accumulate nonfinite gradients.
+        # Reduce on each device before one host decision, not once per parameter.
+        finite_by_device = {}
+        for group in optimizer.param_groups:
+            for parameter in group["params"]:
+                if parameter.grad is not None:
+                    gradient = parameter.grad
+                    finite_by_device.setdefault(gradient.device, []).append(torch.isfinite(gradient).all())
+        if any(not torch.stack(checks).all() for checks in finite_by_device.values()):
+            raise ValueError("Nonfinite training gradient")
+    except BaseException:
+        optimizer.zero_grad(set_to_none=True)
+        raise
     optimizer.step()
     return total
 
