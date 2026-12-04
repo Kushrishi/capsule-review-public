@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 import threading
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -36,6 +37,7 @@ from .baseline_data import read_json
 from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
                               MAX_FRAMES as MAX_PROJECT_FRAMES,
                               export_project, import_project, inspect_project)
+from .project_jobs import JobError, ProjectJobs
 
 STATIC = Path(__file__).parent / 'static'
 MAX_UPLOAD_BYTES = 512 * 1024 * 1024
@@ -47,10 +49,23 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
     token = secrets.token_urlsafe(32)
     inference_lock = threading.Lock()
     project_lock = threading.Lock()
+    jobs = None if restricted_generated else ProjectJobs(store, project_lock)
+
+    @asynccontextmanager
+    async def lifespan(application):
+        if jobs:
+            await run_in_threadpool(jobs.startup)
+        try:
+            yield
+        finally:
+            if jobs and not await run_in_threadpool(jobs.shutdown):
+                raise RuntimeError("Project transfers have not stopped; workspace ownership must be retained.")
+
     app = FastAPI(title='Capsule Review', version=__version__, docs_url=None, redoc_url=None,
-                  openapi_url=None if restricted_generated else '/openapi.json')
+                  openapi_url=None if restricted_generated else '/openapi.json', lifespan=lifespan)
     app.state.store = store
     app.state.csrf_token = token
+    app.state.project_jobs = jobs
 
     @app.middleware('http')
     async def local_only(request: Request, call_next):
@@ -98,6 +113,10 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         errors = [{k: item[k] for k in ('loc', 'msg', 'type')} for item in exc.errors()]
         return JSONResponse({'detail': errors}, status_code=422)
 
+    @app.exception_handler(JobError)
+    async def project_job_error(request: Request, exc: JobError):
+        return JSONResponse({'detail': exc.message}, status_code=exc.status)
+
     def require_study(study_id: str):
         study = store.study(study_id)
         if study is None:
@@ -115,6 +134,35 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         from .restricted_demo import configure
         configure(app, store)
         return app
+
+    @app.post('/api/studies/{study_id}/project-jobs', status_code=202)
+    async def start_project_job(study_id: str, payload: ProjectSave):
+        require_study(study_id)
+        queue = payload.queue.model_dump() if payload.queue else None
+        try:
+            return await run_in_threadpool(jobs.start, study_id, queue)
+        except (OSError, ValueError) as exc:
+            raise HTTPException(422, 'Project preparation could not start. Check workspace permissions and free space.') from exc
+
+    @app.get('/api/project-jobs')
+    def current_project_job():
+        return jobs.snapshot()
+
+    @app.get('/api/project-jobs/{job_id}')
+    def project_job_status(job_id: str):
+        return jobs.snapshot(job_id)
+
+    @app.post('/api/project-jobs/{job_id}/cancel', status_code=202)
+    def cancel_project_job(job_id: str):
+        return jobs.cancel(job_id)
+
+    @app.post('/api/project-jobs/{job_id}/discard')
+    def discard_project_job(job_id: str):
+        return jobs.discard(job_id)
+
+    @app.api_route('/api/project-jobs/{job_id}/download', methods=['GET', 'HEAD'])
+    def download_project_job(job_id: str):
+        return jobs.download(job_id)
 
     @app.post('/api/studies/{study_id}/project')
     async def save_project(study_id: str, payload: ProjectSave):

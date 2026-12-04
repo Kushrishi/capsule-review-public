@@ -78,11 +78,13 @@ def _serve(connection, root, ticket, restricted_generated=False):
 
     server = None
     imports = None
+    exports = None
     try:
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
         with FileLock(root / '.desktop.lock', timeout=0):
             app = create_app(root, restricted_generated=restricted_generated)
+            exports = app.state.project_jobs
             if not restricted_generated:
                 imports = DesktopImports(app.state.store)
                 imports.notify_picker = lambda request_id: send(('pick', request_id))
@@ -127,6 +129,8 @@ def _serve(connection, root, ticket, restricted_generated=False):
                     threading.Timer(6, lambda: os._exit(0)).start()
                     if imports:
                         imports.shutdown()
+                    if exports:
+                        exports.shutdown()
                     server.should_exit = True
                     # Sync import/inference work may ignore graceful cancellation.
                     # SQLite rolls back incomplete transactions on the next open.
@@ -135,8 +139,12 @@ def _serve(connection, root, ticket, restricted_generated=False):
                 try:
                     server.run(sockets=[sock])
                 finally:
-                    # Do not release the workspace lock while an import can still write.
-                    if imports and not imports.shutdown():
+                    # No worker may outlive the workspace lock. A stuck I/O
+                    # operation is stopped by process exit, leaving owned
+                    # recovery markers for the next exclusive owner.
+                    imports_stopped = not imports or imports.shutdown()
+                    exports_stopped = not exports or exports.shutdown()
+                    if not imports_stopped or not exports_stopped:
                         os._exit(0)
     except Timeout:
         connection.send(('error', 'This workspace is already open in another desktop window.'))
@@ -149,6 +157,8 @@ def _serve(connection, root, ticket, restricted_generated=False):
     finally:
         if imports:
             imports.shutdown()
+        if exports:
+            exports.shutdown()
         connection.close()
 
 

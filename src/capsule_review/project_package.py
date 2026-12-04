@@ -47,6 +47,19 @@ Position = Annotated[int, Field(ge=0, lt=MAX_FRAMES)]
 Timestamp = Annotated[str, Field(min_length=1, max_length=80)]
 
 
+class ProjectCancelled(Exception):
+    """Preparation stopped before an export was published."""
+
+
+def _checkpoint(progress, cancelled, phase, completed=0, total=None, unit=None):
+    if cancelled and cancelled():
+        raise ProjectCancelled("Project preparation cancelled. The examination is unchanged.")
+    if progress:
+        progress({"phase": phase, "completed": completed, "total": total, "unit": unit})
+    if cancelled and cancelled():
+        raise ProjectCancelled("Project preparation cancelled. The examination is unchanged.")
+
+
 class Record(BaseModel):
     # Do not strip or otherwise rewrite saved notes and provenance.
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
@@ -332,7 +345,7 @@ def _summary(project, digest, size):
             "image_scope": "All imported normalized display images; original source files are not included."}
 
 
-def _verified(path, staging=None, expected_sha256=None):
+def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancelled=None):
     """Verify one opened archive; optionally stage only validated image members."""
     try:
         if path.is_symlink():
@@ -341,7 +354,17 @@ def _verified(path, staging=None, expected_sha256=None):
             before = os.fstat(handle.fileno())
             if not stat.S_ISREG(before.st_mode) or not 22 <= before.st_size <= MAX_UPLOAD_BYTES:
                 raise ValueError("Project archive must be at most 512 MiB.")
-            digest = hashlib.file_digest(handle, "sha256").hexdigest()
+            if progress or cancelled:
+                digest_state = hashlib.sha256()
+                completed = 0
+                _checkpoint(progress, cancelled, "hashing", 0, before.st_size, "bytes")
+                while block := handle.read(1024 * 1024):
+                    digest_state.update(block)
+                    completed += len(block)
+                    _checkpoint(progress, cancelled, "hashing", completed, before.st_size, "bytes")
+                digest = digest_state.hexdigest()
+            else:
+                digest = hashlib.file_digest(handle, "sha256").hexdigest()
             if expected_sha256 is not None and digest != expected_sha256:
                 raise ValueError("Project changed since inspection; inspect it again.")
             # v1 writes ordinary single-disk ZIPs, with no comment/ZIP64. Bound
@@ -374,6 +397,7 @@ def _verified(path, staging=None, expected_sha256=None):
                     raise ValueError("Project format version must be an integer.")
                 project = Project.model_validate(metadata)
                 _validate_records(project)
+                _checkpoint(progress, cancelled, "verifying", 0, len(project.frames), "images")
                 expected = {"project.json"} | {f"images/{f.position}.{ext}"
                                                for f in project.frames for ext in ("png", "jpg")}
                 if set(names) != expected:
@@ -383,6 +407,7 @@ def _verified(path, staging=None, expected_sha256=None):
                     # even though only image members are extracted verbatim.
                     _require_space(staging, total)
                 for frame in project.frames:
+                    _checkpoint(progress, cancelled, "verifying", frame.position, len(project.frames), "images")
                     for ext, thumb, limit in (("png", False, MAX_IMAGE_BYTES), ("jpg", True, MAX_THUMB_BYTES)):
                         name = f"images/{frame.position}.{ext}"
                         if archive.getinfo(name).file_size > limit:
@@ -394,6 +419,7 @@ def _verified(path, staging=None, expected_sha256=None):
                         if staging is not None:
                             with (staging / f"{frame.position}.{ext}").open("xb") as output:
                                 output.write(raw)
+                    _checkpoint(progress, cancelled, "verifying", frame.position + 1, len(project.frames), "images")
             after = os.fstat(handle.fileno())
             if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns):
                 raise ValueError("Project archive changed while being verified.")
@@ -405,9 +431,9 @@ def _verified(path, staging=None, expected_sha256=None):
         raise ValueError("Project archive or image data could not be decoded safely.") from error
 
 
-def inspect_project(path: Path) -> dict:
+def inspect_project(path: Path, *, progress=None, cancelled=None) -> dict:
     """Validate all records and image bytes without changing any workspace."""
-    return _verified(Path(path))[1]
+    return _verified(Path(path), progress=progress, cancelled=cancelled)[1]
 
 
 def _receipt(store, study_id):
@@ -455,21 +481,24 @@ def _snapshot(store, study_id):
                 "prediction_runs": predictions, "detection_runs": detections, "queue": None}
 
 
-def export_project(store: Store, study_id: str, destination: Path, queue: dict | None = None) -> dict:
+def export_project(store: Store, study_id: str, destination: Path, queue: dict | None = None,
+                   *, progress=None, cancelled=None, before_publish=None) -> dict:
     """Write a new package; None retains the queue from an imported project."""
     try:
-        return _export_project(store, study_id, destination, queue)
+        return _export_project(store, study_id, destination, queue, progress, cancelled, before_publish)
     except ValidationError as error:
         raise ValueError("Saved project records do not match the supported format.") from error
     except RecursionError as error:
         raise ValueError("Project metadata is nested too deeply.") from error
 
 
-def _export_project(store, study_id, destination, queue):
+def _export_project(store, study_id, destination, queue, progress=None, cancelled=None, before_publish=None):
     destination = Path(destination)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError("Project output already exists.")
+    _checkpoint(progress, cancelled, "snapshot")
     data = _snapshot(store, study_id)
+    _checkpoint(progress, cancelled, "writing", 0, len(data["frames"]), "images")
     folder = store.images / study_id
     if folder.is_symlink():
         raise ValueError("Study image directory cannot be a symbolic link.")
@@ -484,6 +513,7 @@ def _export_project(store, study_id, destination, queue):
         expanded = 0
         with zipfile.ZipFile(staged, "x", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
             for frame in data["frames"]:
+                _checkpoint(progress, cancelled, "writing", frame["position"], len(data["frames"]), "images")
                 png = _read_file(folder / f"{frame['position']}.png", MAX_IMAGE_BYTES)
                 jpg = _read_file(folder / f"{frame['position']}.jpg", MAX_THUMB_BYTES)
                 frame.update(thumbnail_sha256=hashlib.sha256(jpg).hexdigest(),
@@ -499,6 +529,7 @@ def _export_project(store, study_id, destination, queue):
                 archive.writestr(f"images/{frame['position']}.jpg", jpg)
                 if staged.stat().st_size > MAX_UPLOAD_BYTES:
                     raise ValueError("Project archive exceeds 512 MiB.")
+                _checkpoint(progress, cancelled, "writing", frame["position"] + 1, len(data["frames"]), "images")
             project = Project.model_validate(data)
             if queue is not None:
                 data["queue"] = {**queue, "ordered_positions": _queue_positions(project, queue)}
@@ -512,7 +543,15 @@ def _export_project(store, study_id, destination, queue):
             _require_space(Path(temporary), len(raw))
             archive.writestr("project.json", raw, compress_type=zipfile.ZIP_DEFLATED)
         del png, jpg  # Release the last media buffers before the independent readback.
-        summary = inspect_project(staged)
+        summary = (inspect_project(staged, progress=progress, cancelled=cancelled)
+                   if progress or cancelled else inspect_project(staged))
+        _checkpoint(progress, cancelled, "verifying", len(data["frames"]), len(data["frames"]), "images")
+        # A job supplies an atomic cancellation/publication transition. Once it
+        # succeeds, cancellation is no longer accepted for this prepared file.
+        if before_publish:
+            before_publish()
+        if progress:
+            progress({"phase": "publishing", "completed": 0, "total": None, "unit": None})
         os.link(staged, destination)  # Atomic publication that never replaces an existing file.
     return summary
 

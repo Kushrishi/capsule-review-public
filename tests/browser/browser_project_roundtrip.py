@@ -1,7 +1,8 @@
 """Real localhost Save/Open project handoff with the original workspace removed.
 
 Produces a reusable generated-only sample project, screenshots and an evidence
-receipt. No real images, trained model, private data or in-process HTTP routing.
+receipt. The handoff uses real localhost downloads. Separate controlled HTTP
+faults exercise UI recovery; no real images, trained model or private data.
 """
 
 from __future__ import annotations
@@ -36,8 +37,48 @@ def wait_for(page, expression, timeout=15):
     raise AssertionError(f'Browser state did not become ready: {expression}')
 
 
+def controlled_export_server(workspace, port, control):
+    """Real test server with one generated-only preparation barrier, not HTTP mocks."""
+    import uvicorn
+    from capsule_review.app import create_app
+    from capsule_review import project_jobs
+    from capsule_review.project_package import ProjectCancelled
+
+    control = Path(control)
+    original_export = project_jobs.export_project
+
+    def controlled_export(*args, **kwargs):
+        pause = (control / 'pause-next').exists()
+        if pause:
+            (control / 'pause-next').unlink()
+        progress = kwargs.get('progress')
+        cancelled = kwargs['cancelled']
+        held = False
+
+        def report(event):
+            nonlocal held
+            if progress:
+                progress(event)
+            if pause and not held and event['phase'] == 'writing':
+                held = True
+                (control / 'paused').write_text('Generated export reached writing.\n')
+                deadline = time.monotonic() + 30
+                while not (control / 'release').exists():
+                    if cancelled():
+                        raise ProjectCancelled('Generated export cancellation observed.')
+                    if time.monotonic() > deadline:
+                        raise RuntimeError('Generated export barrier timed out.')
+                    time.sleep(.01)
+
+        kwargs['progress'] = report
+        return original_export(*args, **kwargs)
+
+    project_jobs.export_project = controlled_export
+    uvicorn.run(create_app(workspace), host='127.0.0.1', port=int(port), log_level='warning')
+
+
 @contextmanager
-def server(workspace, log_path):
+def server(workspace, log_path, export_control=None):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -46,9 +87,15 @@ def server(workspace, log_path):
     source = str(Path(__file__).resolve().parents[2] / 'src')
     environment['PYTHONPATH'] = source + os.pathsep + environment.get('PYTHONPATH', '')
     with log_path.open('w') as log:
+        command = [sys.executable, '-m', 'capsule_review.cli', '--data-dir', str(workspace),
+                   'serve', '--port', str(port)]
+        if export_control is not None:
+            command = [sys.executable, '-c',
+                       'import sys; from tests.browser.browser_project_roundtrip import controlled_export_server; '
+                       'controlled_export_server(*sys.argv[1:])',
+                       str(workspace), str(port), str(export_control)]
         process = subprocess.Popen(
-            [sys.executable, '-m', 'capsule_review.cli', '--data-dir', str(workspace),
-             'serve', '--port', str(port)], stdout=log, stderr=subprocess.STDOUT,
+            command, stdout=log, stderr=subprocess.STDOUT,
             env=environment,
         )
         try:
@@ -97,6 +144,163 @@ def choose_package(page, package):
     wait_for(page, "!document.getElementById('projectConfirmOpen').disabled")
 
 
+def reload_saved_page(page):
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.reload()
+    ready_frame(page, 4)
+    wait_for(page, "!state.projectBusy && !state.saving")
+
+
+def pause_next_export(control):
+    for name in ('paused', 'release'):
+        (control / name).unlink(missing_ok=True)
+    (control / 'pause-next').write_text('Pause one generated export.\n')
+
+
+def check_export_recovery(page, origin, client, store, study_id, expected,
+                          control, package, passed):
+    """Controlled failures complement the unmodified complete-state handoff."""
+    starts = []
+    page.on('request', lambda request: starts.append(request.url)
+            if request.method == 'POST' and request.url.endswith('/project-jobs') else None)
+    headers = {'X-Review-Token': checked(client.get('/api/config'))['token']}
+
+    # Persistence errors must never turn an unsaved draft into a successful export.
+    review_url = f'{origin}/api/studies/{study_id}/frames/4/review'
+    for status in (409, 500):
+        draft = f'Generated unsaved draft retained after HTTP {status}'
+        page.locator('#reviewNote').fill(draft)
+        before_starts = len(starts)
+
+        def reject_save(route, _request, code=status):
+            route.fulfill(status=code, json={'detail': f'Generated save failure ({code}).'})
+
+        page.route(review_url, reject_save)
+        page.locator('#saveProjectBtn').click()
+        wait_for(page, "!state.projectBusy && !state.saving && document.getElementById('saveStatus').textContent === 'Not saved'")
+        assert page.evaluate('state.dirty') is True
+        assert page.locator('#reviewNote').input_value() == draft
+        assert page.locator('#reviewNote').is_enabled()
+        assert len(starts) == before_starts
+        assert normalized_snapshot(store, study_id) == expected
+        page.unroute(review_url, reject_save)
+        reload_saved_page(page)  # Explicitly discard only this generated, unsaved test draft.
+    passed('Controlled conflict and failed draft saves preserve the draft and prevent export-job creation')
+
+    # The server creates a real job, but its response and first recovery read are
+    # deliberately lost. No second POST may be issued to guess what happened.
+    old_job = checked(client.get('/api/project-jobs'))['job']
+    old_status_url = f'{origin}/api/project-jobs/{old_job["id"]}'
+    old_polls = []
+    page.route(old_status_url, lambda route: old_polls.append(route))
+    for _ in range(120):
+        if old_polls:
+            break
+        page.wait_for_timeout(25)
+    assert len(old_polls) == 1
+    pause_next_export(control)
+    start_url = f'{origin}/api/studies/{study_id}/project-jobs'
+    status_url = f'{origin}/api/project-jobs'
+    created = []
+
+    def lose_create(route):
+        result = route.fetch()
+        assert result.status == 202
+        created.append(result.json()['id'])
+        route.abort('failed')
+
+    def lose_status(route):
+        route.abort('failed')
+
+    page.route(start_url, lose_create)
+    page.route(status_url, lose_status)
+    before_starts = len(starts)
+    page.locator('#saveProjectBtn').click()
+    page.locator('#projectExportCheck').wait_for(state='visible')
+    assert len(created) == 1 and len(starts) == before_starts + 1
+    assert (control / 'paused').exists()
+    assert page.evaluate('state.projectBusy') is True
+    assert page.locator('#saveProjectBtn').is_disabled()
+    assert page.locator('#reviewNote').is_disabled()
+    page.unroute(start_url, lose_create)
+    page.unroute(status_url, lose_status)
+    page.locator('#projectExportCheck').click()
+    page.locator('#projectExportCancel').wait_for(state='visible')
+    wait_for(page, "!document.getElementById('projectExportCancel').disabled")
+    # Let a new-job timer run while the old ready-job request is still held.
+    # Finishing the stale request must schedule polling for the current job.
+    page.wait_for_timeout(650)
+    with page.expect_request(f'{origin}/api/project-jobs/{created[0]}'):
+        old_polls.pop().continue_()
+    page.unroute(old_status_url)
+    downloads = []
+    page.on('download', lambda download: downloads.append(download.url))
+    page.locator('#projectExportCancel').click()
+    wait_for(page, "document.getElementById('projectExportHeading').textContent === 'Project preparation cancelled' && !state.projectBusy")
+    assert not downloads
+    assert checked(client.get('/api/project-jobs'))['job']['state'] == 'cancelled'
+    assert normalized_snapshot(store, study_id) == expected
+    assert page.locator('#reviewNote').is_enabled()
+    passed('A lost create response stays locked until recovery; stale status cannot stop new-job polling; real cancellation preserves all source state')
+
+    # Recover an active job after page initialization while Open project is
+    # inspecting a real package. Terminal export state must not unlock inspection.
+    pause_next_export(control)
+    job = checked(client.post(f'/api/studies/{study_id}/project-jobs', headers=headers,
+                              json={'queue': page.evaluate('state.priorityQuery')}), 202)
+    global_reads, inspections = [], []
+    page.route(status_url, lambda route: global_reads.append(route))
+    inspect_url = f'{origin}/api/projects/inspect'
+    page.route(inspect_url, lambda route: inspections.append(route))
+    page.reload()
+    ready_frame(page, 4)
+    with page.expect_file_chooser() as chooser:
+        page.locator('#openProjectBtn').click()
+    chooser.value.set_files(str(package))
+    page.locator('#projectDialog').wait_for(state='visible')
+    wait_for(page, 'state.projectBusy')
+    assert len(global_reads) == 1 and len(inspections) == 1
+    global_reads.pop().continue_()
+    page.unroute(status_url)
+    wait_for(page, "!document.getElementById('projectExportCancel').hidden")
+    (control / 'release').write_text('Release the generated worker.\n')
+    page.locator('#projectExportDownload').wait_for(state='visible')
+    assert page.evaluate('state.projectBusy') is True
+    assert page.locator('#projectConfirmOpen').is_disabled()
+    assert page.locator('#reviewNote').is_disabled()
+    inspections.pop().continue_()
+    page.unroute(inspect_url)
+    wait_for(page, "!document.getElementById('projectConfirmOpen').disabled && !state.projectBusy")
+    page.locator('#projectCancel').click()
+    assert normalized_snapshot(store, study_id) == expected
+    passed('An export recovered during Open project cannot release the in-flight inspection lock')
+
+    # The real backend's reader-lifetime behavior is checked separately over TCP.
+    # These controlled status responses verify that the UI keeps polling an
+    # expired artifact while its last reported reader is still active.
+    snapshot = checked(client.get(f'/api/project-jobs/{job["id"]}'))
+    snapshot.update(state='expired', phase='expired', download_url=None,
+                    expires_in_seconds=0, cancel_allowed=False)
+    status_reads = []
+    job_url = f'{origin}/api/project-jobs/{job["id"]}'
+
+    def expired_reader(route):
+        response = dict(snapshot, active_downloads=1 if not status_reads else 0)
+        status_reads.append(response['active_downloads'])
+        route.fulfill(json=response)
+
+    page.route(job_url, expired_reader)
+    wait_for(page, "document.getElementById('projectExportHeading').textContent === 'Prepared project expired'")
+    assert page.evaluate("window.capsuleDesktopClose('request','generated-expired-reader')") == 'cancel'
+    wait_for(page, "!projectDownloadActive()")
+    assert status_reads == [1, 0]
+    assert page.evaluate("window.capsuleDesktopClose('request','generated-finished-reader')") == 'close'
+    assert page.evaluate("window.capsuleDesktopClose('consume','generated-finished-reader')") == 'close'
+    page.unroute(job_url, expired_reader)
+    reload_saved_page(page)
+    passed('Controlled terminal-expiry responses keep polling active readers and restore ordinary close after the reader finishes')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser', help='Optional Chromium executable; otherwise Playwright Chromium')
@@ -116,11 +320,13 @@ def main():
         root = Path(temporary)
         original = root / 'original-workspace'
         destination = root / 'fresh-workspace'
+        export_control = root / 'generated-export-control'
+        export_control.mkdir()
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=args.browser, headless=True,
                                                  args=['--no-sandbox'])
             try:
-                with server(original, output / 'original-server.log') as (origin, client):
+                with server(original, output / 'original-server.log', export_control) as (origin, client):
                     context = browser.new_context(viewport={'width': 1440, 'height': 1050},
                                                   accept_downloads=True)
                     context.set_default_timeout(15000)
@@ -153,8 +359,22 @@ def main():
                     with page.expect_download() as download:
                         page.locator('#saveProjectBtn').click()
                     assert download.value.suggested_filename.endswith('.capsule-project.zip')
+                    direct_url = download.value.url
+                    assert direct_url.startswith(origin + '/api/project-jobs/')
+                    assert direct_url.endswith('/download') and '?' not in direct_url
                     download.value.save_as(str(package))
                     wait_for(page, "!state.projectBusy && !state.saving")
+                    link = page.locator('#projectExportDownload')
+                    assert link.is_visible() and link.get_attribute('href') == direct_url
+                    assert link.get_attribute('download') == download.value.suggested_filename
+                    assert link.get_attribute('target') is None
+                    with page.expect_download() as retry:
+                        link.click()
+                    retry_path = output / 'Generated_Complete_Review_retry.capsule-project.zip'
+                    retry.value.save_as(str(retry_path))
+                    assert retry.value.url == direct_url
+                    assert hashlib.sha256(retry_path.read_bytes()).digest() == hashlib.sha256(package.read_bytes()).digest()
+                    assert link.is_visible() and page.locator('#reviewNote').is_enabled()
                     expected = normalized_snapshot(source_store, study['id'])
                     assert len(expected['review_events']) == len(before_save['review_events']) + 1
                     current_review = next(row for row in expected['reviews'] if row['position'] == 4)
@@ -164,6 +384,9 @@ def main():
                     passed('Save project downloads all 24 generated images and thumbnails, two prediction runs, '
                            'two detector runs, review revisions and interval creation/deletion history')
                     passed('An unsaved frame draft is persisted exactly once before the UI download')
+                    passed('The browser downloads a same-origin job URL with a native filename; its persistent retry link retrieves identical bytes')
+                    check_export_recovery(page, origin, client, source_store, study['id'],
+                                          expected, export_control, package, passed)
                     context.close()
                 # The package must stand alone. Remove the generated original
                 # workspace after stopping its process; the second process has no
@@ -244,7 +467,10 @@ def main():
             finally:
                 browser.close()
     evidence = {
-        'transport': 'two independent localhost servers; no request interception',
+        'transport': 'two independent localhost servers; real browser downloads and complete-state handoff',
+        'handoff_http_requests_unmodified': True,
+        'separate_ui_faults': ['draft save conflict/failure', 'lost create/status responses',
+                              'held project-inspection response', 'terminal expiry with an active reader'],
         'data': '24 generated nonmedical images; generated scores and boxes; no model execution',
         'original_workspace_deleted_before_open': True,
         'package': package.name, 'sha256': digest, 'bytes': package.stat().st_size,
