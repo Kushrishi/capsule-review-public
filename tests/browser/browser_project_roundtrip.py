@@ -172,7 +172,7 @@ def check_export_recovery(page, origin, client, store, study_id, expected,
         page.locator('#reviewNote').fill(draft)
         before_starts = len(starts)
 
-        def reject_save(route, code=status):
+        def reject_save(route, _request, code=status):
             route.fulfill(status=code, json={'detail': f'Generated save failure ({code}).'})
 
         page.route(review_url, reject_save)
