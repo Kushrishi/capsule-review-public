@@ -58,6 +58,68 @@ def test_scheduled_orchestration_with_generated_loader(tmp_path, monkeypatch):
     verify_selection(folder, commitment)
 
 
+@pytest.mark.parametrize("detector", [False, True], ids=["classifier", "detector"])
+def test_nonfinite_backward_records_failure_without_selection(tmp_path, detector):
+    import json
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("torchvision")
+    from capsule_review.spatial_training import run_arm
+
+    class TinyModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.backbone = torch.nn.Module()
+            self.backbone.body = torch.nn.Linear(1, 2)
+            self.fc = torch.nn.Linear(2, 2)
+
+        def forward(self, images, targets=None):
+            logits = self.fc(self.backbone.body(images[:, :1, 0, 0]))
+            return {"generated_loss": logits.square().mean()} if detector else logits
+
+    with torch.random.fork_rng():
+        torch.manual_seed(19)
+        model = TinyModel()
+    images = torch.zeros(16, 3, 576, 576)
+    targets = [{"boxes": torch.tensor([[1., 2., 3., 4.]]),
+                "labels": torch.tensor([1])} for _ in range(16)]
+    batches, backward_calls, last_good_parameters = [], [], []
+
+    def batch(plan):
+        batches.append(plan)
+        if len(batches) == 2:
+            last_good_parameters.extend(parameter.detach().clone() for parameter in model.parameters())
+        return images, targets
+
+    def poison_later_backward(gradient):
+        backward_calls.append(None)
+        # Complete one AdamW update, then poison the second microbatch of the next.
+        return torch.full_like(gradient, float("inf")) if len(backward_calls) == 18 else gradient
+
+    def forbidden_development(*args):
+        pytest.fail("Failed training reached checkpoint selection")
+
+    folder = tmp_path / "failed-arm"
+    handle = model.fc.weight.register_hook(poison_later_backward)
+    try:
+        with pytest.raises(ValueError, match="Nonfinite training gradient"):
+            run_arm(model, detector=detector, seed=19, pools=[[0], [1], [2]],
+                    population_size=416, load_batch=batch,
+                    evaluate_development=forbidden_development, output=folder,
+                    device="cpu", maximum_seconds=10)
+    finally:
+        handle.remove()
+    assert len(batches) == 2
+    assert len(backward_calls) == 32
+    for parameter, before in zip(model.parameters(), last_good_parameters):
+        assert torch.equal(parameter, before)
+        assert parameter.grad is None
+    assert json.loads((folder / "FAILURE.json").read_text()) == {"reason": "Nonfinite training gradient"}
+    trace = [json.loads(line) for line in (folder / "trace.jsonl").read_text().splitlines()]
+    assert len(trace) == 1
+    assert trace[0]["step"] == 1
+    assert {path.name for path in folder.iterdir()} == {"trace.jsonl", "FAILURE.json"}
+
+
 def test_six_seal_checks_nested_checkpoints(tmp_path):
     import json
     from capsule_review.spatial_training import SEEDS, verify_six, write_new
