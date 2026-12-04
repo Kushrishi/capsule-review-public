@@ -3,14 +3,15 @@ import hashlib,json
 from pathlib import Path
 
 ROOT=Path(__file__).parents[2]
+FROZEN_REPLAY=ROOT/'research/frozen_code/independent_matched_diversity_replay_20261107.py.txt'
 
 
 def test_frozen_contract_and_all_models_retained():
     lock=json.loads((ROOT/'research/docs/MATCHED_DIVERSITY_ABLATION_LOCK_20261107.json').read_text())
     for name,key in [('matched_diversity_ablation.py','harness_sha256'),
-                     ('evaluate_matched_diversity.py','evaluation_code_sha256'),
-                     ('independent_matched_diversity_replay.py','independent_code_sha256')]:
+                     ('evaluate_matched_diversity.py','evaluation_code_sha256')]:
         assert hashlib.sha256((ROOT/'scripts'/name).read_bytes()).hexdigest()==lock[key]
+    assert hashlib.sha256(FROZEN_REPLAY.read_bytes()).hexdigest()==lock['independent_code_sha256']
     result=json.loads((ROOT/'research/experiments/matched-diversity-20261107/aggregate.json').read_text())
     assert len(result['records'])==42 and result['model_promoted'] is False
     assert result['patient_independence_verified'] is False
@@ -29,6 +30,14 @@ def test_frozen_contract_and_all_models_retained():
         assert sums['original_population']==sums['diverse_population']
     zero=[r for r in result['records'] if r['exam']==37]
     assert all(r['positive_runs']==0 and r['policies']['score_bin']['run_recall'] is None for r in zero)
+
+
+def test_current_replay_preserves_frozen_computation_with_only_optimization_guard():
+    current=(ROOT/'scripts/independent_matched_diversity_replay.py').read_bytes()
+    guard=(b'\nif not __debug__:\n'
+           b'    raise RuntimeError("Replay verification requires assertions; disable Python optimization.")\n\n')
+    assert current.count(guard)==1
+    assert current.replace(guard,b'',1)==FROZEN_REPLAY.read_bytes()
 
 
 def test_independent_replay_scope_and_source_canary():
