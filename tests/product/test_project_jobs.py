@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import threading
 import time
+from types import SimpleNamespace
 
 import anyio
 import httpx
@@ -179,6 +180,169 @@ def test_unattended_expiry_does_not_need_status_polling(app, client, headers, st
     wait_for(lambda: not folder.exists(), timeout=3)
     assert client.get(f"/api/project-jobs/{key}").json()["state"] == "expired"
     assert client.get(ready["download_url"]).status_code == 410
+
+
+@pytest.fixture
+def controlled_expiry(monkeypatch):
+    """Real timer threads, deterministic wake-ups and only the manager's clock."""
+    clock = SimpleNamespace(now=1000.)
+    monkeypatch.setattr(project_jobs, "time", SimpleNamespace(
+        monotonic=lambda: clock.now, sleep=time.sleep))
+    timers = []
+
+    class ControlledTimer(threading.Timer):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.trigger = threading.Event()
+            timers.append(self)
+
+        def run(self):
+            try:
+                while not self.trigger.wait(.01):
+                    if self.finished.is_set():
+                        return
+                if not self.finished.is_set():
+                    self.function(*self.args, **self.kwargs)
+            finally:
+                self.finished.set()
+
+    monkeypatch.setattr(threading, "Timer", ControlledTimer)
+    return clock, timers
+
+
+def fire_expiry(timer):
+    timer.trigger.set()
+    timer.join(3)
+    assert not timer.is_alive(), "Controlled expiry callback did not finish"
+
+
+@pytest.mark.parametrize("active_reader", [False, True])
+def test_early_timer_rearms_original_deadline_without_polling(
+        app, client, headers, study, controlled_expiry, active_reader):
+    clock, timers = controlled_expiry
+    jobs = app.state.project_jobs
+    original = workspace_identity(app.state.store)
+    key = started(client, headers, study["id"])
+    state(client, key, "ready")
+    job, first = jobs.job, jobs.timer
+    deadline, folder = job["expires"], job["folder"]
+    held = jobs._acquire_reader(key) if active_reader else None
+    try:
+        # Ordinary early reader completion must not create extra expiry timers.
+        for _ in range(3):
+            jobs._release_reader(jobs._acquire_reader(key))
+        assert timers == [first] and jobs.timer is first
+        clock.now = deadline - .25
+        fire_expiry(first)
+        assert len(timers) == 2 and jobs.timer is timers[1]
+        assert timers[1].interval == .25 and job["expires"] == deadline
+        assert job["state"] == "ready" and folder.exists()
+        clock.now = deadline - .125
+        fire_expiry(timers[1])
+        assert len(timers) == 3 and timers[2].interval == .125
+        assert first not in jobs._threads and timers[2] in jobs._threads
+        assert job["expires"] == deadline
+        # No snapshot/HTTP call drives expiry or cleanup at the real deadline.
+        clock.now = deadline
+        fire_expiry(timers[2])
+        assert job["state"] == "expired" and job["expires"] == deadline
+        assert folder.exists() is active_reader
+        with pytest.raises(JobError) as rejected:
+            jobs._acquire_reader(key)
+        assert rejected.value.status == 410
+    finally:
+        if held is not None:
+            jobs._release_reader(held)
+    assert not folder.exists()
+    assert workspace_identity(app.state.store) == original
+
+
+@pytest.mark.parametrize("active_reader", [False, True])
+def test_early_timer_rearm_start_failure_revokes_download_safely(
+        app, client, headers, study, monkeypatch, controlled_expiry, active_reader):
+    clock, timers = controlled_expiry
+    jobs = app.state.project_jobs
+    key = started(client, headers, study["id"])
+    state(client, key, "ready")
+    job, first = jobs.job, jobs.timer
+    deadline, folder = job["expires"], job["folder"]
+    held = jobs._acquire_reader(key) if active_reader else None
+    original_start = threading.Thread.start
+
+    def fail_rearm(thread):
+        if thread.name == "capsule-project-expiry":
+            raise RuntimeError("Generated replacement timer startup failure")
+        return original_start(thread)
+
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(threading.Thread, "start", fail_rearm)
+            clock.now = deadline - .25
+            fire_expiry(first)
+        assert job["state"] == "failed" and job["expires"] == deadline
+        assert jobs.timer is None and timers[1] not in jobs._threads
+        assert folder.exists() is active_reader
+        with pytest.raises(JobError) as rejected:
+            jobs._acquire_reader(key)
+        assert rejected.value.status == 409
+    finally:
+        if held is not None:
+            jobs._release_reader(held)
+    assert not folder.exists()
+    next_key = started(client, headers, study["id"])
+    assert state(client, next_key, "ready")["download_url"]
+    assert jobs.shutdown(), "An unstarted replacement timer must never be joined"
+
+
+@pytest.mark.parametrize("action", ["shutdown", "replacement"])
+def test_inflight_early_callback_respects_shutdown_or_replacement(
+        app, client, headers, study, monkeypatch, controlled_expiry, action):
+    clock, timers = controlled_expiry
+    jobs = app.state.project_jobs
+    entered, release, stopped = threading.Event(), threading.Event(), threading.Event()
+    real_expire = jobs._expire
+
+    def gated_expire(key):
+        entered.set()
+        assert release.wait(5)
+        real_expire(key)
+
+    monkeypatch.setattr(jobs, "_expire", gated_expire)
+    key = started(client, headers, study["id"])
+    state(client, key, "ready")
+    first, folder = jobs.timer, jobs.job["folder"]
+    clock.now = jobs.job["expires"] - .25
+    first.trigger.set()
+    assert entered.wait(3)
+    shutdown_thread = None
+    try:
+        if action == "shutdown":
+            def close():
+                assert jobs.shutdown()
+                stopped.set()
+            shutdown_thread = threading.Thread(target=close)
+            shutdown_thread.start()
+            wait_for(lambda: jobs.closing)
+            assert first in jobs._threads and not stopped.is_set()
+        else:
+            jobs.discard(key)
+            next_key = jobs.start(study["id"], None)["id"]
+            state(client, next_key, "ready")
+            assert first in jobs._threads and first.is_alive()
+        release.set()
+        first.join(3)
+        assert not first.is_alive()
+        if shutdown_thread:
+            shutdown_thread.join(3)
+            assert stopped.is_set() and len(timers) == 1
+        else:
+            assert len(timers) == 2 and jobs.timer is timers[1]
+            assert jobs.job["id"] == next_key and jobs.job["state"] == "ready"
+        assert not folder.exists()
+    finally:
+        release.set()
+        if shutdown_thread:
+            shutdown_thread.join(3)
 
 
 def test_expiry_revokes_new_readers_but_keeps_an_active_artifact(app, client, headers, study):

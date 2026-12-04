@@ -209,12 +209,33 @@ class ProjectJobs:
                 job.update(state="failed", phase="failed",
                            error="Project storage changed. Unrecognized files were preserved.")
 
+    def _schedule_expiry(self, job, delay):
+        # Called under self.lock; retain every live thread for shutdown.
+        self._threads = [thread for thread in self._threads if thread.is_alive()]
+        self.timer = threading.Timer(delay, self._expire, (job["id"],))
+        self.timer.name = "capsule-project-expiry"
+        try:
+            self.timer.start()
+            self._threads.append(self.timer)
+        except RuntimeError:
+            self.timer = None
+            job.update(state="failed", phase="failed",
+                       error="The prepared download could not be scheduled. Prepare it again.")
+            self._cleanup(job)
+
     def _expire(self, key):
         with self.lock:
             if not self.job or self.job["id"] != key:
                 return
             job = self.job
-            if job["state"] == "ready" and time.monotonic() >= job["expires"]:
+            if job["state"] == "ready":
+                remaining = job["expires"] - time.monotonic()
+                if remaining > 0:
+                    # A Timer may wake before the monotonic deadline. Reader
+                    # releases and superseded callbacks must not add timers.
+                    if not self.closing and threading.current_thread() is self.timer:
+                        self._schedule_expiry(job, remaining)
+                    return
                 job.update(state="expired", phase="expired")
             if job["state"] in {"expired", "discarded", "cancelled", "failed"}:
                 self._cleanup(job)
@@ -331,16 +352,7 @@ class ProjectJobs:
             job.update(values, working=False, finished=time.monotonic())
             if job["state"] == "ready" and not self.closing:
                 job["expires"] = time.monotonic() + self.lease_seconds
-                self.timer = threading.Timer(self.lease_seconds, self._expire, (job["id"],))
-                self.timer.name = "capsule-project-expiry"
-                try:
-                    self.timer.start()
-                    self._threads.append(self.timer)
-                except RuntimeError:
-                    self.timer = None
-                    job.update(state="failed", phase="failed",
-                               error="The prepared download could not be scheduled. Prepare it again.")
-                    self._cleanup(job)
+                self._schedule_expiry(job, self.lease_seconds)
             else:
                 if job["state"] == "ready":
                     job.update(state="discarded", phase="discarded")
