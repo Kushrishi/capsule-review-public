@@ -51,8 +51,24 @@ If the button **Verify evidence** is unavailable, save at least one reviewer not
 ### Save the review and continue in a clean workspace
 
 After saving a note and interval and building a review queue, choose **Save project**.
-This downloads one `.capsule-project.zip` containing the complete imported
-examination and its saved review state. Finish any unsaved interval first.
+The viewer saves the current frame draft first, then shows preparation and
+verification progress. Finish any unsaved interval first. **Cancel preparation**
+stops an unfinished export while keeping the examination and saved review in the
+workspace; cancellation becomes unavailable during the final preparation step.
+
+Once verified, one `.capsule-project.zip` is offered through the browser or native
+save dialog. Keep the application open until that download finishes. A download
+request does not confirm that a file was saved to your chosen destination.
+The visible **Download project** link retries the same prepared copy for ten
+minutes, including after cancelling the save dialog or interrupting a transfer.
+Later edits are not included in that copy. Starting another **Save project**
+replaces the prepared copy after saving the current draft; an active transfer
+must finish first. If a request is interrupted, use **Check status** to recover
+the existing preparation before starting another one.
+
+The file contains the complete imported examination and its saved review state.
+Preparation failures do not remove the original examination. A failed draft save
+leaves the draft available in the viewer and prevents a new export.
 
 Stop the first server and launch a second workspace:
 

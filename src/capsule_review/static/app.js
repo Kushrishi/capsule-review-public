@@ -12,6 +12,16 @@ let detectionRuns = [];
 let projectPreview = null;
 let projectInspectController = null;
 let projectOpening = false;
+let projectOpeningSelection = false;
+let projectExportJob = null;
+let projectExportTimer = null;
+let projectExportPollDue = 0;
+let projectExportPolling = false;
+let projectExportStarting = false;
+let projectExportOwnsLock = false;
+let projectExportGeneration = 0;
+let projectExportAutoDownload = null;
+let projectExportRequested = null;
 
 function syncControls() {
   const running = state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy;
@@ -58,7 +68,7 @@ async function api(path, options = {}) {
   if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, {...options, headers});
   if (!response.ok) { const data = await response.json().catch(() => ({}));
-    throw new Error(typeof data.detail === 'string' ? data.detail : `Request failed (${response.status}).`); }
+    throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : `Request failed (${response.status}).`), {status: response.status}); }
   return response.json();
 }
 function base() { return `/api/studies/${state.study.id}`; }
@@ -412,7 +422,7 @@ $('zoomBtn').addEventListener('click', () => {const on = $('imageStage').classLi
 $('saveBtn').addEventListener('click', () => saveReview());
 $('bookmark').addEventListener('change', async () => {stopPlayback(); markDirty(); await saveReview();});
 for (const id of ['reviewLabel','reviewNote']) $(id).addEventListener('input', () => {stopPlayback(); markDirty();});
-window.addEventListener('beforeunload', (event) => {if (state.dirty || state.projectBusy) {event.preventDefault(); event.returnValue = '';}});
+window.addEventListener('beforeunload', (event) => {if (state.dirty || state.projectBusy || projectDownloadActive()) {event.preventDefault(); event.returnValue = '';}});
 // Native shell reads this narrow state machine; it exposes no filesystem/Python API.
 let nativeClose = null;
 function closeButtons(disabled) {
@@ -421,7 +431,7 @@ function closeButtons(disabled) {
 window.capsuleDesktopClose = (command, nonce) => {
   if (command === 'request') {
     stopPlayback();
-    if (nativeClose || state.saving || state.busy || state.switching || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy || document.querySelector('dialog[open]')) {
+    if (nativeClose || state.saving || state.busy || state.switching || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy || projectDownloadActive() || document.querySelector('dialog[open]')) {
       fail(new Error('Finish the current action or close its dialog before closing the application.'));
       return 'cancel';
     }
@@ -689,6 +699,177 @@ $('exportBtn').addEventListener('click', async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000); announce('Review exported. Open review.html inside the ZIP.');
   } catch (e) {fail(e);}
 });
+function projectDownloadActive() {
+  return Number(projectExportJob?.active_downloads) > 0;
+}
+function projectExportText(id, message) {
+  const element = $(id);
+  if (element.textContent !== message) element.textContent = message;
+}
+function projectExportLock(active) {
+  // The export must not release a lock owned by Open project.
+  if (active) {projectExportOwnsLock = true; state.projectBusy = true;}
+  else if (projectExportOwnsLock) {
+    projectExportOwnsLock = false;
+    state.projectBusy = Boolean(projectInspectController || (projectOpening && !projectOpeningSelection));
+  }
+  syncControls();
+}
+async function projectRequest(path, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {return await api(path, {...options, signal: controller.signal});}
+  finally {clearTimeout(timer);}
+}
+function scheduleProjectExport(delay = 500) {
+  if (!projectExportJob || (!['running', 'cancelling', 'ready'].includes(projectExportJob.state) && !projectDownloadActive())) {
+    clearTimeout(projectExportTimer); projectExportTimer = null; projectExportPollDue = 0; return;
+  }
+  const due = performance.now() + delay;
+  if (projectExportTimer !== null && projectExportPollDue <= due) return;
+  clearTimeout(projectExportTimer); projectExportPollDue = due;
+  projectExportTimer = setTimeout(() => {
+    projectExportTimer = null; projectExportPollDue = 0; pollProjectExport();
+  }, delay);
+}
+function displayProjectExport(job) {
+  projectExportJob = job;
+  const active = ['running', 'cancelling'].includes(job.state);
+  const ready = job.state === 'ready';
+  projectExportLock(active || projectExportStarting);
+  $('projectExportProgress').hidden = false;
+  $('projectExportCheck').hidden = true;
+  $('projectExportCancel').hidden = !active;
+  $('projectExportCancel').disabled = !job.cancel_allowed || job.state === 'cancelling';
+  const bar = $('projectExportBar');
+  bar.hidden = !active;
+  if (Number.isFinite(job.total) && job.total > 0) {
+    bar.max = job.total; bar.value = Math.min(job.completed, job.total);
+  } else bar.removeAttribute('value');
+  const phases = {snapshot: 'Preparing saved review state', writing: 'Packing imported images',
+    hashing: 'Checking the project file', verifying: 'Verifying the project',
+    publishing: 'Finishing the verified project', ready: 'Project ready to download',
+    cancelled: 'Project preparation cancelled', failed: 'Project preparation stopped',
+    expired: 'Prepared project expired', discarded: 'Prepared project replaced'};
+  projectExportText('projectExportHeading', job.state === 'cancelling'
+    ? 'Cancelling project preparation…' : (phases[job.phase] || phases[job.state] || 'Preparing project'));
+  const title = state.studies.find(study => study.id === job.study_id)?.title || `Examination ${job.study_id.slice(0, 8)}`;
+  let message = `“${title}”. `;
+  if (active) {
+    if (job.unit === 'images') message += `${job.completed.toLocaleString()}${job.total ? ` / ${job.total.toLocaleString()}` : ''} images processed. `;
+    else if (job.unit === 'bytes') message += `${(job.completed / 1024 ** 2).toFixed(1)}${job.total ? ` / ${(job.total / 1024 ** 2).toFixed(1)}` : ''} MiB processed. `;
+    if (job.state === 'cancelling') message += 'Waiting for preparation to stop. ';
+    else if (!job.cancel_allowed) message += 'Finishing the verified copy; cancellation is no longer available. ';
+    message += 'Your examination and saved review remain in this workspace.';
+  } else if (ready) {
+    const remaining = Math.max(0, Math.ceil(job.expires_in_seconds || 0));
+    const minutes = Math.ceil(remaining / 60);
+    const duration = minutes === 1 ? 'up to one minute' : `up to ${minutes} minutes`;
+    message += `${(job.archive_bytes / 1024 ** 2).toFixed(1)} MiB prepared. `;
+    message += projectExportRequested === job.id ? 'Download requested; check your browser or save dialog. ' : 'Use Download project to save this verified copy. ';
+    message += 'Keep this application open until the download finishes. ';
+    message += remaining ? `The same copy is available for ${duration}; later edits are not included.` : 'This copy is expiring; prepare another project after any current transfer finishes.';
+  } else if (job.state === 'cancelled') {
+    message += 'No project download was requested. Your examination and saved review remain in this workspace.';
+  } else if (job.state === 'failed') {
+    message += `${job.error || 'The project could not be prepared.'} Your examination remains in this workspace.`;
+  } else {
+    message += 'Use Save project to prepare the current saved state again. Your examination remains in this workspace.';
+  }
+  projectExportText('projectExportStatus', message);
+  scheduleProjectExport(active || projectDownloadActive() ? 500 : 2000);
+  const link = $('projectExportDownload');
+  link.hidden = true; link.removeAttribute('href'); link.removeAttribute('download');
+  if (ready && job.download_url && job.filename && job.expires_in_seconds > 0) {
+    const url = new URL(job.download_url, location.origin);
+    if (url.origin !== location.origin || url.pathname !== `/api/project-jobs/${encodeURIComponent(job.id)}/download` || url.search || url.hash) {
+      throw new Error('The prepared project has an invalid download address. Check status before trying again.');
+    }
+    link.href = url.href; link.download = job.filename; link.hidden = false;
+    link.setAttribute('aria-disabled', Number(job.active_downloads) >= 2 ? 'true' : 'false');
+    if (projectExportAutoDownload === job.id) {
+      projectExportAutoDownload = null;
+      link.click();
+    }
+  }
+}
+function unavailableProjectExport(message) {
+  clearTimeout(projectExportTimer); projectExportTimer = null; projectExportPollDue = 0;
+  projectExportJob = null; projectExportAutoDownload = null;
+  projectExportLock(false);
+  $('projectExportProgress').hidden = false;
+  $('projectExportHeading').textContent = 'Project download unavailable';
+  $('projectExportStatus').textContent = message;
+  $('projectExportBar').hidden = true; $('projectExportCancel').hidden = true;
+  $('projectExportDownload').hidden = true; $('projectExportDownload').removeAttribute('href');
+  $('projectExportCheck').hidden = true;
+}
+async function recoverProjectExport() {
+  projectExportAutoDownload = null;
+  try {
+    const result = await projectRequest('/api/project-jobs');
+    if (result.job) displayProjectExport(result.job);
+    else {
+      projectExportLock(false);
+      if (!$('projectExportProgress').hidden) unavailableProjectExport('No prepared project remains. Your examination is still in this workspace; use Save project to prepare it again.');
+    }
+    return true;
+  } catch (_) {
+    $('projectExportProgress').hidden = false;
+    $('projectExportHeading').textContent = 'Project status unavailable';
+    $('projectExportBar').hidden = true;
+    projectExportText('projectExportStatus', 'Project status could not be checked. Use Check status before requesting another export; your examination remains in this workspace.');
+    $('projectExportCheck').hidden = false;
+    return false;
+  }
+}
+async function pollProjectExport() {
+  if (projectExportPolling || projectExportStarting) {scheduleProjectExport(500); return;}
+  if (!projectExportJob) return;
+  projectExportPolling = true;
+  const id = projectExportJob.id, generation = projectExportGeneration;
+  try {
+    const job = await projectRequest(`/api/project-jobs/${encodeURIComponent(id)}`);
+    if (generation === projectExportGeneration && projectExportJob?.id === id) displayProjectExport(job);
+  } catch (error) {
+    if (generation !== projectExportGeneration || projectExportJob?.id !== id) return;
+    if (error.status === 404 || error.status === 410) {
+      unavailableProjectExport('This prepared project is no longer available. Your examination remains in this workspace; use Save project to prepare it again.');
+    } else {
+      projectExportText('projectExportStatus', 'Project status could not be read. The last confirmed state is retained; use Check status or cancel preparation. Your examination remains in this workspace.');
+      $('projectExportCheck').hidden = false;
+      scheduleProjectExport(2000);
+    }
+  } finally {
+    projectExportPolling = false;
+    scheduleProjectExport(projectExportJob && (['running', 'cancelling'].includes(projectExportJob.state) || projectDownloadActive()) ? 500 : 2000);
+  }
+}
+$('projectExportCheck').addEventListener('click', () => {
+  if (projectExportJob) pollProjectExport();
+  else recoverProjectExport();
+});
+$('projectExportCancel').addEventListener('click', async () => {
+  if (!projectExportJob?.cancel_allowed || projectExportJob.state === 'cancelling') return;
+  const id = projectExportJob.id;
+  projectExportAutoDownload = null; $('projectExportCancel').disabled = true;
+  try {displayProjectExport(await projectRequest(`/api/project-jobs/${encodeURIComponent(id)}/cancel`, {method: 'POST'}));}
+  catch (error) {
+    if (error.status === 409) await pollProjectExport();
+    else {
+      $('projectExportStatus').textContent = 'Cancellation was not confirmed. Check status before trying again; your examination remains in this workspace.';
+      $('projectExportCheck').hidden = false; scheduleProjectExport(500);
+    }
+  }
+});
+$('projectExportDownload').addEventListener('click', event => {
+  if (projectExportJob?.state !== 'ready' || event.currentTarget.getAttribute('aria-disabled') === 'true') {
+    event.preventDefault(); return;
+  }
+  projectExportRequested = projectExportJob.id;
+  $('projectExportStatus').textContent = 'Download requested. Keep this application open until the browser or save dialog finishes. If the download is cancelled or interrupted, use Download project again while this copy remains available. Later edits are not included.';
+  scheduleProjectExport(100);
+});
 $('saveProjectBtn').addEventListener('click', async () => {
   if (!state.study || state.busy || state.switching || state.saving || state.modelBusy ||
       state.auditBusy || state.intervalBusy || state.projectBusy || state.desktopImportBusy || state.priorityBusy) return;
@@ -697,32 +878,45 @@ $('saveProjectBtn').addEventListener('click', async () => {
     return;
   }
   const studyId = state.study.id;
-  stopPlayback(); clearError(); state.projectBusy = true; syncControls();
-  $('projectStatus').hidden = false;
-  $('projectStatus').textContent = 'Saving the current review before preparing the project…';
+  stopPlayback(); clearError(); projectExportStarting = true; projectExportGeneration += 1;
+  clearTimeout(projectExportTimer); projectExportTimer = null; projectExportPollDue = 0;
+  projectExportAutoDownload = null; projectExportLock(true);
+  $('projectExportProgress').hidden = false;
+  $('projectExportHeading').textContent = 'Preparing project';
+  $('projectExportBar').hidden = false; $('projectExportBar').removeAttribute('value');
+  $('projectExportCancel').hidden = true; $('projectExportDownload').hidden = true;
+  $('projectExportStatus').textContent = 'Saving the current review before preparing the project…';
+  $('projectExportCheck').hidden = true;
+  let submitted = false;
   try {
     if (!(await saveReview()) || state.dirty) throw new Error('The current review was not saved. Resolve the save error before saving a project.');
     if (state.study?.id !== studyId) throw new Error('The examination changed. Select it again before saving a project.');
-    $('projectStatus').textContent = 'Preparing a project ZIP with all imported images and saved work…';
-    const response = await fetch(`/api/studies/${studyId}/project`, {
-      method: 'POST', headers: {'X-Review-Token': state.token, 'Content-Type': 'application/json'},
-      body: JSON.stringify({queue: state.priorityQuery}),
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      throw new Error(typeof data.detail === 'string' ? data.detail : `Project could not be saved (${response.status}).`);
+    if (projectExportJob?.state === 'ready') {
+      displayProjectExport(await projectRequest(`/api/project-jobs/${encodeURIComponent(projectExportJob.id)}/discard`, {method: 'POST'}));
     }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = `review-${studyId.slice(0, 8)}.capsule-project.zip`;
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    $('projectStatus').textContent = 'Project ZIP prepared and download started. Keep the file private; use Open project to reopen it.';
-    announce('Project download started. All imported images and saved work are included.');
+    $('projectExportStatus').textContent = 'Starting preparation with all imported images and saved work…';
+    projectExportJob = null;
+    submitted = true;
+    const job = await projectRequest(`/api/studies/${studyId}/project-jobs`, {
+      method: 'POST', body: JSON.stringify({queue: state.priorityQuery}),
+    });
+    projectExportAutoDownload = job.id;
+    displayProjectExport(job);
   } catch (error) {
-    $('projectStatus').textContent = 'Project ZIP was not saved. Your examination remains in this workspace.';
+    if (submitted) await recoverProjectExport();
+    else {
+      $('projectExportBar').hidden = true;
+      $('projectExportStatus').textContent = 'A new project was not prepared. Your examination remains in this workspace.';
+      if (projectExportJob?.state === 'ready') displayProjectExport(projectExportJob);
+    }
     fail(error);
-  } finally {state.projectBusy = false; syncControls();}
+  } finally {
+    projectExportStarting = false;
+    const active = projectExportJob && ['running', 'cancelling'].includes(projectExportJob.state);
+    // An ambiguous start whose status cannot be recovered remains locked until checked.
+    if (!submitted || projectExportJob || $('projectExportCheck').hidden) projectExportLock(active);
+    scheduleProjectExport(500);
+  }
 });
 
 $('openProjectBtn').addEventListener('click', () => {
@@ -769,7 +963,7 @@ $('projectFile').addEventListener('change', async () => {
       $('projectError').textContent = error.message || String(error);
     }
   } finally {
-    projectInspectController = null; state.projectBusy = false; syncControls();
+    projectInspectController = null; state.projectBusy = projectExportOwnsLock; syncControls();
   }
 });
 function cancelProjectOpen() {
@@ -806,9 +1000,9 @@ $('projectConfirmOpen').addEventListener('click', async () => {
     $('projectStatus').hidden = false; $('projectStatus').textContent = 'Loading the opened examination…';
     // selectStudy owns its switching lock. Release this lock immediately before
     // calling it, then protect queue restoration once selection has completed.
-    state.projectBusy = false;
+    projectOpeningSelection = true; state.projectBusy = projectExportOwnsLock;
     try {await selectStudy(imported.id);}
-    finally {state.projectBusy = true; syncControls();}
+    finally {projectOpeningSelection = false; state.projectBusy = true; syncControls();}
     if (state.study?.id !== imported.id || !state.frame) throw new Error('The project was imported, but the examination did not finish loading. Open it from Examinations.');
     if (result.queue) {
       const queue = result.queue;
@@ -842,7 +1036,7 @@ $('projectConfirmOpen').addEventListener('click', async () => {
       try {await refreshLibrary();} catch (_) {fail(new Error('The examination list could not refresh. Reopen the application to check whether the project was imported.'));}
     }
   } finally {
-    projectOpening = false; state.projectBusy = false;
+    projectOpening = false; state.projectBusy = projectExportOwnsLock;
     $('projectCancel').disabled = false; $('projectConfirmOpen').disabled = !projectPreview;
     syncControls();
   }
@@ -1105,6 +1299,7 @@ $('runModelBtn').addEventListener('click', async () => {
       element.textContent = `Up to ${state.projectLimits.max_frames.toLocaleString()} images / ${(state.projectLimits.max_bytes / 1024 / 1024).toLocaleString()} MiB per project ZIP.`;
     }
     await refreshLibrary(); if (state.studies.length) await selectStudy(state.studies[0].id);
+    await recoverProjectExport();
   } catch (e) {fail(e);}
 })();
 

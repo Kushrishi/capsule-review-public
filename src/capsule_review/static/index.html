@@ -19,6 +19,16 @@
     <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button></div>
     <p>Save this examination’s imported images, saved notes, intervals and model outputs in one ZIP. The file is unencrypted; keep private projects private. Model weights are not included. <span class="project-limits">Up to 25,000 images / 512 MiB per project ZIP.</span></p>
     <p id="projectStatus" class="project-status" role="status" aria-live="polite" hidden></p>
+    <div id="projectExportProgress" class="project-export" aria-labelledby="projectExportHeading" hidden>
+      <strong id="projectExportHeading">Preparing project</strong>
+      <progress id="projectExportBar" aria-label="Project preparation progress"></progress>
+      <p id="projectExportStatus" role="status" aria-live="polite"></p>
+      <div class="project-export-actions">
+        <button id="projectExportCancel" type="button" class="outline" hidden>Cancel preparation</button>
+        <button id="projectExportCheck" type="button" class="outline" hidden>Check status</button>
+        <a id="projectExportDownload" class="outline project-export-download" download hidden>Download project</a>
+      </div>
+    </div>
   </section>
   <input id="projectFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
   <section id="desktopImportProgress" class="desktop-import-progress" aria-label="Folder import" hidden>
@@ -177,7 +187,7 @@
     <p>Select <strong>Verify evidence</strong> to check the actual export against its saved history, image checksums and complete local study manifest. The result counts omitted interval interiors and compares ordinal image positions at equal workload. This is not pathology detection or a clinical assessment.</p>
     <p><strong>Export review</strong> keeps bookmarked/noted images and interval boundaries only. <strong>Export full spans</strong> produces a separate, potentially large ZIP with every <em>imported</em> image inside marked spans (plus other saved frames). It is verified before being sent and must be kept private. Neither export proves which original-video images were captured, viewed or diagnosed.</p>
     <p><strong>Export saved images</strong> streams only images with an explicit saved bookmark, note or label. Marked intervals are retained as context but are not expanded. It supports larger saved sets without raising the illustrated-review limits. This evidence archive is not a complete workspace backup.</p>
-    <p><strong>Save project</strong> downloads all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Up to 25,000 images / 512 MiB per project ZIP.</span></p>
+    <p><strong>Save project</strong> prepares all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. Preparation shows progress and can be cancelled until its final step. Keep the application open until the browser or native download finishes. The visible <strong>Download project</strong> link retries the same prepared copy for ten minutes; later edits are not included. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Up to 25,000 images / 512 MiB per project ZIP.</span></p>
     <p>Reference labels are separate from model output. Train and install an optional local baseline to run region classification. No medically trained weights are bundled. Prediction scores are not assumed to be calibrated probabilities.</p>
     <p class="panel-hint">This local app has no user authentication. Keep it on localhost; do not expose it to the internet. Workspace files are not encrypted.</p>
   </dialog>
