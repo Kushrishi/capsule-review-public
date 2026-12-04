@@ -6,7 +6,7 @@
 
 Our standard **Export review** intentionally includes explicitly saved/bookmarked/noted images and the two boundaries of marked intervals. It does **not** contain all imported interior images. In the already-inspected, scripted 512-image Galar23 replay, that gave **79 exported images** while **216 imported interval-interior images** were omitted. This is an image-retention problem, not evidence of a missed diagnosed lesion; only 79 images were selected by the original scripted protocol.
 
-**New separate action: Export full spans** includes the exact union of every **imported** image position within every currently active marked interval (including interiors and both boundaries), and all other explicitly saved/bookmarked/noted imported images. Duplicate and overlapping image positions are retained once. This does NOT reconstruct original video images never imported into Capsule Review.
+**Export full spans** includes the exact union of every **imported** image position within every currently active marked interval (including interiors and both boundaries), and all other explicitly saved/bookmarked/noted imported images. Duplicate and overlapping image positions are retained once. This does NOT reconstruct original video images never imported into Capsule Review.
 
 The default **Export review** remains unchanged, preserving historical research comparison semantics. The existing offline evidence receipt and locked Galar corrected-label evaluation remain pinned to the boundary-only selection. The new full archive is a **distinct output**, never silently substituted into frozen experiments.
 

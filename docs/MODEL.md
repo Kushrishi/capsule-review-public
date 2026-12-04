@@ -1,8 +1,8 @@
 # Anatomy baseline
 
-The application can now train a compact convolutional model, install it locally and run it from the viewer. **The companion real-data run package now includes a model fitted on verified Galar images.** It uses 4,095 training frames and 1,024 development frames. Its measured failures and evaluation limits are recorded in [REAL_DATA.md](../research/docs/REAL_DATA.md). Geometric fixtures remain software tests only.
+Train a compact anatomical-region classifier and run it locally in the viewer. The archived real-data baseline used **4,095 training frames and 1,024 development frames** from verified Galar images. Its failures and evaluation limits are recorded in [REAL_DATA.md](../research/docs/REAL_DATA.md); model weights are not distributed in this public repository.
 
-This is an initial anatomical-region baseline, not a finding detector. The original product goal—reviewing potentially important intervals—still requires a separate model and evaluation. Building this baseline establishes a real training-to-viewer path first.
+This model classifies anatomical regions. It is separate from the blood-scoring experiments and does not detect findings. The generated fixtures below test the training-to-viewer workflow only.
 
 ## Install the optional dependencies
 
