@@ -261,7 +261,7 @@ class ProjectJobs:
                 return self._snapshot(self._lookup(key))
             return {"job": self._snapshot(self.job) if self.job else None}
 
-    def start(self, study_id, queue):
+    def start(self, study_id, queue, format_version=1):
         with self.lock:
             if self.closing:
                 raise JobError(409, "The application is closing.")
@@ -292,7 +292,7 @@ class ProjectJobs:
                        "owner": owner, "working": True,
                        "cancel": self.cancelled, "stat": None}
                 self.job = job
-                self.worker = threading.Thread(target=self._run, args=(job, queue),
+                self.worker = threading.Thread(target=self._run, args=(job, queue, format_version),
                                                name="capsule-project-export", daemon=False)
                 self.worker.start()
                 self._threads.append(self.worker)
@@ -328,10 +328,10 @@ class ProjectJobs:
                 raise ProjectCancelled("Project preparation cancelled. The examination is unchanged.")
             self.job.update(phase="publishing", completed=0, total=None, unit=None)
 
-    def _run(self, job, queue):
+    def _run(self, job, queue, format_version):
         archive = job["folder"] / "review.capsule-project.zip"
         try:
-            result = export_project(self.store, job["study_id"], archive, queue=queue,
+            result = export_project(self.store, job["study_id"], archive, queue=queue, format_version=format_version,
                                     progress=self._progress, cancelled=job["cancel"].is_set,
                                     before_publish=self._begin_publication)
             values = {"state": "ready", "phase": "ready", "archive_bytes": result["archive_bytes"],

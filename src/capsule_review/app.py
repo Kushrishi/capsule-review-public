@@ -35,7 +35,7 @@ from .prediction_service import DuplicateRunError, save_predictions
 from .priority import compare_priority_methods, list_prioritizable_runs, priority_queue
 from .baseline_data import read_json
 from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
-                              MAX_FRAMES as MAX_PROJECT_FRAMES,
+                              MAX_V2_BYTES, MAX_FRAMES as MAX_PROJECT_FRAMES,
                               export_project, import_project, inspect_project)
 from .project_jobs import JobError, ProjectJobs
 
@@ -94,8 +94,12 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
             # A full-size project also needs the small multipart form envelope.
             body_limit = (MAX_PROJECT_BYTES + 64 * 1024 if request.url.path in {
                 '/api/projects/inspect', '/api/projects/open'} else MAX_UPLOAD_BYTES)
+            if request.url.path in {'/api/projects/stream/inspect', '/api/projects/stream/open'}:
+                body_limit = MAX_V2_BYTES
             if size < 0 or size > body_limit:
-                return JSONResponse({'detail': 'Upload exceeds the 512-MiB limit.'}, 413)
+                message = ('Upload exceeds the 768-MiB limit.' if body_limit == MAX_V2_BYTES
+                           else 'Upload exceeds the 512-MiB limit.')
+                return JSONResponse({'detail': message}, 413)
         response = await call_next(request)
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'no-referrer'
@@ -128,7 +132,7 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         return {'version': __version__, 'token': token, 'model_bundled': False,
                 'desktop_folder_import': getattr(app.state, 'desktop_folder_import', False),
                 'max_upload_files': 1000, 'max_upload_bytes': MAX_UPLOAD_BYTES,
-                'project_limits': {'max_bytes': MAX_PROJECT_BYTES, 'max_frames': MAX_PROJECT_FRAMES}}
+                'project_limits': {'max_bytes': MAX_PROJECT_BYTES, 'max_v2_bytes': MAX_V2_BYTES, 'max_frames': MAX_PROJECT_FRAMES}}
 
     if restricted_generated:
         from .restricted_demo import configure
@@ -140,7 +144,7 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         require_study(study_id)
         queue = payload.queue.model_dump() if payload.queue else None
         try:
-            return await run_in_threadpool(jobs.start, study_id, queue)
+            return await run_in_threadpool(jobs.start, study_id, queue, payload.format_version)
         except (OSError, ValueError) as exc:
             raise HTTPException(422, 'Project preparation could not start. Check workspace permissions and free space.') from exc
 
@@ -175,7 +179,7 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
             folder = Path(tempfile.mkdtemp(prefix='.project-save-', dir=store.root))
             archive = folder / 'review.capsule-project.zip'
             queue = payload.queue.model_dump() if payload.queue else None
-            await run_in_threadpool(export_project, store, study_id, archive, queue=queue)
+            await run_in_threadpool(export_project, store, study_id, archive, queue=queue, format_version=payload.format_version)
             return FileResponse(
                 archive, media_type='application/zip',
                 headers={'Content-Disposition':
@@ -193,21 +197,25 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         finally:
             project_lock.release()
 
-    async def read_project_upload(file: UploadFile, *, opening: bool,
+    async def read_project_upload(file: UploadFile | Request, *, opening: bool,
                                   expected_sha256: str | None = None):
         """Inspect and open both validate the actual uploaded bytes independently."""
         if not project_lock.acquire(blocking=False):
-            await file.close()
+            if not isinstance(file, Request):
+                await file.close()
             raise HTTPException(409, 'Another project operation is running. Try again when it finishes.')
         try:
             with tempfile.TemporaryDirectory(prefix='.project-upload-', dir=store.root) as folder:
                 archive = Path(folder) / 'project.zip'
                 total = 0
                 with archive.open('wb') as output:
-                    while block := await file.read(1024 * 1024):
+                    streaming = isinstance(file, Request)
+                    chunks = file.stream() if streaming else multipart_chunks(file)
+                    limit = MAX_V2_BYTES if streaming else MAX_PROJECT_BYTES
+                    async for block in chunks:
                         total += len(block)
-                        if total > MAX_PROJECT_BYTES:
-                            raise HTTPException(413, 'Projects must be at most 512 MiB.')
+                        if total > limit:
+                            raise HTTPException(413, f'Projects must be at most {limit // (1024 ** 2)} MiB.')
                         output.write(block)
                 if opening:
                     return await run_in_threadpool(import_project, store, archive,
@@ -218,8 +226,21 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         except OSError as exc:
             raise HTTPException(422, 'The project could not be opened. Check free workspace space.') from exc
         finally:
-            await file.close()
+            if not isinstance(file, Request):
+                await file.close()
             project_lock.release()
+
+    async def multipart_chunks(file):
+        while block := await file.read(1024 * 1024):
+            yield block
+
+    @app.post('/api/projects/stream/inspect')
+    async def inspect_stream(request: Request):
+        return await read_project_upload(request, opening=False)
+
+    @app.post('/api/projects/stream/open', status_code=201)
+    async def open_stream(request: Request, expected_sha256: str = Query(..., pattern=r'^[a-f0-9]{64}$')):
+        return await read_project_upload(request, opening=True, expected_sha256=expected_sha256)
 
     @app.post('/api/projects/inspect')
     async def inspect_uploaded_project(file: UploadFile = File(...)):
