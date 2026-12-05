@@ -377,3 +377,58 @@ def test_inspection_remains_read_only_when_workspace_is_full(complete_project, m
         raise AssertionError("Read-only inspection does not need extraction space")
     monkeypatch.setattr(packages.shutil, "disk_usage", no_disk_check)
     assert packages.inspect_project(archive) == summary
+
+
+@pytest.mark.parametrize("fault", ["corruption", "truncation", "interruption", "save-space", "open-space",
+                                    "v1-reader-limit", "manifest-mismatch"])
+def test_v2_failure_preserves_existing_work(complete_project, tmp_path, monkeypatch, fault):
+    from tests.product.test_project_api import workspace_identity
+
+    store, key, queue, v1, _ = complete_project
+    existing = workspace_identity(store)
+    source_digest = hashlib.sha256(v1.read_bytes()).digest()
+    archive = tmp_path / "v2.zip"
+    summary = packages.export_project(store, key, archive, queue, format_version=2)
+    assert summary["format_version"] == 2
+    unpublished = tmp_path / "unpublished.zip"
+    if fault in {"save-space", "open-space"}:
+        usage = shutil.disk_usage(tmp_path)
+        monkeypatch.setattr(packages.shutil, "disk_usage", lambda path: usage._replace(free=0))
+        with pytest.raises(OSError, match="free space"):
+            if fault == "save-space":
+                packages.export_project(store, key, unpublished, queue, format_version=2)
+            else:
+                packages.import_project(store, archive, summary["sha256"])
+    elif fault == "interruption":
+        state = {"stop": False}
+        def progress(event):
+            if event["phase"] == "writing" and event["completed"] == 1:
+                state["stop"] = True
+        with pytest.raises(packages.ProjectCancelled):
+            packages.export_project(store, key, unpublished, queue, format_version=2,
+                                    progress=progress, cancelled=lambda: state["stop"])
+    elif fault == "v1-reader-limit":
+        monkeypatch.setattr(packages, "MAX_UPLOAD_BYTES", v1.stat().st_size - 1)
+        with pytest.raises(ValueError, match="512 MiB"):
+            packages.inspect_project(v1)
+        assert packages.inspect_project(archive) == summary
+    else:
+        damaged = tmp_path / "damaged.zip"
+        if fault == "truncation":
+            damaged.write_bytes(archive.read_bytes()[:-30])
+        else:
+            with zipfile.ZipFile(archive) as src, zipfile.ZipFile(damaged, "w") as out:
+                for name in src.namelist():
+                    payload = src.read(name)
+                    if fault == "corruption" and name == "images/3.png":
+                        payload = src.read("images/0.png")
+                    if fault == "manifest-mismatch" and name == "project-v2.json":
+                        name = "project.json"
+                    out.writestr(name, payload)
+        with pytest.raises(ValueError):
+            packages.import_project(store, damaged)
+    assert workspace_identity(store) == existing
+    assert hashlib.sha256(v1.read_bytes()).digest() == source_digest
+    assert not unpublished.exists()
+    assert not list(tmp_path.glob("capsule-project-*"))
+    assert not list(store.root.glob(".import-*"))

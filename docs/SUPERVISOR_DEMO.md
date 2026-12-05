@@ -87,9 +87,11 @@ source-identity records. It does not recover unimported video frames, original
 compressed files or EXIF metadata. It carries existing model outputs and
 provenance, not executable model weights. Each open creates a separate examination;
 it does not synchronize or merge two people's edits. Files are unencrypted and
-must be kept private when they contain private images or notes. The ZIP limit is
-512 MiB and 25,000 imported images, with a 32 MiB metadata limit; oversized
-examinations are rejected without producing a partial project.
+must be kept private when they contain private images or notes. The default version 1 ZIP limit is 512 MiB. Select **Save as version 2** for an
+archive up to 768 MiB, or pass `--format-version 2` to `project save`.
+Recipients need a version 2 capable reader for this option. Both formats permit
+up to 25,000 imported images, 2 GiB of expanded data and 32 MiB of metadata.
+An oversized examination is rejected before the output is published.
 
 The same workflow can be verified without a browser:
 

@@ -33,6 +33,7 @@ from .priority import METHODS, select_positions
 from .store import Store
 
 MAX_UPLOAD_BYTES = 512 * 1024**2
+MAX_V2_BYTES = 768 * 1024**2
 MAX_EXPANDED_BYTES = 2 * 1024**3
 MAX_JSON_BYTES = 32 * 1024**2
 MAX_IMAGE_BYTES = MAX_NORMALIZED_IMAGE_BYTES
@@ -166,7 +167,7 @@ class Queue(Record):
 
 class Project(Record):
     format: Literal["capsule-review-project"]
-    format_version: Literal[1]
+    format_version: Literal[1, 2]
     application_version: str = Field(min_length=1, max_length=40)
     exported_at: Timestamp
     source_project_sha256: Digest | None = None
@@ -339,7 +340,7 @@ def _summary(project, digest, size):
             "saved_reviews": len(project.reviews), "review_events": len(project.review_events),
             "intervals": len(project.intervals), "interval_events": len(project.interval_events),
             "prediction_runs": len(project.prediction_runs), "detection_runs": len(project.detection_runs),
-            "format_version": 1, "sha256": digest, "archive_bytes": size,
+            "format_version": project.format_version, "sha256": digest, "archive_bytes": size,
             "synthetic": project.study.synthetic, "queue_included": project.queue is not None,
             "last_position": project.study.last_position, "verified": True,
             "image_scope": "All imported normalized display images; original source files are not included."}
@@ -352,8 +353,8 @@ def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancel
             raise ValueError("Project archive cannot be a symbolic link.")
         with path.open("rb") as handle:
             before = os.fstat(handle.fileno())
-            if not stat.S_ISREG(before.st_mode) or not 22 <= before.st_size <= MAX_UPLOAD_BYTES:
-                raise ValueError("Project archive must be at most 512 MiB.")
+            if not stat.S_ISREG(before.st_mode) or not 22 <= before.st_size <= MAX_V2_BYTES:
+                raise ValueError("Project archive must be at most 768 MiB.")
             if progress or cancelled:
                 digest_state = hashlib.sha256()
                 completed = 0
@@ -390,15 +391,21 @@ def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancel
                     total += entry.file_size
                 if total > MAX_EXPANDED_BYTES:
                     raise ValueError("Expanded project exceeds 2 GiB.")
-                if "project.json" not in names or archive.getinfo("project.json").file_size > MAX_JSON_BYTES:
+                version = 2 if "project-v2.json" in names else 1
+                manifest = "project-v2.json" if version == 2 else "project.json"
+                if version == 1 and before.st_size > MAX_UPLOAD_BYTES:
+                    raise ValueError("Version 1 project exceeds 512 MiB.")
+                if manifest not in names or archive.getinfo(manifest).file_size > MAX_JSON_BYTES:
                     raise ValueError("Project metadata is missing or exceeds 32 MiB.")
-                metadata = _json(archive.read("project.json"))
+                metadata = _json(archive.read(manifest))
                 if not isinstance(metadata, dict) or type(metadata.get("format_version")) is not int:
                     raise ValueError("Project format version must be an integer.")
+                if metadata["format_version"] != version:
+                    raise ValueError("Project manifest and format version differ.")
                 project = Project.model_validate(metadata)
                 _validate_records(project)
                 _checkpoint(progress, cancelled, "verifying", 0, len(project.frames), "images")
-                expected = {"project.json"} | {f"images/{f.position}.{ext}"
+                expected = {manifest} | {f"images/{f.position}.{ext}"
                                                for f in project.frames for ext in ("png", "jpg")}
                 if set(names) != expected:
                     raise ValueError("Project has missing or unexpected archive members.")
@@ -482,22 +489,26 @@ def _snapshot(store, study_id):
 
 
 def export_project(store: Store, study_id: str, destination: Path, queue: dict | None = None,
-                   *, progress=None, cancelled=None, before_publish=None) -> dict:
+                   *, format_version=1, progress=None, cancelled=None, before_publish=None) -> dict:
     """Write a new package; None retains the queue from an imported project."""
     try:
-        return _export_project(store, study_id, destination, queue, progress, cancelled, before_publish)
+        return _export_project(store, study_id, destination, queue, progress, cancelled, before_publish, format_version)
     except ValidationError as error:
         raise ValueError("Saved project records do not match the supported format.") from error
     except RecursionError as error:
         raise ValueError("Project metadata is nested too deeply.") from error
 
 
-def _export_project(store, study_id, destination, queue, progress=None, cancelled=None, before_publish=None):
+def _export_project(store, study_id, destination, queue, progress, cancelled, before_publish, format_version):
     destination = Path(destination)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError("Project output already exists.")
     _checkpoint(progress, cancelled, "snapshot")
+    if type(format_version) is not int or format_version not in (1, 2):
+        raise ValueError("Unsupported project format version.")
+    limit = MAX_UPLOAD_BYTES if format_version == 1 else MAX_V2_BYTES
     data = _snapshot(store, study_id)
+    data["format_version"] = format_version
     _checkpoint(progress, cancelled, "writing", 0, len(data["frames"]), "images")
     folder = store.images / study_id
     if folder.is_symlink():
@@ -527,8 +538,8 @@ def _export_project(store, study_id, destination, queue, progress=None, cancelle
                 _require_space(Path(temporary), len(png) + len(jpg))
                 archive.writestr(f"images/{frame['position']}.png", png)
                 archive.writestr(f"images/{frame['position']}.jpg", jpg)
-                if staged.stat().st_size > MAX_UPLOAD_BYTES:
-                    raise ValueError("Project archive exceeds 512 MiB.")
+                if staged.stat().st_size > limit:
+                    raise ValueError("Project archive exceeds 512 MiB." if format_version == 1 else "Project archive exceeds 768 MiB.")
                 _checkpoint(progress, cancelled, "writing", frame["position"] + 1, len(data["frames"]), "images")
             project = Project.model_validate(data)
             if queue is not None:
@@ -541,7 +552,7 @@ def _export_project(store, study_id, destination, queue, progress=None, cancelle
             if len(raw) > MAX_JSON_BYTES:
                 raise ValueError("Project metadata exceeds 32 MiB.")
             _require_space(Path(temporary), len(raw))
-            archive.writestr("project.json", raw, compress_type=zipfile.ZIP_DEFLATED)
+            archive.writestr("project.json" if format_version == 1 else "project-v2.json", raw, compress_type=zipfile.ZIP_DEFLATED)
         del png, jpg  # Release the last media buffers before the independent readback.
         summary = (inspect_project(staged, progress=progress, cancelled=cancelled)
                    if progress or cancelled else inspect_project(staged))

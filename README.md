@@ -21,7 +21,7 @@ capsule-review --data-dir ./demo-workspace serve
 
 Open `http://127.0.0.1:8765` and choose **Open test sequence**. Add notes, bookmarks or intervals; compare queues at the same image count; inspect omitted images. The demo contains **24 synthetic images and generated scores**, not trained-model predictions. No medical images or pathology weights are distributed.
 
-Choose **Save project**, then use **Open project** in a fresh workspace to continue the review. Projects include normalized imported images, observations/history, model outputs and the built queue; they exclude original compressed files and model weights. They are **unencrypted**, limited to **25,000 images, 512 MiB compressed and 2 GiB expanded**. The server is localhost-only and has no multiuser authentication.
+Choose **Save project**, then use **Open project** in a fresh workspace to continue the review. Projects include normalized imported images, observations/history, model outputs and the built queue; they exclude original compressed files and model weights. Projects are **unencrypted**. The default v1 ZIP limit is **512 MiB**. Select **Save as version 2** for a ZIP up to **768 MiB**. Recipients need a v2-capable reader. Both formats allow up to 25,000 imported images, 2 GiB expanded and 32 MiB of metadata. These limits describe what the reader accepts. The server is localhost-only and has no multiuser authentication.
 
 The [five-minute walkthrough](docs/SUPERVISOR_DEMO.md) includes Windows setup and the complete save/move/reopen task. [Desktop setup](docs/DESKTOP.md) covers the optional native application.
 
