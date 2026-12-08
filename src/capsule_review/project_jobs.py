@@ -460,6 +460,7 @@ class ProjectDownload(FileResponse):
             await JSONResponse({"detail": exc.message}, exc.status)(scope, receive, send)
             return
         disconnected = False
+        response_started = False
         # The adapter supplies ASGI 2.4 closed-send behavior and is the sole
         # consumer of the original receive. This keeps both Starlette 1.6
         # (no FileResponse listener) and 1.10 (conditional listener) safe.
@@ -472,9 +473,11 @@ class ProjectDownload(FileResponse):
             await anyio.sleep_forever()  # Never compete for the original receive.
 
         async def checked_send(message):
-            nonlocal disconnected
+            nonlocal disconnected, response_started
             if disconnected:
                 raise OSError("Download disconnected")
+            if message["type"] == "http.response.start":
+                response_started = True
             try:
                 await send(message)
             except OSError:
@@ -482,7 +485,7 @@ class ProjectDownload(FileResponse):
                 raise
 
         try:
-            with anyio.move_on_after(self.jobs.transfer_seconds):
+            with anyio.move_on_after(self.jobs.transfer_seconds) as deadline:
                 async with anyio.create_task_group() as group:
                     async def stream():
                         try:
@@ -503,3 +506,6 @@ class ProjectDownload(FileResponse):
                             break
         finally:
             self.jobs._release_reader(job)
+        if deadline.cancel_called and not response_started and not disconnected:
+            await JSONResponse({"detail": "Project download timed out. Try again."},
+                               504)(scope, receive, send)
