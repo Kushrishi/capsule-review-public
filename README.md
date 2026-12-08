@@ -6,6 +6,8 @@ A local research viewer for capsule-endoscopy image sequences. Inspect images, c
 
 *The working viewer with synthetic demonstration images.*
 
+[Run the generated-image walkthrough](docs/SUPERVISOR_DEMO.md) · [Read the locked evaluation](research/docs/GALAR_UNSEEN_11_20_RESULTS.md)
+
 ## Try it
 
 Requires **Python 3.11+**, Git and a browser. On macOS or Linux:
@@ -50,6 +52,8 @@ An annotation run is a sequence of consecutive positive dataset labels, not an i
 | Inspect historical research utilities | `scripts/` · `tests/research/` |
 | Run interface checks | `tests/browser/` · `tests/desktop/` |
 
-For development, install `python -m pip install -e '.[dev]'`, run `python -m pytest -q`, and run the browser smoke check with `python -m tests.browser.browser_smoke`.
+For development, install `python -m pip install -e '.[dev]'`, run `python -m pytest -q`, and run the browser smoke check after installing its Chromium engine with `python -m playwright install chromium`. Run `python -m tests.browser.browser_smoke`.
 
 Dated research records retain their original results and source revisions. They are not active model recommendations. Private inputs, labels, scores and weights stay outside this repository. The publicly visible source **has no software licence**; unrestricted redistribution is not granted.
+
+To cite this work, include the repository URL, the revision from `git rev-parse HEAD` and the dated evaluation record you used.

@@ -1,12 +1,14 @@
 # Capsule Review — current status
 
-**3 December 2026.** Software status is current to this date; the scientific results below are retained findings through 13 November. See the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) for interpretation and the [development plan](ROADMAP.md) for the next work.
+**8 December 2026.** Software status reflects the integrated version 2 portable-project option; the scientific results below are retained findings through 13 November. See the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) for interpretation and the [development plan](ROADMAP.md) for the next work.
 
 ## What works
 
 The local viewer imports image sequences, records notes/bookmarks/intervals, imports model scores, builds six deterministic review queues, exposes omitted images, and exports review evidence. Portable projects preserve normalized images, observations, model outputs and the saved queue for reopening in another workspace.
 
-The current package format is **unencrypted** and limited to **25,000 images, 512 MiB compressed and 2 GiB expanded**. A generated 512-image handoff reopened after the original workspace was removed. A 1,200-image fixture exceeded the compressed-size cap and exercised failure cleanup; it did not qualify a larger handoff. See the [walkthrough](SUPERVISOR_DEMO.md).
+Portable projects are **unencrypted**. The default version 1 ZIP limit is **512 MiB**; opt-in version 2 supports up to **768 MiB** and requires a version 2 capable reader. Both formats allow up to **25,000 imported images, 2 GiB expanded and 32 MiB of metadata**. These are format limits, not a claim of whole-examination capacity. See the [walkthrough](SUPERVISOR_DEMO.md) and [integrated version 2 verification](https://github.com/Kushrishi/capsule-review-public/pull/134).
+
+Earlier version 1 checks reopened a generated 512-image handoff after the original workspace was removed. A 1,200-image fixture exceeded that format’s compressed-size cap and exercised failure cleanup; that historical check did not qualify a larger handoff.
 
 The [candidate-span prototype](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is implemented separately from the viewer. Its generated tests establish software behavior, not better medical performance. Independent human first use and whole-examination scale remain unqualified.
 
@@ -29,6 +31,6 @@ The locked study used **163,161 source-verified images**. At the same 10% budget
 
 ## Next work
 
-Finish a compatible **larger review-package prototype**, including interruption, corruption and disk-failure recovery. In parallel, identify the permitted development data, available model weights and reference semantics for **one prospectively specified model-improvement experiment**. Preserve the locked findings and diagnose transfer failures before choosing another architecture. The [plan](ROADMAP.md) defines the acceptance checks.
+Maintain version 1 and opt-in version 2 compatibility, including interruption, corruption and disk-failure recovery. Independent first use and representative whole-examination workflows remain to be qualified. For research, identify the permitted development data, available model weights and reference semantics for **one prospectively specified model-improvement experiment**. Preserve the locked findings and diagnose transfer failures before choosing another architecture. The [plan](ROADMAP.md) defines the acceptance checks.
 
 Historical protocols and reports remain in `research/docs/`; non-identifying aggregates remain in `research/experiments/`. [`scripts/project_status.py`](../scripts/project_status.py) independently checks a selected subset of those public aggregates.
