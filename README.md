@@ -1,10 +1,10 @@
 # Capsule Review
 
-A local research viewer for capsule-endoscopy image sequences. Inspect images, compare review queues, record observations, and save a portable project to continue in another workspace.
+I built Capsule Review to annotate capsule-endoscopy image sequences and compare which frames different sampling policies select. Save notes, bookmarks and a review queue in one project, then reopen it in another workspace.
 
-![Capsule Review desktop viewer showing a synthetic frame, sequence navigation and human review controls.](docs/images/viewer-desktop.png)
+![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
 
-*The working viewer with synthetic demonstration images.*
+*The desktop viewer with a generated test sequence.*
 
 [Run the generated-image walkthrough](docs/SUPERVISOR_DEMO.md) · [Read the locked evaluation](research/docs/GALAR_UNSEEN_11_20_RESULTS.md)
 
@@ -21,9 +21,9 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**. Add notes, bookmarks or intervals; compare queues at the same image count; inspect omitted images. The demo contains **24 synthetic images and generated scores**, not trained-model predictions. No medical images or pathology weights are distributed.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**. Add notes, bookmarks or intervals; compare queues at the same image count; inspect omitted images. The demo contains **24 generated images** with synthetic scores. No medical images or trained pathology models are distributed.
 
-Choose **Save project**, then use **Open project** in a fresh workspace to continue the review. Projects include normalized imported images, observations/history, model outputs and the built queue; they exclude original compressed files and model weights. Projects are **unencrypted**. The default v1 ZIP limit is **512 MiB**. Select **Save as version 2** for a ZIP up to **768 MiB**. Recipients need a v2-capable reader. Both formats allow up to 25,000 imported images, 2 GiB expanded and 32 MiB of metadata. These limits describe what the reader accepts. The server is localhost-only and has no multiuser authentication.
+Choose **Save project**, then use **Open project** in a fresh workspace to continue the review. Projects include normalized imported images, observations/history, model outputs and the built queue; they exclude original compressed files and model weights. Projects are **unencrypted**. The default v1 ZIP limit is **512 MiB**. Select **Save as version 2** for a ZIP up to **768 MiB**. Recipients need a v2-capable reader. Both formats allow up to 25,000 imported images, 2 GiB expanded and 32 MiB of metadata. Run the viewer on localhost. It has no multiuser authentication.
 
 The [five-minute walkthrough](docs/SUPERVISOR_DEMO.md) includes Windows setup and the complete save/move/reopen task. [Desktop setup](docs/DESKTOP.md) covers the optional native application.
 
@@ -54,6 +54,6 @@ An annotation run is a sequence of consecutive positive dataset labels, not an i
 
 For development, install `python -m pip install -e '.[dev]'`, run `python -m pytest -q`, and run the browser smoke check after installing its Chromium engine with `python -m playwright install chromium`. Run `python -m tests.browser.browser_smoke`.
 
-Dated research records retain their original results and source revisions. They are not active model recommendations. Private inputs, labels, scores and weights stay outside this repository. The publicly visible source **has no software licence**; unrestricted redistribution is not granted.
+The dated research records identify the source revision used in each study. Private inputs, labels, scores and weights stay outside this repository. The publicly visible source **has no software licence**. It does not grant unrestricted redistribution.
 
 To cite this work, include the repository URL, the revision from `git rev-parse HEAD` and the dated evaluation record you used.
