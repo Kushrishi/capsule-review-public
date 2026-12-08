@@ -261,7 +261,7 @@ class ProjectJobs:
                 return self._snapshot(self._lookup(key))
             return {"job": self._snapshot(self.job) if self.job else None}
 
-    def start(self, study_id, queue):
+    def start(self, study_id, queue, format_version=1):
         with self.lock:
             if self.closing:
                 raise JobError(409, "The application is closing.")
@@ -292,7 +292,7 @@ class ProjectJobs:
                        "owner": owner, "working": True,
                        "cancel": self.cancelled, "stat": None}
                 self.job = job
-                self.worker = threading.Thread(target=self._run, args=(job, queue),
+                self.worker = threading.Thread(target=self._run, args=(job, queue, format_version),
                                                name="capsule-project-export", daemon=False)
                 self.worker.start()
                 self._threads.append(self.worker)
@@ -328,10 +328,10 @@ class ProjectJobs:
                 raise ProjectCancelled("Project preparation cancelled. The examination is unchanged.")
             self.job.update(phase="publishing", completed=0, total=None, unit=None)
 
-    def _run(self, job, queue):
+    def _run(self, job, queue, format_version):
         archive = job["folder"] / "review.capsule-project.zip"
         try:
-            result = export_project(self.store, job["study_id"], archive, queue=queue,
+            result = export_project(self.store, job["study_id"], archive, queue=queue, format_version=format_version,
                                     progress=self._progress, cancelled=job["cancel"].is_set,
                                     before_publish=self._begin_publication)
             values = {"state": "ready", "phase": "ready", "archive_bytes": result["archive_bytes"],
@@ -460,6 +460,7 @@ class ProjectDownload(FileResponse):
             await JSONResponse({"detail": exc.message}, exc.status)(scope, receive, send)
             return
         disconnected = False
+        response_started = False
         # The adapter supplies ASGI 2.4 closed-send behavior and is the sole
         # consumer of the original receive. This keeps both Starlette 1.6
         # (no FileResponse listener) and 1.10 (conditional listener) safe.
@@ -472,9 +473,11 @@ class ProjectDownload(FileResponse):
             await anyio.sleep_forever()  # Never compete for the original receive.
 
         async def checked_send(message):
-            nonlocal disconnected
+            nonlocal disconnected, response_started
             if disconnected:
                 raise OSError("Download disconnected")
+            if message["type"] == "http.response.start":
+                response_started = True
             try:
                 await send(message)
             except OSError:
@@ -482,7 +485,7 @@ class ProjectDownload(FileResponse):
                 raise
 
         try:
-            with anyio.move_on_after(self.jobs.transfer_seconds):
+            with anyio.move_on_after(self.jobs.transfer_seconds) as deadline:
                 async with anyio.create_task_group() as group:
                     async def stream():
                         try:
@@ -503,3 +506,6 @@ class ProjectDownload(FileResponse):
                             break
         finally:
             self.jobs._release_reader(job)
+        if deadline.cancel_called and not response_started and not disconnected:
+            await JSONResponse({"detail": "Project download timed out. Try again."},
+                               504)(scope, receive, send)

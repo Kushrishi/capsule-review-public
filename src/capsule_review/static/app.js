@@ -65,7 +65,7 @@ function textElement(tag, text, className) { const el = document.createElement(t
   el.textContent = text; if (className) el.className = className; return el; }
 async function api(path, options = {}) {
   const headers = {'X-Review-Token': state.token, ...options.headers};
-  if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  if (options.body && !(options.body instanceof FormData) && !(options.body instanceof Blob)) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, {...options, headers});
   if (!response.ok) { const data = await response.json().catch(() => ({}));
     throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : `Request failed (${response.status}).`), {status: response.status}); }
@@ -898,7 +898,7 @@ $('saveProjectBtn').addEventListener('click', async () => {
     projectExportJob = null;
     submitted = true;
     const job = await projectRequest(`/api/studies/${studyId}/project-jobs`, {
-      method: 'POST', body: JSON.stringify({queue: state.priorityQuery}),
+      method: 'POST', body: JSON.stringify({queue: state.priorityQuery, format_version: $('largeProject').checked ? 2 : 1}),
     });
     projectExportAutoDownload = job.id;
     displayProjectExport(job);
@@ -936,9 +936,10 @@ $('projectFile').addEventListener('change', async () => {
   state.projectBusy = true; syncControls();
   const controller = new AbortController(); projectInspectController = controller;
   try {
-    if (file.size > state.projectLimits.max_bytes) throw new Error(`Project ZIPs must be at most ${(state.projectLimits.max_bytes / 1024 / 1024).toLocaleString()} MiB.`);
+    if (file.size > (state.projectLimits.max_v2_bytes || state.projectLimits.max_bytes)) throw new Error(`Project ZIPs must be at most ${((state.projectLimits.max_v2_bytes || state.projectLimits.max_bytes) / 1024 / 1024).toLocaleString()} MiB.`);
     const form = new FormData(); form.append('file', file, file.name);
-    const summary = await api('/api/projects/inspect', {method: 'POST', body: form, signal: controller.signal});
+    const large = file.size > state.projectLimits.max_bytes;
+    const summary = await api(large ? '/api/projects/stream/inspect' : '/api/projects/inspect', {method: 'POST', body: large ? file : form, signal: controller.signal});
     if (controller.signal.aborted || !$('projectDialog').open) return;
     if (!summary || typeof summary.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(summary.sha256)) {
       throw new Error('The project could not be verified. Choose the project ZIP again.');
@@ -993,7 +994,8 @@ $('projectConfirmOpen').addEventListener('click', async () => {
     form.append('expected_sha256', preview.summary.sha256);
     $('projectInspectStatus').textContent = 'Opening the checked project. Keep this window open until it finishes…';
     submitted = true;
-    const result = await api('/api/projects/open', {method: 'POST', body: form});
+    const large = preview.file.size > state.projectLimits.max_bytes;
+    const result = await api(large ? '/api/projects/stream/open?expected_sha256=' + preview.summary.sha256 : '/api/projects/open', {method: 'POST', body: large ? preview.file : form});
     imported = result.study;
     if (!imported?.id) throw new Error('Opening was not confirmed. Check Examinations before trying again.');
     projectPreview = null; $('projectDialog').close();
@@ -1295,9 +1297,6 @@ $('runModelBtn').addEventListener('click', async () => {
 (async () => {
   try {const config = await api('/api/config'); state.token = config.token; if (config.desktop_folder_import) enableDesktopImport(); $('version').textContent = `v${config.version}`;
     if (config.project_limits) state.projectLimits = config.project_limits;
-    for (const element of document.querySelectorAll('.project-limits')) {
-      element.textContent = `Up to ${state.projectLimits.max_frames.toLocaleString()} images / ${(state.projectLimits.max_bytes / 1024 / 1024).toLocaleString()} MiB per project ZIP.`;
-    }
     await refreshLibrary(); if (state.studies.length) await selectStudy(state.studies[0].id);
     await recoverProjectExport();
   } catch (e) {fail(e);}

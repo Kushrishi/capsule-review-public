@@ -380,9 +380,8 @@ def test_reader_limit_does_not_consume_the_prepared_artifact(app, client, header
 
 @pytest.mark.parametrize("stop", ["disconnect", "send_error", "timeout"])
 @pytest.mark.parametrize("asgi_version", ["2.0", "2.4"])
-def test_asgi_reader_release_with_single_receive_and_no_offload(app, client, headers, study, stop, asgi_version):
+def test_asgi_reader_release_with_single_receive_and_no_offload(app, client, headers, study, stop, asgi_version, monkeypatch):
     jobs = app.state.project_jobs
-    jobs.transfer_seconds = .08
     key = started(client, headers, study["id"])
     state(client, key, "ready")
     messages = []
@@ -416,11 +415,38 @@ def test_asgi_reader_release_with_single_receive_and_no_offload(app, client, hea
                                  "asgi": {"version": "3.0", "spec_version": asgi_version},
                                  "extensions": {"http.response.pathsend": {}}}, receive, send)
 
-    anyio.run(transfer)
+    # Shorten only the fault-injected transfer, not the ordinary HTTP retry.
+    with monkeypatch.context() as scoped:
+        scoped.setattr(jobs, "transfer_seconds", .5)
+        anyio.run(transfer)
+    assert messages.count("http.response.start") == 1
     assert "http.response.body" in messages
     result = client.get(f"/api/project-jobs/{key}").json()
     assert result["state"] == "ready" and result["active_downloads"] == 0
     assert client.get(result["download_url"]).status_code == 200
+
+
+def test_download_deadline_before_headers_is_retryable(app, client, headers, study, monkeypatch):
+    jobs = app.state.project_jobs
+    key = started(client, headers, study["id"])
+    ready = state(client, key, "ready")
+
+    async def blocked_response(self, scope, receive, send):
+        await anyio.sleep_forever()
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(jobs, "transfer_seconds", .08)
+        scoped.setattr(project_jobs.FileResponse, "__call__", blocked_response)
+        response = client.get(ready["download_url"])
+        assert response.status_code == 504
+        assert response.json()["detail"] == "Project download timed out. Try again."
+
+    result = client.get(f"/api/project-jobs/{key}").json()
+    assert result["state"] == "ready" and result["active_downloads"] == 0
+    retry = client.get(result["download_url"])
+    assert retry.status_code == 200
+    assert hashlib.sha256(retry.content).hexdigest() == ready["sha256"]
+    assert jobs.snapshot(key)["active_downloads"] == 0
 
 
 def test_worker_and_expiry_start_failures_are_recoverable(app, client, headers, study, monkeypatch):

@@ -73,4 +73,5 @@ class ProjectQueue(StrictModel):
 
 
 class ProjectSave(StrictModel):
+    format_version: int = Field(default=1, ge=1, le=2, strict=True)
     queue: ProjectQueue | None = None

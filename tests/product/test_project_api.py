@@ -261,10 +261,12 @@ def test_rejected_project_never_creates_a_partial_study(tmp_path, generated_pack
 
 
 def test_project_routes_require_same_origin_token_and_are_absent_when_restricted(tmp_path):
+    paths = ('/api/studies/missing/project', '/api/projects/inspect', '/api/projects/open') + (
+        '/api/projects/stream/inspect', '/api/projects/stream/open')
     ordinary = create_app(tmp_path / 'ordinary')
     with TestClient(ordinary, base_url='http://127.0.0.1:8765') as client:
         token = checked(client.get('/api/config'))['token']
-        for path in ('/api/studies/missing/project', '/api/projects/inspect', '/api/projects/open'):
+        for path in paths:
             assert client.post(path).status_code == 403
             assert client.post(path, headers={'X-Review-Token': 'incorrect'}).status_code == 403
             assert client.post(path, headers={'X-Review-Token': token,
@@ -275,7 +277,7 @@ def test_project_routes_require_same_origin_token_and_are_absent_when_restricted
     restricted = create_app(tmp_path / 'restricted', restricted_generated=True)
     with TestClient(restricted, base_url='http://127.0.0.1:8765') as client:
         token = checked(client.get('/api/config'))['token']
-        for path in ('/api/studies/missing/project', '/api/projects/inspect', '/api/projects/open'):
+        for path in paths:
             response = client.post(path, headers={'X-Review-Token': token})
             assert response.status_code == 403, response.text
             assert 'restricted generated prototype' in response.text
@@ -290,3 +292,31 @@ def test_project_open_requires_the_preview_digest(tmp_path, generated_package):
         assert upload(client, '/api/projects/open', archive, headers, 'not-a-sha256').status_code == 422
         assert checked(client.get('/api/studies')) == []
         assert not list(target.state.store.root.glob('.project-*'))
+
+
+def test_streamed_project_limits_and_confirmation(tmp_path, generated_package, monkeypatch):
+    from capsule_review import app as review_app
+
+    archive, _, _, _ = generated_package
+    digest = hashlib.sha256(archive).hexdigest()
+    app = create_app(tmp_path / 'target')
+    inspect = '/api/projects/stream/inspect'
+    opening = '/api/projects/stream/open'
+    with TestClient(app, base_url='http://127.0.0.1:8765') as client:
+        _, headers, _ = seed_project(client, app.state.store)
+        before = workspace_identity(app.state.store)
+        monkeypatch.setattr(review_app, 'MAX_V2_BYTES', len(archive))
+        assert client.post(inspect, headers={**headers, 'Content-Length': 'invalid'}).status_code == 400
+        assert client.post(inspect, headers=headers, content=archive + b'x').status_code == 413
+        chunked = client.build_request('POST', inspect, headers=headers, content=iter([archive, b'x']))
+        assert 'content-length' not in chunked.headers
+        assert client.send(chunked).status_code == 413
+        for params in ({}, {'expected_sha256': '0' * 64}, {'expected_sha256': 'invalid'}):
+            assert client.post(opening, headers=headers, params=params, content=archive).status_code == 422
+        assert workspace_identity(app.state.store) == before
+        assert not list(app.state.store.root.glob('.project-upload-*'))
+        assert not list(app.state.store.root.glob('.import-*'))
+        assert checked(client.post(inspect, headers=headers, content=archive))['sha256'] == digest
+        restored = checked(client.post(opening, headers=headers, params={'expected_sha256': digest},
+                                       content=archive), 201)
+        assert restored['receipt']['sha256'] == digest
