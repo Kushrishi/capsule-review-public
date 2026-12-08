@@ -1,16 +1,16 @@
 # Capsule Review — current status
 
-**8 December 2026.** Software status reflects the integrated version 2 portable-project option; the scientific results below are retained findings through 13 November. See the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) for interpretation and the [development plan](ROADMAP.md) for the next work.
+**8 December 2026.** The viewer supports two portable project formats. The research results below cover studies through 13 November. The [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) explains how to interpret them.
 
 ## What works
 
 The local viewer imports image sequences, records notes/bookmarks/intervals, imports model scores, builds six deterministic review queues, exposes omitted images, and exports review evidence. Portable projects preserve normalized images, observations, model outputs and the saved queue for reopening in another workspace.
 
-Portable projects are **unencrypted**. The default version 1 ZIP limit is **512 MiB**; opt-in version 2 supports up to **768 MiB** and requires a version 2 capable reader. Both formats allow up to **25,000 imported images, 2 GiB expanded and 32 MiB of metadata**. These are format limits, not a claim of whole-examination capacity. See the [walkthrough](SUPERVISOR_DEMO.md) and [integrated version 2 verification](https://github.com/Kushrishi/capsule-review-public/pull/134).
+Portable projects are **unencrypted**. The default version 1 ZIP limit is **512 MiB**; opt-in version 2 supports up to **768 MiB** and requires a version 2 capable reader. Both formats allow up to **25,000 imported images, 2 GiB expanded and 32 MiB of metadata**. See the [save and reopen walkthrough](SUPERVISOR_DEMO.md#save-the-review-and-continue-in-a-clean-workspace) and [version 2 implementation and checks](https://github.com/Kushrishi/capsule-review-public/pull/134).
 
-Earlier version 1 checks reopened a generated 512-image handoff after the original workspace was removed. A 1,200-image fixture exceeded that format’s compressed-size cap and exercised failure cleanup; that historical check did not qualify a larger handoff.
+A version 1 project with 512 generated images reopened after its original workspace was removed. A separate 1,200-image example exceeded the compressed-size limit. That check exercised cleanup after a failed export.
 
-The [candidate-span prototype](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is implemented separately from the viewer. Its generated tests establish software behavior, not better medical performance. Independent human first use and whole-examination scale remain unqualified.
+The [candidate-span prototype](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is implemented separately from the viewer. Its tests use generated data and measure software behavior.
 
 ## What the models achieved
 
@@ -25,12 +25,13 @@ The locked study used **163,161 source-verified images**. At the same 10% budget
 
 ## What remains uncertain
 
+- **Viewer use.** The review workflow has not yet been tested with new users or with representative whole examinations. Archive limits alone do not establish what fits in practice.
 - **Reference meaning and independence.** Examination IDs are not authenticated unique patients. Blood, active bleeding and hematin annotations differ; unknown labels remain unknown. The [source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) verifies selected image identities, not complete event references or patient independence.
 - **New evaluation data.** Examinations 11–20 are already inspected. The authors' **61–80** labels have not been interpreted or used for development/evaluation; a prior archive-wide CRC check decompressed their bytes, as [disclosed](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed). They must not be used for adaptive tuning.
 - **Clinical evidence.** The [137-image expert-review packet](../research/docs/BLINDED_SHORT_EVENT_CLINICAL_REVIEW_PILOT_20261110.md) is prepared but undistributed and unreviewed. No pathology model is promoted; there is no independent clinical validation or measured reading-time benefit. Recruitment and packet distribution remain paused pending appropriate permissions and reviewer arrangements.
 
 ## Next work
 
-Maintain version 1 and opt-in version 2 compatibility, including interruption, corruption and disk-failure recovery. Independent first use and representative whole-examination workflows remain to be qualified. For research, identify the permitted development data, available model weights and reference semantics for **one prospectively specified model-improvement experiment**. Preserve the locked findings and diagnose transfer failures before choosing another architecture. The [plan](ROADMAP.md) defines the acceptance checks.
+The [development plan](ROADMAP.md) covers compatibility between both project formats, recovery after interrupted or failed saves, and the data and permissions needed to investigate transfer between examinations.
 
 Historical protocols and reports remain in `research/docs/`; non-identifying aggregates remain in `research/experiments/`. [`scripts/project_status.py`](../scripts/project_status.py) independently checks a selected subset of those public aggregates.

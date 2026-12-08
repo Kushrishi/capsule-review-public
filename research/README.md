@@ -1,6 +1,6 @@
 # Research record
 
-This directory holds Capsule Review's protocols, methods and reports. Each document retains its stated status: a proposal remains a proposal, and a negative or incomplete result remains visible. Current installation and usage guides are in [`docs/`](../docs/).
+This directory holds the study protocols, aggregate findings and source revisions. Start with the [research synthesis](../docs/RESEARCH_COLLABORATION_BRIEF.md) or the [primary comparison on examinations 11–20](docs/GALAR_UNSEEN_11_20_RESULTS.md). The [viewer walkthrough](../docs/SUPERVISOR_DEMO.md) uses generated images.
 
 | Material | Location |
 | --- | --- |
@@ -8,7 +8,7 @@ This directory holds Capsule Review's protocols, methods and reports. Each docum
 | Non-identifying experiment aggregates and technical receipts | [`experiments/`](experiments/) |
 | Exact historical source retained when a current verifier is hardened | [`frozen_code/`](frozen_code/) |
 
-Start with the [research synthesis](../docs/RESEARCH_COLLABORATION_BRIEF.md), the [locked 11–20 report](docs/GALAR_UNSEEN_11_20_RESULTS.md), or the [current status and next decision](../docs/PROJECT_STATUS.md).
+The [project status](../docs/PROJECT_STATUS.md) summarizes the software and its scientific limitations.
 
 ## Reproducing recorded work
 
