@@ -1,21 +1,21 @@
 # Capsule Review — development plan
 
-**3 December 2026.** This plan covers the next software and research work. The [current status](PROJECT_STATUS.md) records delivered behavior and results; the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) explains the completed studies. Frozen protocols and outcomes remain unchanged.
+**9 December 2026.** This plan covers the next software and research work. The [current status](PROJECT_STATUS.md) records delivered behavior and results; the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) explains the completed studies. Frozen protocols and outcomes remain unchanged.
 
 ## 1. Reliable handoff of a larger review
 
 **Task:** save, move, reopen and continue a realistically sized image review without losing its media or annotations.
 
-Version 1 permits 25,000 images, 512 MiB compressed and 2 GiB expanded. It writes two ZIP members per image and rejects ZIP64. The generated 512-image handoff passed; the larger 1,200-image fixture hit the archive cap. Raising constants alone would not establish a reliable larger format.
+Version 1 remains the default, with a **512 MiB** ZIP limit. Opt-in [version 2](https://github.com/Kushrishi/capsule-review-public/pull/134) supports up to **768 MiB** and requires a v2-capable reader. Both formats allow **25,000 images, 2 GiB expanded and 32 MiB of metadata**. The earlier 512-image version-1 handoff passed; a 1,200-image version-1 fixture hit the archive cap.
 
-Compare a bounded streaming archive with segmented media and an explicitly identified external-media option. Choose the smallest design that preserves existing projects and makes its support limits clear.
+Next, check compatibility, recovery and practical capacity in both formats. Consider segmented or explicitly identified external media only if representative reviews cannot fit the supported archive limits.
 
 Acceptance checks:
 
-- Read existing version-1 projects without reinterpreting them; identify the new format explicitly.
+- Preserve existing version-1 projects and the default save format; keep version 2 opt-in and its reader requirement explicit.
 - Preserve normalized image identities, notes, bookmarks, intervals, model outputs, queues and review history across save/open and continued editing.
 - Handle corrupt/truncated input, interruption and inadequate disk without losing the original review. Provide progress and cancellation for long operations.
-- Measure elapsed time, memory and temporary disk on varied generated images at declared sizes and compression. Increase workload incrementally before attempting at least 63,000 images within available resources.
+- Measure elapsed time, memory and temporary disk on varied generated images at declared sizes and compression. Increase workload incrementally within the supported limits. The earlier goal of at least 63,000 images requires further format work beyond the current 25,000-image limit.
 - Exercise the real browser workflow as well as the API. Report the sizes actually tested; generated checks do not establish independent human usability.
 
 After the workflow is qualified, have a new person complete install → import → review → annotate → save → move → reopen. Record assistance and errors. Fix observed obstacles before expanding features.

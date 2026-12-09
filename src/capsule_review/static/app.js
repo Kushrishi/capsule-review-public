@@ -211,7 +211,6 @@ async function navigate(position, force = false) {
     $('sourceIndex').textContent = frame.source_index !== null ? `Source #${frame.source_index}` : 'No acquisition time supplied';
     $('frameFilename').textContent = `${frame.filename} · original SHA-256 ${frame.source_sha256.slice(0, 12)}…`;
     $('jumpInput').value = position + 1; $('scrubber').value = position;
-    $('prevBtn').disabled = position === 0; $('nextBtn').disabled = position === state.study.frame_count - 1;
     $('bookmark').checked = frame.review.bookmarked; $('reviewLabel').value = frame.review.label;
     $('reviewNote').value = frame.review.note; $('saveStatus').textContent = frame.review.revision ? 'Saved' : 'No notes';
     $('saveBtn').disabled = true; state.dirty = false; renderReference(); renderPredictions(); await renderDetections();

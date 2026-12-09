@@ -319,9 +319,23 @@ with sync_playwright() as p:
     # text span does not reliably move focus away from an input across browsers.
     page.locator('#viewer').focus()
     wait_for_js(page, "document.getElementById('jumpInput').value === '2' && !document.getElementById('nextBtn').disabled")
+    # Keep a generated detection response pending after the frame number changes.
+    # Navigation must stay visibly disabled until the complete frame is ready.
+    held_detections = []
+    def hold_navigation_detection(route):
+        held_detections.append(route)
+    detection_route = '**/detections/*?position=2'
+    page.route(detection_route, hold_navigation_detection)
     page.keyboard.press('ArrowRight')
-    wait_for_js(page, "document.getElementById('jumpInput').value === '3'")
-    checks.append('Keyboard frame navigation works')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '3' && state.busy")
+    deadline = time.monotonic() + 6
+    while not held_detections and time.monotonic() < deadline:
+        page.wait_for_timeout(50)
+    assert held_detections, 'Navigation detection response was not intercepted'
+    assert page.locator('#prevBtn').is_disabled(), 'Previous frame became available before rendering finished'
+    assert page.locator('#nextBtn').is_disabled(), 'Next frame became available before rendering finished'
+    page.keyboard.press('ArrowRight')
+    assert page.locator('#jumpInput').input_value() == '3'
     # Genuine browser input: no synthetic dispatchEvent KeyboardEvent proof.
     page.locator('#helpBtn').focus(); page.keyboard.press('Space')
     wait_for_js(page, "document.getElementById('helpDialog').open")
@@ -329,8 +343,15 @@ with sync_playwright() as p:
     assert page.locator('#jumpInput').input_value() == '3'
     page.get_by_label('Close help').focus(); page.keyboard.press('Enter')
     wait_for_js(page, "!document.getElementById('helpDialog').open")
+    held_detections[0].continue_()
+    page.unroute(detection_route, hold_navigation_detection)
+    wait_for_js(page, "document.getElementById('jumpInput').value === '3' && !state.busy && !document.getElementById('nextBtn').disabled")
+    checks.append('Keyboard frame navigation works')
     page.locator('#nextBtn').focus(); page.keyboard.press('Enter')
     wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy")
+    current_study_id = page.evaluate('state.study.id')
+    assert client.get(f'/api/studies/{current_study_id}').json()['last_position'] == 3
+    checks.append('Frame navigation stays disabled during delayed rendering, then accepts and persists the next key action')
     page.locator('a.research-link').focus(); page.keyboard.press('Space')
     assert page.evaluate('state.playing') is False
     page.keyboard.press('Enter')
