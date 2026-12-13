@@ -1,11 +1,14 @@
 """Save and reopen one complete, verified research examination.
 
-The package contains typed JSON and owned display images, never a database,
-model weights or original compressed source files. Restoration creates a new
+The package contains typed JSON and owned display images, never a database or
+model weights. Format 3 may carry a metadata-stripped copy of a JPEG source in
+place of its normalized PNG, only when normalizing that copy reproduces the
+PNG byte for byte; the PNG is rebuilt and checked when the project is reopened. Restoration creates a new
 study and remaps database IDs while retaining imported provenance and history.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import errno
 import hashlib
 import io
@@ -27,7 +30,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from . import __version__
 from .detections import DetectionImport, Frame as DetectionFrame, Provenance
-from .importer import MAX_NORMALIZED_IMAGE_BYTES, MAX_PIXELS, now, validate_filename, _remove_import_metadata
+from .importer import (MAX_FILE_BYTES, MAX_NORMALIZED_IMAGE_BYTES, MAX_PIXELS, PORTABLE_JPEG_SUFFIX,
+                       normalize_image, now, validate_filename, _remove_import_metadata)
 from .models import ModelInfo
 from .priority import METHODS, select_positions
 from .store import Store
@@ -42,6 +46,30 @@ MAX_FRAMES = 25_000
 MAX_EVENTS = 100_000
 SPACE_RESERVE_BYTES = 16 * 1024**2
 RECEIPT_NAME = "project-receipt.json"
+MANIFESTS = {1: "project.json", 2: "project-v2.json", 3: "project-v3.json"}
+LONGEST_MEMBER = len(f"images/{MAX_FRAMES - 1}{PORTABLE_JPEG_SUFFIX}")
+# Rebuilding a PNG from a portable JPEG is CPU-bound; Pillow releases the GIL
+# while encoding, so a few threads keep format 3 save and open times practical.
+REBUILD_WORKERS = max(1, min(4, os.cpu_count() or 1))
+
+
+class _Lookahead:
+    """Call start(key) for a bounded number of upcoming keys; take() returns its result.
+
+    start() runs on the caller's thread and normally submits work to a pool, so
+    only a few frames are held in memory while later ones are being rebuilt.
+    """
+
+    def __init__(self, keys, start):
+        self.keys, self.start, self.pending = iter(keys), start, {}
+
+    def take(self, key):
+        while len(self.pending) < 2 * REBUILD_WORKERS:
+            upcoming = next(self.keys, None)
+            if upcoming is None:
+                break
+            self.pending[upcoming] = self.start(upcoming)
+        return self.pending.pop(key)
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Id = Annotated[int, Field(gt=0, le=2**63 - 1)]
 Position = Annotated[int, Field(ge=0, lt=MAX_FRAMES)]
@@ -165,9 +193,16 @@ class Queue(Record):
     ordered_positions: list[Position] = Field(min_length=1, max_length=MAX_FRAMES)
 
 
+class PortableImage(Record):
+    """A format-3 frame stored as its metadata-stripped source JPEG."""
+    position: Position
+    sha256: Digest
+    bytes: int = Field(gt=0, le=MAX_FILE_BYTES)
+
+
 class Project(Record):
     format: Literal["capsule-review-project"]
-    format_version: Literal[1, 2]
+    format_version: Literal[1, 2, 3]
     application_version: str = Field(min_length=1, max_length=40)
     exported_at: Timestamp
     source_project_sha256: Digest | None = None
@@ -180,6 +215,13 @@ class Project(Record):
     prediction_runs: list[PredictionRun] = Field(max_length=100)
     detection_runs: list[DetectionRun] = Field(max_length=100)
     queue: Queue | None
+    # Format 3 only; absent from version 1 and 2 metadata.
+    portable_images: list[PortableImage] | None = Field(default=None, max_length=MAX_FRAMES)
+
+
+def _dump(project):
+    exclude = None if project.format_version == 3 else {"portable_images"}
+    return project.model_dump_json(exclude=exclude).encode()
 
 
 def _json(raw):
@@ -218,6 +260,12 @@ def _queue_positions(project, recipe):
 
 def _validate_records(project):
     n = project.study.frame_count
+    if (project.portable_images is None) != (project.format_version != 3):
+        raise ValueError("Portable source images belong only to format 3 projects.")
+    if project.portable_images is not None:
+        positions = [image.position for image in project.portable_images]
+        if positions != sorted(set(positions)) or (positions and positions[-1] >= n):
+            raise ValueError("Portable source images must reference distinct frames in order.")
     if [f.position for f in project.frames] != list(range(n)) or project.study.last_position >= n:
         raise ValueError("Project frame order, count or saved position differs.")
     _unique(project.frames, lambda f: f.filename.casefold())
@@ -334,6 +382,51 @@ def _image(raw, frame, thumbnail=False):
         raise ValueError("Project image data could not be decoded safely.") from error
 
 
+def _rebuild_display(raw):
+    """Normalize a portable source exactly as import did; _image then checks the PNG identity."""
+    try:
+        with Image.open(io.BytesIO(raw)) as image:
+            if image.format != "JPEG":
+                raise ValueError("Portable source image is not a JPEG.")
+        return normalize_image(raw)[0]
+    except ValueError as error:
+        raise ValueError("Portable source image could not be decoded safely.") from error
+
+
+def _verify_members(archive, project, portable, staging, ahead, progress, cancelled):
+    """Check every image member in frame order; stage them when opening."""
+    for frame in project.frames:
+        _checkpoint(progress, cancelled, "verifying", frame.position, len(project.frames), "images")
+        if frame.position in portable:
+            raw, rebuilding = ahead.take(frame.position)
+            source = portable[frame.position]
+            if len(raw) != source.bytes or hashlib.sha256(raw).hexdigest() != source.sha256:
+                raise ValueError("Portable source image size or SHA-256 differs.")
+            rebuilt = rebuilding.result()
+            _image(rebuilt, frame)
+            if staging is not None:
+                _require_space(staging, len(raw) + len(rebuilt))
+                with (staging / f"{frame.position}{PORTABLE_JPEG_SUFFIX}").open("xb") as output:
+                    output.write(raw)
+                with (staging / f"{frame.position}.png").open("xb") as output:
+                    output.write(rebuilt)
+            members = [("jpg", True, MAX_THUMB_BYTES)]
+        else:
+            members = [("png", False, MAX_IMAGE_BYTES), ("jpg", True, MAX_THUMB_BYTES)]
+        for ext, thumb, limit in members:
+            name = f"images/{frame.position}.{ext}"
+            if archive.getinfo(name).file_size > limit:
+                raise ValueError("Project image exceeds its size limit.")
+            if staging is not None:
+                _require_space(staging, archive.getinfo(name).file_size)
+            raw = archive.read(name)
+            _image(raw, frame, thumb)
+            if staging is not None:
+                with (staging / f"{frame.position}.{ext}").open("xb") as output:
+                    output.write(raw)
+        _checkpoint(progress, cancelled, "verifying", frame.position + 1, len(project.frames), "images")
+
+
 def _summary(project, digest, size):
     return {"title": project.study.title, "source": project.study.source,
             "source_study_id": project.study.id, "frame_count": project.study.frame_count,
@@ -343,7 +436,10 @@ def _summary(project, digest, size):
             "format_version": project.format_version, "sha256": digest, "archive_bytes": size,
             "synthetic": project.study.synthetic, "queue_included": project.queue is not None,
             "last_position": project.study.last_position, "verified": True,
-            "image_scope": "All imported normalized display images; original source files are not included."}
+            "image_scope": ("All imported normalized display images; original source files are not included."
+                            if project.format_version != 3 else
+                            "All imported display images, as normalized PNGs or as metadata-stripped source "
+                            "JPEGs that rebuild them exactly; unstripped original files are not included.")}
 
 
 def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancelled=None):
@@ -374,7 +470,7 @@ def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancel
             end = struct.unpack("<4s4H2LH", handle.read(22))
             if (end[0] != b"PK\x05\x06" or end[1:3] != (0, 0) or end[3] != end[4]
                     or not 1 <= end[4] <= 2 * MAX_FRAMES + 1 or end[7] != 0
-                    or end[5] > end[4] * (46 + len(f"images/{MAX_FRAMES - 1}.png"))
+                    or end[5] > end[4] * (46 + LONGEST_MEMBER)
                     or end[5] + end[6] != before.st_size - 22):
                 raise ValueError("Unsupported or oversized project ZIP directory.")
             handle.seek(0)
@@ -391,8 +487,11 @@ def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancel
                     total += entry.file_size
                 if total > MAX_EXPANDED_BYTES:
                     raise ValueError("Expanded project exceeds 2 GiB.")
-                version = 2 if "project-v2.json" in names else 1
-                manifest = "project-v2.json" if version == 2 else "project.json"
+                present = [number for number, name in MANIFESTS.items() if name in names]
+                if len(present) > 1:
+                    raise ValueError("Project contains more than one format manifest.")
+                version = present[0] if present else 1
+                manifest = MANIFESTS[version]
                 if version == 1 and before.st_size > MAX_UPLOAD_BYTES:
                     raise ValueError("Version 1 project exceeds 512 MiB.")
                 if manifest not in names or archive.getinfo(manifest).file_size > MAX_JSON_BYTES:
@@ -402,31 +501,35 @@ def _verified(path, staging=None, expected_sha256=None, *, progress=None, cancel
                     raise ValueError("Project format version must be an integer.")
                 if metadata["format_version"] != version:
                     raise ValueError("Project manifest and format version differ.")
+                if version != 3 and "portable_images" in metadata:
+                    raise ValueError("Portable source images belong only to format 3 projects.")
                 project = Project.model_validate(metadata)
                 _validate_records(project)
                 _checkpoint(progress, cancelled, "verifying", 0, len(project.frames), "images")
-                expected = {manifest} | {f"images/{f.position}.{ext}"
-                                               for f in project.frames for ext in ("png", "jpg")}
+                portable = {image.position: image for image in project.portable_images or ()}
+                expected = {manifest} | {f"images/{f.position}.jpg" for f in project.frames} | {
+                    f"images/{f.position}{PORTABLE_JPEG_SUFFIX}" if f.position in portable
+                    else f"images/{f.position}.png" for f in project.frames}
                 if set(names) != expected:
                     raise ValueError("Project has missing or unexpected archive members.")
                 if staging is not None:
                     # Include metadata in the estimate for the database/receipt,
                     # even though only image members are extracted verbatim.
-                    _require_space(staging, total)
-                for frame in project.frames:
-                    _checkpoint(progress, cancelled, "verifying", frame.position, len(project.frames), "images")
-                    for ext, thumb, limit in (("png", False, MAX_IMAGE_BYTES), ("jpg", True, MAX_THUMB_BYTES)):
-                        name = f"images/{frame.position}.{ext}"
-                        if archive.getinfo(name).file_size > limit:
-                            raise ValueError("Project image exceeds its size limit.")
-                        if staging is not None:
-                            _require_space(staging, archive.getinfo(name).file_size)
-                        raw = archive.read(name)
-                        _image(raw, frame, thumb)
-                        if staging is not None:
-                            with (staging / f"{frame.position}.{ext}").open("xb") as output:
-                                output.write(raw)
-                    _checkpoint(progress, cancelled, "verifying", frame.position + 1, len(project.frames), "images")
+                    # Rebuilt PNGs for portable frames are written as well.
+                    _require_space(staging, total + sum(f.image_bytes for f in project.frames
+                                                        if f.position in portable))
+                def read_portable(position):
+                    name = f"images/{position}{PORTABLE_JPEG_SUFFIX}"
+                    if archive.getinfo(name).file_size > MAX_FILE_BYTES:
+                        raise ValueError("Project image exceeds its size limit.")
+                    raw = archive.read(name)  # Read on this thread; ZipFile is not shared.
+                    return raw, pool.submit(_rebuild_display, raw)
+                pool = ThreadPoolExecutor(REBUILD_WORKERS)
+                ahead = _Lookahead([f.position for f in project.frames if f.position in portable], read_portable)
+                try:
+                    _verify_members(archive, project, portable, staging, ahead, progress, cancelled)
+                finally:
+                    pool.shutdown(cancel_futures=True)
             after = os.fstat(handle.fileno())
             if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns):
                 raise ValueError("Project archive changed while being verified.")
@@ -504,11 +607,13 @@ def _export_project(store, study_id, destination, queue, progress, cancelled, be
     if destination.exists() or destination.is_symlink():
         raise FileExistsError("Project output already exists.")
     _checkpoint(progress, cancelled, "snapshot")
-    if type(format_version) is not int or format_version not in (1, 2):
+    if type(format_version) is not int or format_version not in MANIFESTS:
         raise ValueError("Unsupported project format version.")
     limit = MAX_UPLOAD_BYTES if format_version == 1 else MAX_V2_BYTES
     data = _snapshot(store, study_id)
     data["format_version"] = format_version
+    if format_version == 3:
+        data["portable_images"] = []
     _checkpoint(progress, cancelled, "writing", 0, len(data["frames"]), "images")
     folder = store.images / study_id
     if folder.is_symlink():
@@ -522,37 +627,61 @@ def _export_project(store, study_id, destination, queue, progress, cancelled, be
     with tempfile.TemporaryDirectory(prefix="capsule-project-", dir=destination.parent) as temporary:
         staged = Path(temporary) / "project.zip"
         expanded = 0
-        with zipfile.ZipFile(staged, "x", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
-            for frame in data["frames"]:
-                _checkpoint(progress, cancelled, "writing", frame["position"], len(data["frames"]), "images")
-                png = _read_file(folder / f"{frame['position']}.png", MAX_IMAGE_BYTES)
-                jpg = _read_file(folder / f"{frame['position']}.jpg", MAX_THUMB_BYTES)
-                frame.update(thumbnail_sha256=hashlib.sha256(jpg).hexdigest(),
-                             image_bytes=len(png), thumbnail_bytes=len(jpg))
-                checked = Frame.model_validate(frame)
-                _image(png, checked)
-                _image(jpg, checked, True)
-                expanded += len(png) + len(jpg)
-                if expanded > MAX_EXPANDED_BYTES:
-                    raise ValueError("Expanded project exceeds 2 GiB.")
-                _require_space(Path(temporary), len(png) + len(jpg))
-                archive.writestr(f"images/{frame['position']}.png", png)
-                archive.writestr(f"images/{frame['position']}.jpg", jpg)
-                if staged.stat().st_size > limit:
-                    raise ValueError("Project archive exceeds 512 MiB." if format_version == 1 else "Project archive exceeds 768 MiB.")
-                _checkpoint(progress, cancelled, "writing", frame["position"] + 1, len(data["frames"]), "images")
-            project = Project.model_validate(data)
-            if queue is not None:
-                data["queue"] = {**queue, "ordered_positions": _queue_positions(project, queue)}
-                if receipt and queue == receipt.get("queue") and receipt.get("queue_positions") != data["queue"]["ordered_positions"]:
-                    raise ValueError("Imported queue no longer reproduces its saved selection.")
-            project = Project.model_validate(data)
-            _validate_records(project)
-            raw = project.model_dump_json().encode()
-            if len(raw) > MAX_JSON_BYTES:
-                raise ValueError("Project metadata exceeds 32 MiB.")
-            _require_space(Path(temporary), len(raw))
-            archive.writestr("project.json" if format_version == 1 else "project-v2.json", raw, compress_type=zipfile.ZIP_DEFLATED)
+        pool = ThreadPoolExecutor(REBUILD_WORKERS) if format_version == 3 else None
+
+        def portable_source(position):
+            path = folder / f"{position}{PORTABLE_JPEG_SUFFIX}"
+            if not (path.exists() or path.is_symlink()):
+                return None
+            source = _read_file(path, MAX_FILE_BYTES)
+            return source, _rebuild_display(source)
+
+        ahead = pool and _Lookahead([f["position"] for f in data["frames"]],
+                                    lambda position: pool.submit(portable_source, position))
+        try:
+            with zipfile.ZipFile(staged, "x", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
+                for frame in data["frames"]:
+                    _checkpoint(progress, cancelled, "writing", frame["position"], len(data["frames"]), "images")
+                    png = _read_file(folder / f"{frame['position']}.png", MAX_IMAGE_BYTES)
+                    jpg = _read_file(folder / f"{frame['position']}.jpg", MAX_THUMB_BYTES)
+                    frame.update(thumbnail_sha256=hashlib.sha256(jpg).hexdigest(),
+                                 image_bytes=len(png), thumbnail_bytes=len(jpg))
+                    checked = Frame.model_validate(frame)
+                    _image(png, checked)
+                    _image(jpg, checked, True)
+                    display, display_name = png, f"images/{frame['position']}.png"
+                    source = ahead.take(frame["position"]).result() if ahead else None
+                    # Only a source that rebuilds this exact PNG replaces it.
+                    if source is not None and source[1] == png:
+                        source = source[0]
+                        data["portable_images"].append({"position": frame["position"], "bytes": len(source),
+                                                        "sha256": hashlib.sha256(source).hexdigest()})
+                        display, display_name = source, f"images/{frame['position']}{PORTABLE_JPEG_SUFFIX}"
+                    expanded += len(display) + len(jpg)
+                    if expanded > MAX_EXPANDED_BYTES:
+                        raise ValueError("Expanded project exceeds 2 GiB.")
+                    _require_space(Path(temporary), len(display) + len(jpg))
+                    archive.writestr(display_name, display)
+                    archive.writestr(f"images/{frame['position']}.jpg", jpg)
+                    if staged.stat().st_size > limit:
+                        raise ValueError("Project archive exceeds 512 MiB." if format_version == 1 else "Project archive exceeds 768 MiB.")
+                    del display
+                    _checkpoint(progress, cancelled, "writing", frame["position"] + 1, len(data["frames"]), "images")
+                project = Project.model_validate(data)
+                if queue is not None:
+                    data["queue"] = {**queue, "ordered_positions": _queue_positions(project, queue)}
+                    if receipt and queue == receipt.get("queue") and receipt.get("queue_positions") != data["queue"]["ordered_positions"]:
+                        raise ValueError("Imported queue no longer reproduces its saved selection.")
+                project = Project.model_validate(data)
+                _validate_records(project)
+                raw = _dump(project)
+                if len(raw) > MAX_JSON_BYTES:
+                    raise ValueError("Project metadata exceeds 32 MiB.")
+                _require_space(Path(temporary), len(raw))
+                archive.writestr(MANIFESTS[format_version], raw, compress_type=zipfile.ZIP_DEFLATED)
+        finally:
+            if pool:
+                pool.shutdown(cancel_futures=True)
         del png, jpg  # Release the last media buffers before the independent readback.
         summary = (inspect_project(staged, progress=progress, cancelled=cancelled)
                    if progress or cancelled else inspect_project(staged))

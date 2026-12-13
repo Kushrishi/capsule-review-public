@@ -58,7 +58,7 @@ def qualify(root, size, browser_path, report):
             wait_for(page, 'state.priorityData?.selected_images === 6 && !state.priorityBusy')
             positions = page.evaluate('state.priorityData.items.map(x => x.position)')
             assert page.evaluate('state.priorityQuery') == queue
-            page.locator('#largeProject').check()
+            page.locator('#projectFormat').select_option('2')
             mark('before_save')
             with page.expect_download(timeout=180000) as event:
                 page.locator('#saveProjectBtn').click()

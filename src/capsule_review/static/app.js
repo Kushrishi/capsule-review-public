@@ -897,7 +897,7 @@ $('saveProjectBtn').addEventListener('click', async () => {
     projectExportJob = null;
     submitted = true;
     const job = await projectRequest(`/api/studies/${studyId}/project-jobs`, {
-      method: 'POST', body: JSON.stringify({queue: state.priorityQuery, format_version: $('largeProject').checked ? 2 : 1}),
+      method: 'POST', body: JSON.stringify({queue: state.priorityQuery, format_version: Number($('projectFormat').value)}),
     });
     projectExportAutoDownload = job.id;
     displayProjectExport(job);

@@ -77,6 +77,94 @@ def normalize_image(data: bytes) -> tuple[bytes, bytes, int, int]:
         raise ValueError("Cannot decode image safely.") from exc
 
 
+PORTABLE_JPEG_SUFFIX = ".source.jpg"
+# APP14 (Adobe) carries the colour-transform flag, APP2 ICC_PROFILE chunks carry
+# the colour profile (which the normalized PNG also embeds) and a JFIF APP0
+# without a thumbnail carries only version and density. Every other APPn and COM
+# segment can hold metadata (EXIF, XMP, comments, thumbnails) and is dropped.
+_KEPT_APP_MARKERS = {0xEE}
+_ICC_PREFIX = b"ICC_PROFILE\x00"
+_STANDALONE_MARKERS = {0x01, *range(0xD0, 0xD8)}
+
+
+def _strip_jpeg_metadata(data: bytes) -> bytes | None:
+    """Return the JPEG without APPn (except Adobe) and COM segments, or None.
+
+    Entropy-coded data and every coding table are copied verbatim, so the
+    result decodes to the same pixels when the dropped segments did not affect
+    decoding. Callers must still check that by decoding the result.
+    """
+    if data[:2] != b"\xff\xd8":
+        return None
+    out = bytearray(b"\xff\xd8")
+    i, n = 2, len(data)
+    while i < n:
+        if data[i] != 0xFF:
+            return None
+        while i < n and data[i] == 0xFF:
+            i += 1  # Fill bytes before a marker.
+        if i >= n:
+            return None
+        marker = data[i]
+        i += 1
+        if marker == 0xD9:
+            out += b"\xff\xd9"
+            return bytes(out)  # Anything after EOI is dropped.
+        if marker in _STANDALONE_MARKERS:
+            out += bytes((0xFF, marker))
+            continue
+        if i + 2 > n:
+            return None
+        length = int.from_bytes(data[i:i + 2], "big")
+        if length < 2 or i + length > n:
+            return None
+        segment = data[i - 2:i + length]
+        i += length
+        kept_icc = marker == 0xE2 and segment[4:4 + len(_ICC_PREFIX)] == _ICC_PREFIX
+        # A JFIF header holds only version and pixel density, unless it embeds a thumbnail.
+        kept_jfif = marker == 0xE0 and segment[4:9] == b"JFIF\x00" and len(segment) >= 18 and segment[16:18] == b"\x00\x00"
+        if (0xE0 <= marker <= 0xEF and marker not in _KEPT_APP_MARKERS and not kept_icc and not kept_jfif) or marker == 0xFE:
+            continue
+        out += segment
+        if marker == 0xDA:
+            # Copy entropy-coded data up to the next real marker. 0xFF00 is a
+            # stuffed byte and 0xFFD0-0xFFD7 are restart markers inside the scan.
+            start = i
+            while i + 1 < n and not (data[i] == 0xFF and data[i + 1] not in (0x00, *range(0xD0, 0xD8), 0xFF)):
+                i += 1
+            if i + 1 >= n:
+                return None
+            out += data[start:i]
+    return None
+
+
+def portable_jpeg(data: bytes, display: bytes) -> bytes | None:
+    """A metadata-free copy of a JPEG source whose normalization is exactly ``display``.
+
+    Format-v3 projects carry this smaller file instead of the normalized PNG and
+    rebuild the PNG when reopened. It is retained only when normalizing the
+    stripped bytes reproduces the same PNG bytes, so EXIF-rotated, CMYK or
+    otherwise transformed sources keep the PNG path.
+    """
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            if image.format != "JPEG" or image.mode != "RGB":
+                return None
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        return None
+    stripped = _strip_jpeg_metadata(data)
+    if stripped is None or len(stripped) > MAX_FILE_BYTES:
+        return None
+    if stripped == data:
+        return stripped  # Nothing removed: normalization of identical bytes already gave ``display``.
+    try:
+        if normalize_image(stripped)[0] != display:
+            return None
+    except ValueError:
+        return None
+    return stripped
+
+
 def read_galar_labels(path: Path) -> dict[int, dict[str, str | None]]:
     """Read official per-examination frame CSVs without inventing absent negatives.
 
@@ -186,12 +274,15 @@ def import_sources(store: Store, sources: Iterable[tuple[str, bytes]], *, title:
                 display, thumb, width, height = normalize_image(data)
             except ValueError as exc:
                 raise ValueError(f'{filename}: {exc}') from exc
+            portable = portable_jpeg(data, display)
             _check_cancel(cancelled)
-            needed = len(display) + len(thumb) + 16 * 1024**2
+            needed = len(display) + len(thumb) + len(portable or b'') + 16 * 1024**2
             if shutil.disk_usage(store.root).free < needed:
                 raise OSError(errno.ENOSPC, 'Not enough free workspace space to import the next frame safely.')
             (temporary / f"{position}.png").write_bytes(display)
             (temporary / f"{position}.jpg").write_bytes(thumb)
+            if portable is not None:
+                (temporary / f"{position}{PORTABLE_JPEG_SUFFIX}").write_bytes(portable)
             labels = reference.get(source_index, {}) if reference else {}
             source_hash = sha256(data)
             metadata.execute('INSERT INTO frames VALUES(?,?,?,?,?,?,?,?,?,?)',
@@ -205,7 +296,7 @@ def import_sources(store: Store, sources: Iterable[tuple[str, bytes]], *, title:
                                        'filename': filename, 'sha256': source_hash}, sort_keys=True).encode())
             count += 1
             source_bytes += len(data)
-            output_bytes += len(display) + len(thumb)
+            output_bytes += len(display) + len(thumb) + len(portable or b'')
             if progress:
                 progress({'phase': 'importing', 'completed': count, 'total': total,
                           'source_bytes': source_bytes, 'output_bytes': output_bytes, 'filename': filename})

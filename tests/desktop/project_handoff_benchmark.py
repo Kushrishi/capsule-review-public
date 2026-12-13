@@ -36,7 +36,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from capsule_review.app import create_app
-from capsule_review.importer import import_sources
+from capsule_review.importer import PORTABLE_JPEG_SUFFIX, import_sources
 from capsule_review import project_package as packages
 from capsule_review.store import Store
 from tests.product.test_project_api import checked, normalized_snapshot
@@ -75,7 +75,11 @@ def generated_frame(fixture, index):
 
 
 def capacity(bytes_per_frame):
-    """Frames the measured average would allow under each limit, capped at 25,000."""
+    """Frames the measured average would allow under each limit, capped at 25,000.
+
+    Normalized bytes per frame (PNG plus thumbnail) bound versions 1 and 2. For
+    version 3 use archive bytes per frame, which reflect stored source JPEGs.
+    """
     limits = {'version_1_archive': packages.MAX_UPLOAD_BYTES, 'version_2_archive': packages.MAX_V2_BYTES,
               'expanded': packages.MAX_EXPANDED_BYTES}
     return {name: min(packages.MAX_FRAMES, int(limit // bytes_per_frame)) for name, limit in limits.items()}
@@ -85,7 +89,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--frames', type=int, default=512)
     parser.add_argument('--fixture', choices=sorted(FIXTURES), default='noise')
-    parser.add_argument('--format-version', type=int, choices=(1, 2), default=1)
+    parser.add_argument('--format-version', type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
     fixture = FIXTURES[args.fixture]
     if not 16 <= args.frames <= fixture['max_frames']:
@@ -145,7 +149,11 @@ def main():
             for name, digest in media.items():
                 with (folder / name).open('rb') as handle:
                     assert hashlib.file_digest(handle, 'sha256').hexdigest() == digest
-        report['normalized_media_bytes'] = sum(p.stat().st_size for p in (store.images / key).iterdir())
+        files = [p for p in (store.images / key).iterdir() if p.suffix in {'.png', '.jpg'}]
+        portable = [p for p in files if p.name.endswith(PORTABLE_JPEG_SUFFIX)]
+        report['normalized_media_bytes'] = sum(p.stat().st_size for p in files if p not in portable)
+        report['portable_source_frames'] = len(portable)
+        report['portable_source_bytes'] = sum(p.stat().st_size for p in portable)
         report['normalized_bytes_per_frame'] = round(report['normalized_media_bytes'] / args.frames)
         report['source_bytes_per_frame'] = round(source_bytes / args.frames)
         report['projected_frame_capacity_at_this_average'] = capacity(report['normalized_bytes_per_frame'])
@@ -165,6 +173,8 @@ def main():
         else:
             assert measure('inspect', lambda: packages.inspect_project(archive)) == saved
             report['archive_bytes'] = saved['archive_bytes']
+            report['archive_bytes_per_frame'] = round(saved['archive_bytes'] / args.frames)
+            report['projected_frame_capacity_at_this_archive_size'] = capacity(report['archive_bytes_per_frame'])
             shutil.rmtree(store.root)
             shutil.rmtree(sources)
             target = Store(root / 'restored')
