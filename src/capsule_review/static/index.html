@@ -16,10 +16,10 @@
   </header>
   <div id="notice" class="notice" role="alert" hidden></div>
   <section class="project-bar" aria-label="Project files">
-    <label>Project format <select id="projectFormat">
+    <label class="project-format">Project format <select id="projectFormat">
       <option value="1" selected>Version 1 (up to 512 MiB)</option>
       <option value="2">Version 2 (up to 768 MiB)</option>
-      <option value="3">Version 3 (source JPEGs, largest examinations)</option>
+      <option value="3">Version 3 (source JPEGs, larger reviews)</option>
     </select></label>
     <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button></div>
     <p>Save this examination’s imported images, saved notes, intervals and model outputs in one ZIP. The file is unencrypted; keep private projects private. Model weights are not included. <span class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</span></p>
