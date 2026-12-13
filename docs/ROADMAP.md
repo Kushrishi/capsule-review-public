@@ -1,6 +1,6 @@
 # Capsule Review — development plan
 
-**9 December 2026.** This plan covers the next software and research work. The [current status](PROJECT_STATUS.md) records delivered behavior and results; the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) explains the completed studies. Frozen protocols and outcomes remain unchanged.
+**9 December 2026.** This plan covers the next software and research work. The [current status](PROJECT_STATUS.md) records delivered behavior and results; the [research synthesis](RESEARCH_COLLABORATION_BRIEF.md) explains the completed studies. Pre-specified protocols and outcomes remain unchanged.
 
 ## 1. Reliable handoff of a larger review
 
@@ -18,7 +18,7 @@ Acceptance checks:
 - Measure elapsed time, memory and temporary disk on varied generated images at declared sizes and compression. Increase workload incrementally within the supported limits. The earlier goal of at least 63,000 images requires further format work beyond the current 25,000-image limit.
 - Exercise the real browser workflow as well as the API. Report the sizes actually tested; generated checks do not establish independent human usability.
 
-After the workflow is qualified, have a new person complete install → import → review → annotate → save → move → reopen. Record assistance and errors. Fix observed obstacles before expanding features.
+After the workflow passes its checks, have a new person complete install → import → review → annotate → save → move → reopen. Record assistance and errors. Fix observed obstacles before expanding features.
 
 ## 2. One useful model-improvement experiment
 

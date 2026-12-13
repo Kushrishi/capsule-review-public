@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, with the commit you used."
+type: software
+title: "Capsule Review"
+abstract: >-
+  A local viewer for reviewing capsule-endoscopy image sequences, with a
+  pre-specified comparison of model-guided and evenly spaced frame selection
+  at a fixed image budget.
+authors:
+  - family-names: Rishi
+    given-names: Kush
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/Kushrishi/capsule-review-public"
+keywords:
+  - capsule endoscopy
+  - frame selection
+  - image review
+  - research software
