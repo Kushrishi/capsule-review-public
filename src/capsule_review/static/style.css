@@ -65,6 +65,8 @@
 
 .project-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line)}
 .project-buttons{display:flex;gap:8px;flex:0 0 auto}
+.project-format{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0}
+.project-format select{max-width:100%;min-width:0}
 .project-bar>p{flex:1;min-width:220px;margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
 .project-bar>.project-status{flex-basis:100%;color:var(--ink)}
 .project-export{flex-basis:100%;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}

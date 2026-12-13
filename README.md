@@ -42,7 +42,7 @@ capsule-review --data-dir ./demo-workspace serve
 
 Open `http://127.0.0.1:8765` and choose **Open test sequence**. The demo has **24 generated images** with synthetic scores; no medical images or trained pathology models are distributed. Add notes, bookmarks or intervals, compare queues at the same image count, and inspect omitted images.
 
-**Save project** writes an unencrypted ZIP you can reopen in another workspace (version 1 up to 512 MiB; version 2 up to 768 MiB, which needs a reader that supports version 2). Run the viewer on localhost only; it has no multi-user authentication. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows setup and moving a saved review. [Desktop setup](docs/DESKTOP.md) covers the optional native app.
+**Save project** writes an unencrypted ZIP you can reopen in another workspace (version 1 up to 512 MiB; versions 2 and 3 up to 768 MiB, and version 3 stores JPEG frames as metadata-stripped source files so far more images fit; each needs a reader that supports it). Run the viewer on localhost only; it has no multi-user authentication. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows setup and moving a saved review. [Desktop setup](docs/DESKTOP.md) covers the optional native app.
 
 ![Synthetic demonstration comparing frame-selection policies at the same six-image budget.](docs/images/synthetic-policy-comparison.png)
 

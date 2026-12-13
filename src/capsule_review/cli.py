@@ -30,7 +30,7 @@ def main():
     project = commands.add_parser('project', help='Save, verify or reopen a complete Capsule project')
     project_cmd = project.add_subparsers(dest='project_command', required=True)
     project_save = project_cmd.add_parser('save', help='Save all imported images and saved review state')
-    project_save.add_argument('--format-version', type=int, choices=(1, 2), default=1)
+    project_save.add_argument('--format-version', type=int, choices=(1, 2, 3), default=1)
     project_save.add_argument('study', help='ID shown by the studies command')
     project_save.add_argument('output', type=Path, help='New .capsule-project.zip file; never overwritten')
     project_inspect = project_cmd.add_parser('inspect', help='Verify a project without adding an examination')
