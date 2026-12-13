@@ -7,7 +7,16 @@ usability study. Each invocation uses a fresh temporary workspace. Peak RSS is
 cumulative for the process; disk measurements are end-of-phase allocated bytes,
 not a sampled peak. Fixture generation is excluded from import time.
 
+Two generated fixtures bracket image compressibility. ``noise`` is unique RGB
+noise at 256, 384 and 512 pixels: an incompressible worst case. ``smooth`` is a
+smoothly varying colour field with mild grain at 336x336, saved as JPEG: much
+easier to compress than noise, but still not a validated stand-in for capsule
+frames. The report gives normalized bytes per frame and the frame counts that
+the measured average would allow under each project limit, so a reader can
+repeat the projection with the per-frame size of their own images.
+
     python -m tests.desktop.project_handoff_benchmark --frames 512
+    python -m tests.desktop.project_handoff_benchmark --fixture smooth --frames 4000 --format-version 2
 """
 from __future__ import annotations
 
@@ -40,15 +49,52 @@ def allocated_bytes(root):
     return sum(s.st_blocks * 512 for s in files.values())
 
 
+FIXTURES = {
+    'noise': {'max_frames': 1500, 'resolutions': ['256x256', '384x384', '512x512'],
+              'description': 'Unique seeded RGB noise encoded as JPEG at qualities 65, 85 and 95.'},
+    'smooth': {'max_frames': 8000, 'resolutions': ['336x336'],
+               'description': ('Seeded 6x6 colour field resized bicubically to 336x336, blended '
+                               '8% with seeded uniform RGB grain, encoded as JPEG at quality 90.')},
+}
+
+
+def generated_frame(fixture, index):
+    if fixture == 'noise':
+        side = (256, 384, 512)[index % 3]
+        image = Image.frombytes('RGB', (side, side), random.Random(index).randbytes(side * side * 3))
+        quality = (65, 85, 95)[index % 3]
+    else:
+        seeded = random.Random(index)
+        field = Image.frombytes('RGB', (6, 6), bytes(seeded.randrange(60, 220) for _ in range(108)))
+        grain = Image.frombytes('RGB', (336, 336), seeded.randbytes(336 * 336 * 3))
+        image = Image.blend(field.resize((336, 336), Image.BICUBIC), grain, 0.08)
+        quality = 90
+    output = io.BytesIO()
+    image.save(output, 'JPEG', quality=quality)
+    return output.getvalue()
+
+
+def capacity(bytes_per_frame):
+    """Frames the measured average would allow under each limit, capped at 25,000."""
+    limits = {'version_1_archive': packages.MAX_UPLOAD_BYTES, 'version_2_archive': packages.MAX_V2_BYTES,
+              'expanded': packages.MAX_EXPANDED_BYTES}
+    return {name: min(packages.MAX_FRAMES, int(limit // bytes_per_frame)) for name, limit in limits.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--frames', type=int, default=512)
+    parser.add_argument('--fixture', choices=sorted(FIXTURES), default='noise')
+    parser.add_argument('--format-version', type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
-    if not 16 <= args.frames <= 1500:
-        parser.error('Use 16–1500 frames for this bounded profile (under 4 GiB fixture disk).')
-    report = {'frames': args.frames, 'generated_only': True,
-              'resolutions': ['256x256', '384x384', '512x512'],
-              'fixture': 'Unique seeded RGB noise encoded as JPEG at qualities 65, 85 and 95.',
+    fixture = FIXTURES[args.fixture]
+    if not 16 <= args.frames <= fixture['max_frames']:
+        parser.error(f"Use 16–{fixture['max_frames']} frames for the {args.fixture} fixture "
+                     '(bounded to keep fixture disk under 4 GiB).')
+    limit_mib = (packages.MAX_UPLOAD_BYTES if args.format_version == 1 else packages.MAX_V2_BYTES) // 1024**2
+    report = {'frames': args.frames, 'generated_only': True, 'fixture_name': args.fixture,
+              'format_version': args.format_version,
+              'resolutions': fixture['resolutions'], 'fixture': fixture['description'],
               'python': platform.python_version(), 'platform': platform.platform(), 'phases': {}}
     with tempfile.TemporaryDirectory(prefix='capsule-handoff-profile-') as temporary:
         root = Path(temporary)
@@ -56,12 +102,7 @@ def main():
         sources.mkdir()
         source_bytes = 0
         for index in range(args.frames):
-            side = (256, 384, 512)[index % 3]
-            pixels = random.Random(index).randbytes(side * side * 3)
-            output = io.BytesIO()
-            Image.frombytes('RGB', (side, side), pixels).save(
-                output, 'JPEG', quality=(65, 85, 95)[index % 3])
-            data = output.getvalue()
+            data = generated_frame(args.fixture, index)
             (sources / f'frame_{index:06}.jpg').write_bytes(data)
             source_bytes += len(data)
         report['source_bytes'] = source_bytes
@@ -105,16 +146,21 @@ def main():
                 with (folder / name).open('rb') as handle:
                     assert hashlib.file_digest(handle, 'sha256').hexdigest() == digest
         report['normalized_media_bytes'] = sum(p.stat().st_size for p in (store.images / key).iterdir())
+        report['normalized_bytes_per_frame'] = round(report['normalized_media_bytes'] / args.frames)
+        report['source_bytes_per_frame'] = round(source_bytes / args.frames)
+        report['projected_frame_capacity_at_this_average'] = capacity(report['normalized_bytes_per_frame'])
         archive = root / 'handoff.zip'
         try:
-            saved = measure('save_including_verification', lambda: packages.export_project(store, key, archive))
+            saved = measure('save_including_verification', lambda: packages.export_project(
+                store, key, archive, format_version=args.format_version))
         except ValueError as error:
-            if '512 MiB' not in str(error):
+            if f'{limit_mib} MiB' not in str(error) and '2 GiB' not in str(error):
                 raise
             assert not archive.exists() and not list(root.glob('capsule-project-*'))
             assert normalized_snapshot(store, key) == expected
             verify_media(store.images / key)
-            report.update(outcome='rejected_at_512_mib_limit', original_state_unchanged=True,
+            report.update(outcome=f'rejected_at_{limit_mib}_mib_limit' if f'{limit_mib} MiB' in str(error)
+                          else 'rejected_at_2_gib_expanded_limit', original_state_unchanged=True,
                           partial_archive_removed=True, roundtrip_completed=False)
         else:
             assert measure('inspect', lambda: packages.inspect_project(archive)) == saved

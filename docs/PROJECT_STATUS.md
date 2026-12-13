@@ -8,7 +8,9 @@ The local viewer imports image sequences, records notes/bookmarks/intervals, imp
 
 Portable projects are **unencrypted**. The default version 1 ZIP limit is **512 MiB**; opt-in version 2 supports up to **768 MiB** and requires a version 2 capable reader. Both formats allow up to **25,000 imported images, 2 GiB expanded and 32 MiB of metadata**. See the [save and reopen walkthrough](SUPERVISOR_DEMO.md#save-the-review-and-continue-in-a-clean-workspace) and [version 2 implementation and checks](https://github.com/Kushrishi/capsule-review-public/pull/134).
 
-A version 1 project with 512 generated images reopened after its original workspace was removed. A separate 1,200-image example exceeded the compressed-size limit. That check exercised cleanup after a failed export.
+A version 1 project with 512 generated images reopened after its original workspace was removed. A separate 1,200-image example of incompressible noise images exceeded the compressed-size limit; that check exercised cleanup after a failed export.
+
+**Practical capacity (13 December).** The [handoff profile](../tests/desktop/project_handoff_benchmark.py) now also generates smooth 336×336 JPEG images (about 27 KB each). Import stores each as a normalized PNG of about 180 KB, 6.7 times the source. At that size, version 1 holds about **2,980** images and version 2 about **4,470**; 3,500 images were rejected at the version 1 limit with the original review unchanged, and 4,000 images saved and reopened in version 2 with identical media and state (one Linux x86_64 host). Galar examinations 11–20 contain 4,056 to 29,384 eligible images each, so most complete examinations would not fit if their normalized images are this size. Generated images are not a validated stand-in for capsule frames; the per-image size of real normalized frames decides the actual limit.
 
 The [candidate-span prototype](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is implemented separately from the viewer. Its tests use generated data and measure software behavior.
 
