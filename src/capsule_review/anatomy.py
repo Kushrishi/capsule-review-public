@@ -1,0 +1,194 @@
+"""Reviewer-marked anatomical landmarks, section image counts and queue placement.
+
+Capsule reading software normally records where the capsule enters the
+stomach, small bowel and colon, because transit and small-bowel completeness
+are standard report fields and small-bowel scores use tertiles. This module
+derives the same structure from landmarks the *reviewer* saves, stored as
+reserved reviewer labels. Using the existing label field means landmarks are
+kept by every project format and review history with no format change.
+
+Counts are imported-image positions, not acquisition time: capsules capture at
+fixed or adaptive rates and imports may be subsampled. Nothing here detects
+anatomy; reference labels are read only when explicitly requested.
+"""
+from __future__ import annotations
+
+import json
+
+from .priority import METHODS, select_positions
+from .store import Store
+
+# Ordered boundaries. Keys match the Galar annotation columns so a reviewer's
+# landmark can be compared with the dataset reference when asked.
+LANDMARKS = (
+    ("z-line", "Landmark: Z-line"),
+    ("pylorus", "Landmark: pylorus"),
+    ("ileocecal valve", "Landmark: ileocaecal valve"),
+)
+LANDMARK_LABELS = {label: key for key, label in LANDMARKS}
+# Section index i spans from boundary i-1 (inclusive) to boundary i (exclusive).
+SECTIONS = ("before Z-line", "stomach", "small bowel", "colon")
+REFERENCE_SECTIONS = ("esophagus", "stomach", "small intestine", "colon")
+
+
+def reviewer_landmarks(store: Store, study_id: str) -> tuple[dict, list[str]]:
+    """Saved landmark positions; duplicates and order errors are reported, not guessed."""
+    found: dict[str, list[int]] = {key: [] for key, _ in LANDMARKS}
+    with store.connect() as db:
+        rows = db.execute(
+            f"SELECT position,label FROM reviews WHERE study_id=? AND label IN "
+            f"({','.join('?' * len(LANDMARK_LABELS))}) ORDER BY position",
+            (study_id, *LANDMARK_LABELS),
+        ).fetchall()
+    for row in rows:
+        found[LANDMARK_LABELS[row["label"]]].append(row["position"])
+    problems = [f"{key} is marked on {len(v)} images; keep one."
+                for key, v in found.items() if len(v) > 1]
+    single = {key: v[0] for key, v in found.items() if len(v) == 1}
+    marked = [single[key] for key, _ in LANDMARKS if key in single]
+    if marked != sorted(marked):
+        problems.append("Landmarks are out of anatomical order (Z-line, pylorus, ileocaecal valve).")
+    return single, problems
+
+
+def section_of(position: int, boundaries: list[int | None]) -> int | None:
+    """Section index for a position, or None when unmarked boundaries leave it ambiguous."""
+    low, high = 0, len(boundaries)
+    for index, boundary in enumerate(boundaries):
+        if boundary is None:
+            continue
+        if position < boundary:
+            high = min(high, index)
+        else:
+            low = max(low, index + 1)
+    return low if low == high else None
+
+
+def _sections(n: int, boundaries: list[int | None]) -> list[dict]:
+    result = []
+    for index, name in enumerate(SECTIONS):
+        start = 0 if index == 0 else boundaries[index - 1]
+        end = n if index == len(boundaries) else boundaries[index]
+        if start is None or end is None:
+            result.append({"section": name, "start_position": start, "end_position": end,
+                           "imported_images": None})
+        else:
+            result.append({"section": name, "start_position": start, "end_position": end,
+                           "imported_images": end - start, "fraction": round((end - start) / n, 6)})
+    return result
+
+
+def small_bowel_tertiles(boundaries: list[int | None]) -> list[dict] | None:
+    pylorus, valve = boundaries[1], boundaries[2]
+    if pylorus is None or valve is None or valve - pylorus < 3:
+        return None
+    length = valve - pylorus
+    cuts = [pylorus + length * k // 3 for k in range(4)]
+    return [{"tertile": k + 1, "start_position": cuts[k], "end_position": cuts[k + 1]}
+            for k in range(3)]
+
+
+def _reference(store: Store, study_id: str) -> dict:
+    """First reference-positive image per landmark and positive counts per section."""
+    first: dict[str, int | None] = {key: None for key, _ in LANDMARKS}
+    counts = {name: 0 for name in REFERENCE_SECTIONS}
+    labelled = False
+    with store.connect() as db:
+        for row in db.execute("SELECT position,reference_labels FROM frames WHERE study_id=? "
+                              "ORDER BY position", (study_id,)):
+            labels = json.loads(row["reference_labels"])
+            if labels:
+                labelled = True
+            for key in first:
+                if first[key] is None and labels.get(key) == "1":
+                    first[key] = row["position"]
+            for name in counts:
+                if labels.get(name) == "1":
+                    counts[name] += 1
+    return {"reference_labels_present": labelled, "first_positive_position": first,
+            "section_positive_images": counts,
+            "interpretation": "Dataset source annotations, not a verified anatomical truth."}
+
+
+def anatomy_summary(store: Store, study_id: str, *, run: int | None = None,
+                    label: str | None = None, selected_count: int | None = None,
+                    include_reference: bool = False) -> dict:
+    study = store.study(study_id)
+    if study is None:
+        raise LookupError("Examination not found.")
+    n = study["frame_count"]
+    marks, problems = reviewer_landmarks(store, study_id)
+    boundaries = [marks.get(key) for key, _ in LANDMARKS]
+    with store.connect() as db:
+        index = {r["position"]: r["source_index"] for r in db.execute(
+            "SELECT position,source_index FROM frames WHERE study_id=? AND position IN "
+            f"({','.join('?' * len(marks))})", (study_id, *marks.values()))} if marks else {}
+    landmarks = [{"landmark": key, "label": text, "position": marks.get(key),
+                  "source_index": index.get(marks.get(key))} for key, text in LANDMARKS]
+    valid = not problems
+    pylorus, valve = boundaries[1], boundaries[2]
+    result = {
+        "schema_version": 1,
+        "imported_images": n,
+        "landmarks": landmarks,
+        "problems": problems,
+        "sections": _sections(n, boundaries) if valid else [],
+        "gastric_images": (pylorus - boundaries[0]) if valid and None not in boundaries[:2] else None,
+        "small_bowel_images": (valve - pylorus) if valid and None not in (pylorus, valve) else None,
+        "colon_reached_by_reviewer": valve is not None if valid else None,
+        "small_bowel_tertiles": small_bowel_tertiles(boundaries) if valid else None,
+        "interpretation": (
+            "Reviewer-marked landmarks. Counts are imported images, not minutes: "
+            "capture rates vary and imports may be subsampled. Tertiles split "
+            "small-bowel images equally, which matches time thirds only at a fixed frame rate."
+        ),
+    }
+    if run is not None and label is not None and selected_count is not None:
+        result["queue_placement"] = queue_placement(
+            store, study_id, run, label, selected_count, boundaries if valid else None)
+    if include_reference:
+        result["reference"] = _reference(store, study_id)
+    return result
+
+
+def queue_placement(store: Store, study_id: str, run: int, label: str,
+                    selected_count: int, boundaries: list[int | None] | None) -> dict:
+    """Where each equal-size queue spends its images, by reviewer-marked section."""
+    with store.connect() as db:
+        frame_count = db.execute("SELECT frame_count FROM studies WHERE id=?",
+                                 (study_id,)).fetchone()["frame_count"]
+        scores = {r["position"]: r["score"] for r in db.execute(
+            "SELECT position,score FROM predictions WHERE study_id=? AND run_id=? AND label=?",
+            (study_id, run, label))}
+    if len(scores) != frame_count:
+        raise ValueError("Queue placement needs a score for every imported image.")
+    if not 1 <= selected_count <= frame_count:
+        raise ValueError("Requested review workload exceeds imported frames.")
+    ordered = [scores[p] for p in range(frame_count)]
+    methods = []
+    for method in METHODS:
+        chosen = sorted(select_positions(ordered, selected_count, method))
+        counts: dict[str, int] = {name: 0 for name in SECTIONS}
+        unplaced = 0
+        for position in chosen:
+            section = section_of(position, boundaries) if boundaries else None
+            if section is None:
+                unplaced += 1
+            else:
+                counts[SECTIONS[section]] += 1
+        entry = {"method": method, "selected_by_section": counts, "unplaced": unplaced}
+        if boundaries and boundaries[1] is not None and boundaries[2] is not None:
+            entry["largest_unselected_small_bowel_span"] = _largest_gap(
+                boundaries[1], boundaries[2], chosen)
+        methods.append(entry)
+    return {"run": run, "label": label, "selected_images_per_method": selected_count,
+            "methods": methods,
+            "interpretation": "Images selected per reviewer-marked section; "
+                              "not pathology coverage or clinical completeness."}
+
+
+def _largest_gap(start: int, end: int, chosen: list[int]) -> int:
+    """Longest run of small-bowel positions [start, end) without a selected image."""
+    inside = [p for p in chosen if start <= p < end]
+    edges = [start - 1, *inside, end]
+    return max(b - a - 1 for a, b in zip(edges, edges[1:]))

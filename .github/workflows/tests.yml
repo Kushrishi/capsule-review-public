@@ -99,6 +99,8 @@ jobs:
         run: python -m tests.browser.browser_project_roundtrip
       - name: Joint guarded choice and portable queue on generated images
         run: python -m tests.browser.browser_guarded_optimizer
+      - name: Landmarks, section counts and queue placement on generated images
+        run: python -m tests.browser.browser_anatomy
       - run: python -m tests.browser.browser_blinded_review_smoke
       - run: python -m tests.browser.restricted_browser_smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
