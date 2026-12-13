@@ -1,6 +1,6 @@
 # Public release safety
 
-The repository contains software, synthetic test fixtures, immutable protocols and non-identifying aggregate research results. Raw medical images, original per-frame annotations/identities, individual predictions, model checkpoints and private reproducibility packages must stay outside Git and public Actions artifacts. Existing dataset attribution and all negative research findings remain in place. No software licence has been added or changed.
+The repository contains software, synthetic test fixtures, immutable protocols and non-identifying aggregate research results. Raw medical images, original per-frame annotations/identities, individual predictions, model checkpoints and private reproducibility packages must stay outside Git and public Actions artifacts. Existing dataset attribution and all negative research findings remain in place. The source code is released under the [MIT licence](../LICENSE); third-party and dataset terms are listed in [NOTICE](../NOTICE.md).
 
 ## Actions boundary
 

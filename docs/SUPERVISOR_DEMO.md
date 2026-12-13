@@ -126,10 +126,10 @@ Simply picking the highest scores illustrates why the outcome matters. At 10%, t
 An annotation run is a consecutive series of corrected `blood=1` labels at Galar's native +5 source-frame stride. The study did not independently establish lesion identity, unique patients or physician reading time. Four examinations had no positive runs, so their positive-run recall is undefined. The original complete image archive was not durably retained. The [project status](PROJECT_STATUS.md) explains limits on further evaluation, including the authors’ reserved 61–80 labels and the prior CRC inspection.
 
 Source evidence:
-- [Completed locked Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) and [nonidentifying aggregate](../research/experiments/galar-unseen-11-20-20261104/aggregate.json).
-- [Original locked evaluation protocol](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json), [research commitment issue #24](https://github.com/Kushrishi/capsule-review-public/issues/24).
+- [Completed pre-specified Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) and [nonidentifying aggregate](../research/experiments/galar-unseen-11-20-20261104/aggregate.json).
+- [Original pre-specified evaluation plan](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json), [research commitment issue #24](https://github.com/Kushrishi/capsule-review-public/issues/24).
 - [Project scientific/software maturity audit](../research/docs/PROJECT_MATURITY_AUDIT_20261104.md), including model variability and failure modes.
-- [External-cohort qualification](../research/docs/EXTERNAL_COHORT_QUALIFICATION_20261104.md) and [conditional replication design](../research/docs/EXTERNAL_REPLICATION_DESIGN_DRAFT_20261104.md).
+- [External dataset screening](../research/docs/EXTERNAL_COHORT_QUALIFICATION_20261104.md) and [conditional replication design](../research/docs/EXTERNAL_REPLICATION_DESIGN_DRAFT_20261104.md).
 
 <a id="c-verify-the-demonstration-instead-of-trusting-screenshots"></a>
 
@@ -161,4 +161,4 @@ The fixture has 24 generated images, one generated score per frame and no medica
 
 A saved note records what the reviewer entered. A selection count records how many images the policy retained. Neither measures diagnostic performance or reading time.
 
-The publicly visible source has **no software licence**. Dataset licences apply separately.
+The source is released under the [MIT licence](../LICENSE). Dataset licences and other third-party terms apply separately; see [NOTICE](../NOTICE.md).

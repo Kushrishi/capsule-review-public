@@ -62,7 +62,7 @@ def test_current_science_is_linked_not_manually_copied_into_readme():
     assert "16-examination" in roadmap
     assert "docs/PROJECT_STATUS.md" in readme
     assert "docs/ROADMAP.md" in readme
-    assert "No clinical model was promoted." in readme
+    assert "No model from this work is recommended for clinical use." in readme
     assert "10% primary" in status and "−1.2668765" in status
     assert "blood=0" in provenance
     assert "61–80" in readme
