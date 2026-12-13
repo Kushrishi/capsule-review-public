@@ -1,0 +1,106 @@
+"""Mark landmarks, read section counts and per-section queue placement in Chromium.
+
+Generated nonmedical images and example scores only. Landmarks are reviewer
+labels; nothing here detects anatomy or evaluates clinical benefit.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+from pathlib import Path
+import tempfile
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+from capsule_review.importer import import_sources
+from capsule_review.store import Store
+from tests.browser.browser_project_roundtrip import open_page, ready_frame, server, wait_for
+from tests.product.test_project_api import checked
+
+
+def go(page, position):
+    page.locator('#jumpInput').fill(str(position + 1))
+    page.locator('#jumpInput').press('Tab')
+    wait_for(page, f"state.frame?.position === {position} && !state.busy")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--browser', help='Optional Chromium executable')
+    parser.add_argument('--output', type=Path, default=Path('test-results/anatomy'))
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    errors = []
+    with tempfile.TemporaryDirectory(prefix='capsule-anatomy-') as temporary:
+        workspace = Path(temporary) / 'workspace'
+        store = Store(workspace)
+        sources = []
+        for position in range(40):
+            image = io.BytesIO()
+            Image.new('RGB', (64, 48), (position * 6, 90, 120)).save(image, 'PNG')
+            sources.append((f'frame_{position:04d}.png', image.getvalue()))
+        study = import_sources(store, sources, title='Generated landmark example',
+                               source='Generated nonmedical images and example scores', synthetic=True)
+        with server(workspace, output / 'server.log') as (origin, client):
+            token = checked(client.get('/api/config'))['token']
+            frames = checked(client.get(f'/api/studies/{study["id"]}/manifest'))['frames']
+            checked(client.post(f'/api/studies/{study["id"]}/predictions',
+                headers={'X-Review-Token': token}, json={
+                    'schema_version': 1, 'study_id': study['id'],
+                    'model': {'name': 'Generated ranking example (not AI)', 'version': '1',
+                              'run_id': 'anatomy-generated-v1',
+                              'description': 'Generated scores concentrated before the pylorus.'},
+                    'predictions': [{'position': f['position'], 'image_sha256': f['source_sha256'],
+                                     'label': 'generated-score',
+                                     'score': .9 if 5 <= f['position'] < 10 else .1}
+                                    for f in frames],
+                }), 201)
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(executable_path=args.browser, headless=True,
+                                                     args=['--no-sandbox'])
+                try:
+                    context = browser.new_context(viewport={'width': 1100, 'height': 1050})
+                    page = open_page(context, origin, errors)
+                    ready_frame(page, 0)
+                    assert page.locator('#anatomyStatus').inner_text() == 'None marked'
+                    for position, button in ((2, '#markZline'), (10, '#markPylorus'), (34, '#markValve')):
+                        go(page, position)
+                        page.locator(button).click()
+                        wait_for(page, f"document.getElementById('saveStatus').textContent === 'Saved' "
+                                       f"&& document.getElementById('reviewLabel').value.startsWith('Landmark: ')")
+                    wait_for(page, "document.getElementById('anatomyStatus').textContent === '3 of 3 marked'")
+                    summary = page.locator('#anatomySummary').inner_text()
+                    assert 'Stomach: 8 imported images' in summary, summary
+                    assert 'Small bowel: 24 imported images (60.0% of the examination)' in summary, summary
+                    assert 'Colon reached' in summary
+                    assert page.locator('#anatomyBand').is_visible()
+                    assert page.locator('#anatomyBand span').count() == 4
+                    page.locator('.tertile-actions button', has_text='T2').click()
+                    wait_for(page, 'state.frame?.position === 18')
+                    page.locator('#priorityCount').fill('5')
+                    page.locator('#priorityMethod').select_option('score')
+                    page.locator('#priorityBuild').click()
+                    wait_for(page, "document.querySelectorAll('#anatomyPlacement tbody tr').length === 6")
+                    rows = {r.locator('th').inner_text(): [c.inner_text() for c in r.locator('td').all()]
+                            for r in page.locator('#anatomyPlacement tbody tr').all()}
+                    # Before Z-line, stomach, small bowel, colon, unplaced, longest small-bowel gap.
+                    assert rows['Highest scores'] == ['0', '5', '0', '0', '0', '24'], rows
+                    assert rows['Uniform'][2] == '3', rows
+                    page.locator('.anatomy-section').screenshot(path=str(output / 'anatomy-panel.png'))
+                    # Removing a landmark label is reflected immediately.
+                    go(page, 34)
+                    page.locator('#reviewLabel').fill('')
+                    page.get_by_role('button', name='Save review', exact=True).click()
+                    wait_for(page, "document.getElementById('anatomyStatus').textContent === '2 of 3 marked'")
+                    assert 'not marked' in page.locator('#anatomySummary').inner_text()
+                finally:
+                    browser.close()
+    if errors:
+        raise AssertionError(errors)
+    print('PASS landmarks, section counts, tertile navigation and queue placement in Chromium')
+
+
+if __name__ == '__main__':
+    main()

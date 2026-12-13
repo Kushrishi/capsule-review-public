@@ -33,6 +33,7 @@ from .detections import DetectionImport, save_detections, detection_runs, detect
 from .source_coverage import summarize_source_spacing
 from .prediction_service import DuplicateRunError, save_predictions
 from .priority import compare_priority_methods, list_prioritizable_runs, priority_queue
+from .anatomy import anatomy_summary
 from .baseline_data import read_json
 from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
                               MAX_V2_BYTES, MAX_FRAMES as MAX_PROJECT_FRAMES,
@@ -439,6 +440,23 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
                 "WHERE i.study_id=? ORDER BY i.start_position,i.end_position,i.id",
                 (study_id,),
             )]
+
+    @app.get('/api/studies/{study_id}/anatomy')
+    def anatomy(study_id: str, run: int | None = Query(None, ge=1),
+                label: str | None = Query(None, min_length=1, max_length=120),
+                selected_count: int | None = Query(None, ge=1, le=200_000),
+                reference: bool = False):
+        """Reviewer landmarks, section image counts and optional queue placement."""
+        require_study(study_id)
+        if (run is None) != (label is None) or (run is None) != (selected_count is None):
+            raise HTTPException(422, 'Queue placement needs run, label and selected_count together.')
+        try:
+            return anatomy_summary(store, study_id, run=run, label=label,
+                                   selected_count=selected_count, include_reference=reference)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.get('/api/studies/{study_id}/intervals')
     def intervals(study_id: str):

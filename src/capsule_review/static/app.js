@@ -54,6 +54,7 @@ function syncControls() {
   $('priorityNext').disabled = priorityBlocked || !state.priorityData ||
     state.priorityData.offset + state.priorityData.items.length >= state.priorityData.selected_images;
   $('syntheticQueueBtn').disabled = priorityBlocked;
+  for (const id of ['markZline', 'markPylorus', 'markValve']) $(id).disabled = blocked;
 }
 
 function announce(message) { $('toast').textContent = message; $('toast').hidden = false;
@@ -160,7 +161,7 @@ async function selectStudy(id) {
   $('scrubber').max = state.study.frame_count - 1; $('jumpInput').max = state.study.frame_count;
   // Keep editors disabled until the new frame and study controls finish loading.
   $('referencePanel').open = false;
-  await loadDetectionRuns(); await navigate(state.study.last_position, true); await refreshLibrary(); await loadSaved(); await loadIntervals(); await refreshModels(); await loadPriorityRuns();
+  await loadDetectionRuns(); await navigate(state.study.last_position, true); await refreshLibrary(); await loadSaved(); await loadIntervals(); await refreshModels(); await loadPriorityRuns(); await loadAnatomy();
   } finally { state.switching = false; syncControls(); }
 }
 function markDirty() { if (!state.frame) return; clearEvidenceAudit(); state.dirty = true;
@@ -176,6 +177,7 @@ async function refreshAfterSave(signal) {
   try {
     const options = {signal: controller.signal};
     await loadSaved(options); await loadReviewActivity(options); await refreshLibrary(options);
+    await loadAnatomy(options);
   } finally {
     clearTimeout(timer); signal?.removeEventListener('abort', abort);
   }
@@ -1063,6 +1065,7 @@ function resetPriorityDisplay() {
   $('prioritySelected').textContent = 'No queue';
   $('priorityItems').replaceChildren();
   $('priorityPage').textContent = '';
+  $('anatomyPlacement').replaceChildren();
   $('priorityComparison').textContent = 'Build a queue to inspect omitted imported spans across six policies; both guarded options are experimental.';
   $('prioritySummary').textContent = state.prioritySources.length
     ? 'Choose an exact image count and build a research-only, label-blind queue.'
@@ -1230,6 +1233,7 @@ async function loadPriorityPage(offset = 0) {
         const comparison = await api('/api/studies/' + studyId +
           '/priority-comparison?' + cmpParams);
         renderPriorityComparison(comparison, studyId);
+        await loadAnatomy();
       } catch (comparisonError) {
         if (state.study?.id === studyId) {
           $('priorityComparison').textContent =
@@ -1249,6 +1253,127 @@ async function loadPriorityPage(offset = 0) {
 }
 for (const id of ['prioritySource', 'priorityCount', 'priorityMethod']) {
   $(id).addEventListener('change', resetPriorityDisplay);
+}
+const ANATOMY_SECTIONS = {'before Z-line': 'Before Z-line', stomach: 'Stomach', 'small bowel': 'Small bowel', colon: 'Colon'};
+const PLACEMENT_NAMES = {score: 'Highest scores', score_diverse: 'Score + separation', score_bin: 'Top per bin',
+  score_guarded: 'Gap-guarded', score_guarded_optimal: 'Joint guarded', uniform: 'Uniform'};
+const LANDMARK_NAMES = {'z-line': 'Z-line', pylorus: 'Pylorus', 'ileocecal valve': 'Ileocaecal valve'};
+function anatomyGoTo(position, text) {
+  const button = textElement('button', text, 'quiet compact');
+  button.type = 'button';
+  button.addEventListener('click', () => {stopPlayback(); navigate(position).catch(fail);});
+  return button;
+}
+function renderAnatomyBand(report) {
+  const band = $('anatomyBand');
+  band.replaceChildren();
+  const known = report.sections.filter(s => s.imported_images !== null && s.imported_images > 0);
+  band.hidden = !known.length;
+  for (const section of report.sections) {
+    const part = document.createElement('span');
+    const share = section.imported_images === null ? 0 : section.imported_images / report.imported_images;
+    part.className = 'band-' + section.section.replace(/[^a-z]+/g, '-');
+    part.style.flexGrow = String(share);
+    part.title = ANATOMY_SECTIONS[section.section] || section.section;
+    band.append(part);
+  }
+}
+function renderAnatomy(report) {
+  const holder = $('anatomySummary');
+  holder.replaceChildren();
+  const marked = report.landmarks.filter(l => l.position !== null);
+  $('anatomyStatus').textContent = marked.length ? marked.length + ' of 3 marked' : 'None marked';
+  for (const problem of report.problems) holder.append(textElement('p', problem, 'error-text'));
+  const list = document.createElement('ul'); list.className = 'landmark-list';
+  for (const landmark of report.landmarks) {
+    const item = document.createElement('li');
+    const name = LANDMARK_NAMES[landmark.landmark] || landmark.landmark;
+    if (landmark.position === null) {
+      item.append(textElement('span', name + ': not marked', 'muted'));
+    } else {
+      const source = landmark.source_index !== null ? ' (source #' + landmark.source_index + ')' : '';
+      item.append(textElement('span', name + ': image ' + (landmark.position + 1).toLocaleString() + source + ' '));
+      item.append(anatomyGoTo(landmark.position, 'Go'));
+    }
+    list.append(item);
+  }
+  holder.append(list);
+  const facts = [];
+  if (report.gastric_images !== null) facts.push('Stomach: ' + report.gastric_images.toLocaleString() + ' imported images');
+  if (report.small_bowel_images !== null) {
+    facts.push('Small bowel: ' + report.small_bowel_images.toLocaleString() + ' imported images (' +
+      (100 * report.small_bowel_images / report.imported_images).toFixed(1) + '% of the examination)');
+  }
+  if (report.colon_reached_by_reviewer === true) facts.push('Colon reached (reviewer-marked ileocaecal valve)');
+  else if (report.colon_reached_by_reviewer === false && marked.length) facts.push('Ileocaecal valve not marked: small-bowel completeness not recorded');
+  for (const fact of facts) holder.append(textElement('p', fact, 'anatomy-fact'));
+  if (report.small_bowel_tertiles) {
+    const row = document.createElement('div'); row.className = 'tertile-actions';
+    row.append(textElement('span', 'Small-bowel thirds by image count: '));
+    for (const tertile of report.small_bowel_tertiles) row.append(anatomyGoTo(tertile.start_position, 'T' + tertile.tertile));
+    holder.append(row);
+  }
+  renderAnatomyBand(report);
+  const placement = report.queue_placement;
+  const target = $('anatomyPlacement');
+  target.replaceChildren();
+  if (!placement || !report.sections.length) return;
+  const table = document.createElement('table');
+  table.className = 'priority-comparison-table placement-table';
+  table.append(textElement('caption', 'Where each ' + placement.selected_images_per_method.toLocaleString() +
+    '-image queue falls, by reviewer-marked section. SB gap counts imported images.'));
+  const head = document.createElement('tr');
+  const columns = [['Policy', 'Selection policy'], ['Pre-Z', 'Before the Z-line'], ['Stom.', 'Stomach'],
+    ['SB', 'Small bowel'], ['Colon', 'Colon'], ['?', 'Unplaced: a needed landmark is not marked'],
+    ['SB gap', 'Longest run of small-bowel images with none selected']];
+  for (const [title, full] of columns) {
+    const cell = textElement('th', title); cell.scope = 'col'; cell.title = full;
+    if (title !== full) cell.setAttribute('aria-label', full);
+    head.append(cell);
+  }
+  const thead = document.createElement('thead'); thead.append(head); table.append(thead);
+  const body = document.createElement('tbody');
+  for (const method of placement.methods) {
+    const row = document.createElement('tr');
+    const name = textElement('th', PLACEMENT_NAMES[method.method] || method.method); name.scope = 'row'; row.append(name);
+    for (const key of Object.keys(ANATOMY_SECTIONS)) row.append(textElement('td', String(method.selected_by_section[key])));
+    row.append(textElement('td', String(method.unplaced)));
+    const gap = method.largest_unselected_small_bowel_span;
+    row.append(textElement('td', gap === undefined ? '—' : gap.toLocaleString()));
+    body.append(row);
+  }
+  table.append(body);
+  const scroller = document.createElement('div'); scroller.className = 'placement-scroll';
+  scroller.append(table); target.append(scroller);
+}
+async function loadAnatomy(options = {}) {
+  if (!state.study) return;
+  const studyId = state.study.id;
+  const params = new URLSearchParams();
+  if (state.priorityQuery) {
+    params.set('run', state.priorityQuery.run); params.set('label', state.priorityQuery.label);
+    params.set('selected_count', state.priorityQuery.selected_count);
+  }
+  const query = params.toString() ? '?' + params : '';
+  let report;
+  try { report = await api(`/api/studies/${studyId}/anatomy${query}`, options); }
+  catch (error) {
+    if (!state.priorityQuery) throw error;
+    report = await api(`/api/studies/${studyId}/anatomy`, options);
+  }
+  if (state.study?.id === studyId) renderAnatomy(report);
+}
+for (const id of ['markZline', 'markPylorus', 'markValve']) {
+  $(id).addEventListener('click', async () => {
+    if (!state.frame) return;
+    const landmark = $(id).dataset.landmark;
+    const current = $('reviewLabel').value.trim();
+    if (current && current !== landmark && !current.startsWith('Landmark: ') &&
+        !window.confirm(`Replace the reviewer label "${current}" with "${landmark}"?`)) return;
+    stopPlayback();
+    $('reviewLabel').value = landmark; markDirty();
+    if (await saveReview()) announce(landmark.replace('Landmark: ', '') + ' marked at image ' + (state.frame.position + 1) + '.');
+  });
 }
 $('priorityBuild').addEventListener('click', () => loadPriorityPage(0));
 $('syntheticQueueBtn').addEventListener('click', () => {

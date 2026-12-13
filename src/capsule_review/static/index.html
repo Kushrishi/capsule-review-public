@@ -75,6 +75,7 @@
           <label class="jump-label">Go to <input id="jumpInput" type="number" min="1" value="1" aria-label="Go to frame"></label>
         </div>
         <label class="sr-only" for="scrubber">Frame position</label><input id="scrubber" class="scrubber" type="range" min="0" max="0" value="0">
+        <div id="anatomyBand" class="anatomy-band" aria-hidden="true" hidden></div>
         <div class="timeline-caption"><span>Sequence position</span><span>Preview speed is not acquisition timing</span></div>
         <p id="sourceContinuity" class="source-continuity" role="status"></p>
         <p id="sourceStep" class="source-step" hidden></p>
@@ -133,6 +134,14 @@
         <div id="priorityItems" class="priority-items"></div>
         <div class="priority-pager"><button id="priorityPrev" class="quiet compact" disabled>Previous</button><span id="priorityPage"></span><button id="priorityNext" class="quiet compact" disabled>Next</button></div>
         <p class="panel-hint">Rankings use imported-image positions, not video timestamps or pathology ground truth. All frames stay accessible; opening queue items never automatically bookmarks or labels them.</p>
+      </section>
+      <section class="anatomy-section" aria-label="Anatomical landmarks and transit">
+        <div class="section-title small"><h2>Landmarks and transit</h2><span id="anatomyStatus">None marked</span></div>
+        <p class="panel-hint">Mark the first image past each boundary. Landmarks are saved as reviewer labels, so they are kept in exports, history and every project format.</p>
+        <div class="landmark-actions"><button id="markZline" class="outline compact" data-landmark="Landmark: Z-line" disabled>Z-line here</button><button id="markPylorus" class="outline compact" data-landmark="Landmark: pylorus" disabled>Pylorus here</button><button id="markValve" class="outline compact" data-landmark="Landmark: ileocaecal valve" disabled>Ileocaecal valve here</button></div>
+        <div id="anatomySummary" role="status" aria-live="polite"><p class="muted">No landmarks marked.</p></div>
+        <div id="anatomyPlacement"></div>
+        <p class="panel-hint">Counts are imported images, not minutes. Capture rates vary and imports may be subsampled. Reviewer landmarks are not detected anatomy.</p>
       </section>
       <section class="saved-section"><div class="section-title small"><h2>Saved frames</h2><span id="savedCount">0</span></div><div id="savedFrames"><p class="muted">Bookmarks and notes will appear here.</p></div></section>
       <section class="interval-section" aria-label="Reviewer image intervals">
@@ -193,6 +202,7 @@
     <p><strong>Export review</strong> keeps bookmarked/noted images and interval boundaries only. <strong>Export full spans</strong> produces a separate, potentially large ZIP with every <em>imported</em> image inside marked spans (plus other saved frames). It is verified before being sent and must be kept private. Neither export proves which original-video images were captured, viewed or diagnosed.</p>
     <p><strong>Export saved images</strong> streams only images with an explicit saved bookmark, note or label. Marked intervals are retained as context but are not expanded. It supports larger saved sets without raising the illustrated-review limits. This evidence archive is not a complete workspace backup.</p>
     <p><strong>Save project</strong> prepares all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. Preparation shows progress and can be cancelled until its final step. Keep the application open until the browser or native download finishes. The visible <strong>Download project</strong> link retries the same prepared copy for ten minutes; later edits are not included. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Both allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</span></p>
+    <p><strong>Landmarks and transit</strong> marks the first image past the Z-line, pylorus and ileocaecal valve. The panel then counts imported images per section, splits the small bowel into thirds for scoring, and, after you build a queue, shows how many images each policy places in each section. Landmarks are saved as reviewer labels. Counts are imported images, not minutes.</p>
     <p>Reference labels are separate from model output. Train and install an optional local baseline to run region classification. No medically trained weights are bundled. Prediction scores are not assumed to be calibrated probabilities.</p>
     <p class="panel-hint">This local app has no user authentication. Keep it on localhost; do not expose it to the internet. Workspace files are not encrypted.</p>
   </dialog>
