@@ -9,6 +9,7 @@ abstract: >-
 authors:
   - family-names: Rishi
     given-names: Kush
+    orcid: "https://orcid.org/0009-0005-5799-1268"
 version: 0.2.0
 license: MIT
 repository-code: "https://github.com/Kushrishi/capsule-review-public"
@@ -17,3 +18,4 @@ keywords:
   - frame selection
   - image review
   - research software
+url: "https://kushrishi.com"
