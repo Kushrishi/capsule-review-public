@@ -4,11 +4,15 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
+**Can a model pick which capsule-camera images a reviewer should see first?**
+
 A capsule endoscope is a pill-sized camera that takes tens of thousands of images on its way through the gut, and a clinician has to review them. Capsule Review is a local, offline viewer for that review: notes, bookmarks, intervals and anatomical landmarks, saved as a project you can reopen on another machine. The research behind it asks whether **letting a model choose which images to review finds more bleeding than looking at evenly spaced images**.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [Walkthrough](docs/SUPERVISOR_DEMO.md) · [Research summary](docs/RESEARCH_COLLABORATION_BRIEF.md) · [Status](docs/PROJECT_STATUS.md)
 
-![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
+![Paired dot chart for six examinations. Each line joins the share of bleeding episodes reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/assets/overview.png)
+
+*For each of the six Galar examinations with blood-positive annotation runs, the share of runs that at least one chosen image landed in. A run is a stretch of consecutive images labelled blood in the dataset, not a confirmed lesion. Means: 50.6% evenly spaced, 49.4% by model score.*
 
 ## Result: inconclusive
 
@@ -44,6 +48,8 @@ capsule-review --data-dir ./demo-workspace serve
 Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores. No medical images or trained models are distributed. Compare review queues at the same image count, see which images each one leaves out, and **Save project** to move the review to another workspace. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows; [desktop setup](docs/DESKTOP.md) covers the optional native app.
 
 Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on your own machine only; it has no user accounts.
+
+![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
 
 ## How it works
 
