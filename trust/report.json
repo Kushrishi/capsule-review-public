@@ -1,0 +1,48 @@
+{
+  "format": "trust-report/1",
+  "project": "Capsule Review",
+  "question": "Can a model pick which capsule-camera images a reviewer should see first?",
+  "next_check": "Run the single pre-registered test on the Galar authors' reserved examinations 61 to 80 with a stronger short-event detector, then a reader study with clinicians.",
+  "runs": {
+    "paired": {"command": ["python", "scripts/paired_uncertainty_galar_11_20.py"]}
+  },
+  "claims": [
+    {
+      "id": "primary-comparison",
+      "question": "At a 10% review budget, does model-guided selection reach more bleeding runs than evenly spaced images?",
+      "status": "unclear",
+      "answer": "Cannot tell. Across six examinations the model method was better in 2, worse in 2 and tied in 2, and either method could be better by about 10 points.",
+      "measure": "mean difference in the share of annotated bleeding runs reached, model score per time bin minus evenly spaced",
+      "unit": "points",
+      "value": {"from": "research/experiments/galar-unseen-11-20-20261104/aggregate.json#/mean_examination_level_score_bin_minus_uniform_run_recall", "shown": -1.27, "digits": 2, "scale": 100},
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {"from": "run:paired/stdout.json#/t95_interval_pp/0", "shown": -11.5, "digits": 1},
+        "high": {"from": "run:paired/stdout.json#/t95_interval_pp/1", "shown": 9.0, "digits": 1},
+        "method": "paired t interval over 6 examinations"
+      },
+      "evidence": {"level": 3, "data": "Galar examinations 11 to 20 (163,161 images), held out from development; six had blood-positive annotation runs", "plan_fixed_first": true},
+      "limits": [
+        "An annotation run is a stretch of positive dataset labels, not a confirmed lesion",
+        "Nothing here measures diagnostic accuracy or reading time",
+        "Examination IDs are not verified as distinct patients",
+        "Examinations 11 to 20 have now been inspected and are no longer an untouched test set"
+      ],
+      "details": "research/docs/GALAR_UNSEEN_11_20_RESULTS.md"
+    },
+    {
+      "id": "top-scores",
+      "question": "Does simply taking the highest-scoring images reach more bleeding runs?",
+      "status": "not shown",
+      "answer": "No. It found more positive images but far fewer distinct runs, because high scores cluster in a few runs.",
+      "measure": "distinct annotated bleeding runs reached at a 10% budget by the highest-scoring images, out of 154",
+      "value": {"from": "research/experiments/galar-unseen-11-20-20261104/aggregate.json#/budget_summary/10/policies/score/pooled_annotation_runs_hit", "shown": 28},
+      "range": null,
+      "no_range_because": "this is a pooled count from one locked study; evenly spaced images reached 63 of the same runs",
+      "evidence": {"level": 3, "data": "the same Galar examinations 11 to 20", "plan_fixed_first": true},
+      "limits": ["Counts runs pooled across examinations, so long examinations weigh more"],
+      "details": "research/docs/GALAR_UNSEEN_11_20_RESULTS.md"
+    }
+  ]
+}
