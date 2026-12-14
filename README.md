@@ -20,13 +20,13 @@ In a pre-specified study on Galar examinations 11–20 (163,161 images), each me
 
 | Method | Runs reached (mean) |
 | --- | ---: |
-| Model score, best image per time bin | 49.35% |
-| Evenly spaced images | 50.62% |
+| Model score, best image per time bin | 49.4% |
+| Evenly spaced images | 50.6% |
 | Difference | −1.27 points (95% interval −11.5 to +9.0) |
 
 The model method did better in 2 examinations, worse in 2 and tied in 2 (sign test p = 1.0). **Six examinations cannot tell the two methods apart**; either could be better by about 10 points.
 
-One contrast is clear. Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154), because high scores cluster in a few runs.
+One contrast is clear. Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154). High scores cluster in a few runs.
 
 **Limits.** An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 have now been inspected and are no longer an untouched test set. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
