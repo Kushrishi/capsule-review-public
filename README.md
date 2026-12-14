@@ -10,7 +10,7 @@ A capsule endoscope is a pill-sized camera that takes tens of thousands of image
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [Walkthrough](docs/SUPERVISOR_DEMO.md) · [Research summary](docs/RESEARCH_COLLABORATION_BRIEF.md) · [Status](docs/PROJECT_STATUS.md)
 
-![Paired dot chart for six examinations. Each line joins the share of bleeding episodes reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/assets/overview.png)
+![Paired dot chart for six examinations. Each line joins the share of bleeding episodes reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/images/results-overview.png)
 
 *For each of the six Galar examinations with blood-positive annotation runs, the share of runs that at least one chosen image landed in. A run is a stretch of consecutive images labelled blood in the dataset, not a confirmed lesion. Means: 50.6% evenly spaced, 49.4% by model score.*
 
