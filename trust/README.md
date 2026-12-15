@@ -8,6 +8,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | --- | --- | --- |
 | [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
 | [Does the second detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
+| [Can a model find which part of the gut each image comes from?](#gut-position) | Shown | Level 3, held-out data |
 | [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
 | [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
 
@@ -40,6 +41,20 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Checked on | Level 4 of 5, independent data (real data from a different source, kept aside until the method was fixed): SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding. Plan fixed before the result was seen. |
 | Does not show | Selected still images are usually easier than complete video. It does not test the review method. Not clinical validation. |
 | Details | [research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md](../research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md) |
+
+<a id="gut-position"></a>
+
+## Can a model find which part of the gut each image comes from?
+
+**Shown.** Yes on average, but not reliably in every examination. It beat a fixed guess in 18 of 20 examinations, and three examinations went badly wrong without any warning.
+
+| | |
+| --- | --- |
+| Number | 92.9 %: mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon |
+| Uncertainty | 95% interval: 85.0 to 99.1 % (bootstrap over 20 examinations) |
+| Checked on | Level 3 of 5, held-out data (real data from the same source, kept aside until the method was fixed): Galar examinations 61 to 80 (234,555 images), not used for fitting; section labels were read once, after the predictions were fixed. Plan fixed before the result was seen. |
+| Does not show | Same dataset as the training data, and examinations are not verified as distinct patients. The worst examination reached only 41% agreement. Not clinical validation. |
+| Details | [research/docs/GUT_POSITION_RESULTS.md](../research/docs/GUT_POSITION_RESULTS.md) |
 
 <a id="primary-comparison"></a>
 

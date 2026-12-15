@@ -12,7 +12,7 @@ A capsule endoscope is a pill-sized camera that takes tens of thousands of image
 
 ![Paired dot chart for six examinations. Each line joins the share of bleeding runs reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/images/results-overview.png)
 
-*First study. Share of blood-positive annotation runs reached by at least one chosen image, in six examinations. Means: 50.6% evenly spaced, 49.4% by model score.*
+*First study, six examinations.*
 
 ## Result: not shown
 
@@ -29,9 +29,11 @@ The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only
 
 The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
 
+A separate model, not yet in the viewer, finds where the capsule leaves the stomach and enters the colon. In 20 test examinations it placed 92.9% of images correctly, with three large misses ([result](research/docs/GUT_POSITION_RESULTS.md)).
+
 The first study was inconclusive (95% interval −11.5 to +9.0 points).
 
-A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. A further blood test needs a new source. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
+A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
 Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [all results](docs/RESULTS.md).
 

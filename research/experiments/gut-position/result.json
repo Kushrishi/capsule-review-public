@@ -1,0 +1,749 @@
+{
+ "schema_version": 1,
+ "predictions_sha256": "5c661f0e5fca21a53db77066334606980b47650bd97f93084fb9a53a4ce942d3",
+ "examinations": 20,
+ "primary": {
+  "mean_gain_over_fixed_guess": 0.20185997635379774,
+  "p_one_sided": 0.00017070770263671875,
+  "decision": "shown"
+ },
+ "mean_agreement": {
+  "model": 0.928805906931262,
+  "fixed_guess": 0.7269459305774645,
+  "label": 0.999806514027733,
+  "single_image": 0.89780022751319
+ },
+ "model_agreement_interval_95": [
+  0.8497963255412958,
+  0.9912941314200612
+ ],
+ "model_agreement_lowest": 0.4107298001737619,
+ "crossings": {
+  "leaves_stomach": {
+   "model": {
+    "median_error_pct": 0.15862944732246914,
+    "within_1_pct": 15,
+    "within_5_pct": 19
+   },
+   "fixed_guess": {
+    "median_error_pct": 3.0218592720486086,
+    "within_1_pct": 3,
+    "within_5_pct": 16
+   }
+  },
+  "enters_colon": {
+   "model": {
+    "median_error_pct": 0.010551033350058373,
+    "within_1_pct": 17,
+    "within_5_pct": 18
+   },
+   "fixed_guess": {
+    "median_error_pct": 20.671989978715196,
+    "within_1_pct": 0,
+    "within_5_pct": 2
+   }
+  }
+ },
+ "by_examination": [
+  {
+   "exam": 61,
+   "images": 9601,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9976044162066452,
+    "fixed_guess": 0.8614727632538277,
+    "label": 1.0,
+    "single_image": 0.9922924695344235
+   },
+   "crossings": {
+    "model": [
+     500,
+     7743
+    ],
+    "fixed_guess": [
+     495,
+     6431
+    ],
+    "label": [
+     477,
+     7743
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.23955837933548588,
+     0.0
+    ],
+    "fixed_guess": [
+     0.1874804707842933,
+     13.665243203832935
+    ]
+   }
+  },
+  {
+   "exam": 62,
+   "images": 4604,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.4107298001737619,
+    "fixed_guess": 0.6337966985230234,
+    "label": 1.0,
+    "single_image": 0.3972632493483927
+   },
+   "crossings": {
+    "model": [
+     479,
+     1966
+    ],
+    "fixed_guess": [
+     238,
+     3084
+    ],
+    "label": [
+     404,
+     4604
+    ]
+   },
+   "error_pct": {
+    "model": [
+     1.629018245004344,
+     57.29800173761946
+    ],
+    "fixed_guess": [
+     3.6055603822762814,
+     33.01476976542137
+    ]
+   }
+  },
+  {
+   "exam": 63,
+   "images": 8608,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9997676579925651,
+    "fixed_guess": 0.7366403345724907,
+    "label": 1.0,
+    "single_image": 0.9897769516728625
+   },
+   "crossings": {
+    "model": [
+     412,
+     8001
+    ],
+    "fixed_guess": [
+     444,
+     5766
+    ],
+    "label": [
+     413,
+     8002
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.011617100371747211,
+     0.011617100371747211
+    ],
+    "fixed_guess": [
+     0.3601301115241636,
+     25.975836431226767
+    ]
+   }
+  },
+  {
+   "exam": 64,
+   "images": 9205,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9983704508419338,
+    "fixed_guess": 0.6182509505703422,
+    "label": 1.0,
+    "single_image": 0.9199348180336774
+   },
+   "crossings": {
+    "model": [
+     15,
+     9205
+    ],
+    "fixed_guess": [
+     475,
+     6166
+    ],
+    "label": [
+     0,
+     9205
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.16295491580662683,
+     0.0
+    ],
+    "fixed_guess": [
+     5.160239000543183,
+     33.014665942422596
+    ]
+   }
+  },
+  {
+   "exam": 65,
+   "images": 14380,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9986091794158554,
+    "fixed_guess": 0.7673852573018081,
+    "label": 1.0,
+    "single_image": 0.9920027816411683
+   },
+   "crossings": {
+    "model": [
+     2760,
+     10939
+    ],
+    "fixed_guess": [
+     742,
+     9632
+    ],
+    "label": [
+     2762,
+     10957
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.013908205841446454,
+     0.12517385257301808
+    ],
+    "fixed_guess": [
+     14.047287899860917,
+     9.214186369958275
+    ]
+   }
+  },
+  {
+   "exam": 66,
+   "images": 14246,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992980485750386,
+    "fixed_guess": 0.6765407833777902,
+    "label": 1.0,
+    "single_image": 0.9544433525200056
+   },
+   "crossings": {
+    "model": [
+     311,
+     5368
+    ],
+    "fixed_guess": [
+     735,
+     9542
+    ],
+    "label": [
+     301,
+     5368
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.07019514249613927,
+     0.0
+    ],
+    "fixed_guess": [
+     3.046469184332444,
+     29.29945247788853
+    ]
+   }
+  },
+  {
+   "exam": 67,
+   "images": 10543,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998103006734326,
+    "fixed_guess": 0.8158968035663473,
+    "label": 1.0,
+    "single_image": 0.9868158968035663
+   },
+   "crossings": {
+    "model": [
+     229,
+     5436
+    ],
+    "fixed_guess": [
+     544,
+     7062
+    ],
+    "label": [
+     228,
+     5437
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.009484966328369534,
+     0.009484966328369534
+    ],
+    "fixed_guess": [
+     2.9972493597647727,
+     15.413070283600494
+    ]
+   }
+  },
+  {
+   "exam": 68,
+   "images": 8030,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9976338729763388,
+    "fixed_guess": 0.9084682440846824,
+    "label": 1.0,
+    "single_image": 0.8570361145703611
+   },
+   "crossings": {
+    "model": [
+     210,
+     5891
+    ],
+    "fixed_guess": [
+     414,
+     5379
+    ],
+    "label": [
+     191,
+     5891
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.23661270236612703,
+     0.0
+    ],
+    "fixed_guess": [
+     2.7770859277708593,
+     6.376089663760896
+    ]
+   }
+  },
+  {
+   "exam": 69,
+   "images": 9839,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9988820002032727,
+    "fixed_guess": 0.7798556763898771,
+    "label": 1.0,
+    "single_image": 0.9788596402073382
+   },
+   "crossings": {
+    "model": [
+     305,
+     8560
+    ],
+    "fixed_guess": [
+     508,
+     6590
+    ],
+    "label": [
+     314,
+     8562
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.09147271064132534,
+     0.02032726903140563
+    ],
+    "fixed_guess": [
+     1.971745096046346,
+     20.042687264965952
+    ]
+   }
+  },
+  {
+   "exam": 70,
+   "images": 14604,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9612434949328951,
+    "fixed_guess": 0.6355792933442892,
+    "label": 1.0,
+    "single_image": 0.9632292522596549
+   },
+   "crossings": {
+    "model": [
+     1820,
+     14604
+    ],
+    "fixed_guess": [
+     754,
+     9782
+    ],
+    "label": [
+     1371,
+     14487
+    ]
+   },
+   "error_pct": {
+    "model": [
+     3.074500136948781,
+     0.8011503697617092
+    ],
+    "fixed_guess": [
+     4.224869898657902,
+     32.21720076691317
+    ]
+   }
+  },
+  {
+   "exam": 71,
+   "images": 9073,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9982365259561335,
+    "fixed_guess": 0.7535545023696683,
+    "label": 1.0,
+    "single_image": 0.9940482751019508
+   },
+   "crossings": {
+    "model": [
+     855,
+     7938
+    ],
+    "fixed_guess": [
+     468,
+     6077
+    ],
+    "label": [
+     841,
+     7940
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.15430397883831148,
+     0.02204342554833021
+    ],
+    "fixed_guess": [
+     4.111098864763584,
+     20.533450898269592
+    ]
+   }
+  },
+  {
+   "exam": 72,
+   "images": 13286,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9960861056751468,
+    "fixed_guess": 0.9336143308746049,
+    "label": 1.0,
+    "single_image": 0.9840433539063677
+   },
+   "crossings": {
+    "model": [
+     256,
+     9401
+    ],
+    "fixed_guess": [
+     686,
+     8899
+    ],
+    "label": [
+     307,
+     9402
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.3838627126298359,
+     0.007526719855486978
+    ],
+    "fixed_guess": [
+     2.852626825229565,
+     3.7859400873099505
+    ]
+   }
+  },
+  {
+   "exam": 73,
+   "images": 5459,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.6896867558160835,
+    "fixed_guess": 0.05165781278622458,
+    "label": 1.0,
+    "single_image": 0.7512364901996703
+   },
+   "crossings": {
+    "model": [
+     5459,
+     5459
+    ],
+    "fixed_guess": [
+     282,
+     3656
+    ],
+    "label": [
+     3765,
+     5459
+    ]
+   },
+   "error_pct": {
+    "model": [
+     31.031324418391648,
+     0.0
+    ],
+    "fixed_guess": [
+     63.8028943029859,
+     33.02802711119253
+    ]
+   }
+  },
+  {
+   "exam": 74,
+   "images": 20018,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998001798381456,
+    "fixed_guess": 0.6589069837146568,
+    "label": 1.0,
+    "single_image": 0.8480367669097812
+   },
+   "crossings": {
+    "model": [
+     819,
+     20018
+    ],
+    "fixed_guess": [
+     1033,
+     13408
+    ],
+    "label": [
+     815,
+     20018
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.01998201618543311,
+     0.0
+    ],
+    "fixed_guess": [
+     1.0890198821061046,
+     33.02028174642822
+    ]
+   }
+  },
+  {
+   "exam": 75,
+   "images": 9303,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9587229925830377,
+    "fixed_guess": 0.9389444265290766,
+    "label": 0.9961302805546598,
+    "single_image": 0.9172310007524455
+   },
+   "crossings": {
+    "model": [
+     106,
+     6809
+    ],
+    "fixed_guess": [
+     480,
+     6231
+    ],
+    "label": [
+     106,
+     6461
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.0,
+     3.740728797162206
+    ],
+    "fixed_guess": [
+     4.020208534881221,
+     2.472320756745136
+    ]
+   }
+  },
+  {
+   "exam": 76,
+   "images": 15345,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.6082763115021179,
+    "fixed_guess": 0.8004561746497231,
+    "label": 1.0,
+    "single_image": 0.5960247637666992
+   },
+   "crossings": {
+    "model": [
+     338,
+     6875
+    ],
+    "fixed_guess": [
+     792,
+     10278
+    ],
+    "label": [
+     338,
+     12886
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.0,
+     39.17236884978821
+    ],
+    "fixed_guess": [
+     2.9586184424894104,
+     16.995764092538288
+    ]
+   }
+  },
+  {
+   "exam": 77,
+   "images": 20848,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9890636991557943,
+    "fixed_guess": 0.8891500383729855,
+    "label": 1.0,
+    "single_image": 0.9156753645433615
+   },
+   "crossings": {
+    "model": [
+     2211,
+     15366
+    ],
+    "fixed_guess": [
+     1076,
+     13964
+    ],
+    "label": [
+     1984,
+     15367
+    ]
+   },
+   "error_pct": {
+    "model": [
+     1.0888334612432846,
+     0.004796623177283192
+    ],
+    "fixed_guess": [
+     4.3553338449731385,
+     6.7296623177283195
+    ]
+   }
+  },
+  {
+   "exam": 78,
+   "images": 16210,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9772362739049969,
+    "fixed_guess": 0.6423195558297348,
+    "label": 1.0,
+    "single_image": 0.9521900061690315
+   },
+   "crossings": {
+    "model": [
+     744,
+     16194
+    ],
+    "fixed_guess": [
+     836,
+     10857
+    ],
+    "label": [
+     379,
+     16198
+    ]
+   },
+   "error_pct": {
+    "model": [
+     2.2516964836520668,
+     0.024676125848241828
+    ],
+    "fixed_guess": [
+     2.8192473781616285,
+     32.948797038864896
+    ]
+   }
+  },
+  {
+   "exam": 79,
+   "images": 7674,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9971331769611675,
+    "fixed_guess": 0.6669272869429241,
+    "label": 1.0,
+    "single_image": 0.9861871253583528
+   },
+   "crossings": {
+    "model": [
+     1368,
+     6728
+    ],
+    "fixed_guess": [
+     396,
+     5140
+    ],
+    "label": [
+     1355,
+     6737
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.16940317956737033,
+     0.11727912431587177
+    ],
+    "fixed_guess": [
+     12.49674224654678,
+     20.810529059160803
+    ]
+   }
+  },
+  {
+   "exam": 80,
+   "images": 13679,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9999268952408802,
+    "fixed_guess": 0.7695006944952116,
+    "label": 1.0,
+    "single_image": 0.9796768769646904
+   },
+   "crossings": {
+    "model": [
+     821,
+     12201
+    ],
+    "fixed_guess": [
+     706,
+     9162
+    ],
+    "label": [
+     821,
+     12200
+    ]
+   },
+   "error_pct": {
+    "model": [
+     0.0,
+     0.00731047591198187
+    ],
+    "fixed_guess": [
+     0.840704729877915,
+     22.20922582060092
+    ]
+   }
+  }
+ ]
+}
