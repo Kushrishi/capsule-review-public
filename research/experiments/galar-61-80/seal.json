@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "rehearsal": false,
+  "status": "All scores and queues frozen. No outcome label has been read.",
+  "master_sha256": "5dadb4da19eee32cdcd0c590fcf5b6ea6689c64a5593d0df69597176a259ea3c",
+  "checkpoint_sha256": "fd0afec6c6be72b292f28449ae89e80914210fcd59508b7f71e1a043ea9f317c",
+  "eligibility": {
+    "61": {
+      "published_rows": 9601,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 9601,
+      "missing_images": 0
+    },
+    "62": {
+      "published_rows": 4604,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 4604,
+      "missing_images": 0
+    },
+    "63": {
+      "published_rows": 8608,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 8608,
+      "missing_images": 0
+    },
+    "64": {
+      "published_rows": 9205,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 9205,
+      "missing_images": 0
+    },
+    "65": {
+      "published_rows": 14380,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 14380,
+      "missing_images": 0
+    },
+    "66": {
+      "published_rows": 14246,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 14246,
+      "missing_images": 0
+    },
+    "67": {
+      "published_rows": 10543,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 10543,
+      "missing_images": 0
+    },
+    "68": {
+      "published_rows": 8030,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 8030,
+      "missing_images": 0
+    },
+    "69": {
+      "published_rows": 9839,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 9839,
+      "missing_images": 0
+    },
+    "70": {
+      "published_rows": 14604,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 14604,
+      "missing_images": 0
+    },
+    "71": {
+      "published_rows": 9073,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 9073,
+      "missing_images": 0
+    },
+    "72": {
+      "published_rows": 13286,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 13286,
+      "missing_images": 0
+    },
+    "73": {
+      "published_rows": 5459,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 5459,
+      "missing_images": 0
+    },
+    "74": {
+      "published_rows": 20018,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 20018,
+      "missing_images": 0
+    },
+    "75": {
+      "published_rows": 9303,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 9303,
+      "missing_images": 0
+    },
+    "76": {
+      "published_rows": 15345,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 15345,
+      "missing_images": 0
+    },
+    "77": {
+      "published_rows": 20848,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 20848,
+      "missing_images": 0
+    },
+    "78": {
+      "published_rows": 16210,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 16210,
+      "missing_images": 0
+    },
+    "79": {
+      "published_rows": 7674,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 7674,
+      "missing_images": 0
+    },
+    "80": {
+      "published_rows": 13679,
+      "unknown": 0,
+      "rule": "stride 5, unchanged",
+      "eligible": 13679,
+      "missing_images": 0
+    }
+  }
+}
