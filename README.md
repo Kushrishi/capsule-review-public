@@ -28,7 +28,7 @@ The model method did better in 2 examinations, worse in 2 and tied in 2 (sign te
 
 Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154). High scores cluster in a few runs.
 
-**Limits.** An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 are no longer untouched. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
+An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 are no longer untouched. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
 Numbers: [`aggregate.json`](research/experiments/galar-unseen-11-20-20261104/aggregate.json); interval and sign test: [`paired_uncertainty_galar_11_20.py`](scripts/paired_uncertainty_galar_11_20.py); methods: [study report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md).
 
@@ -53,10 +53,10 @@ Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your
 
 ## How it works
 
-1. **Import** an image sequence; each frame is checked and stored with its hash.
-2. **Review** frame by frame, recording notes, bookmarks, intervals and landmarks (Z-line, pylorus, ileocaecal valve).
-3. **Compare queues.** Six fixed rules, such as evenly spaced and highest score, each pick the same number of images, and the viewer shows what each one omits.
-4. **Save** a portable project that reopens with identical images and records.
+1. Import an image sequence; each frame is checked and stored with its hash.
+2. Review frame by frame, recording notes, bookmarks, intervals and landmarks (Z-line, pylorus, ileocaecal valve).
+3. Compare queues: six fixed rules, such as evenly spaced and highest score, each pick the same number of images, and the viewer shows what each one omits.
+4. Save a portable project that reopens with identical images and records.
 
 ![Six-image queues from generated scores, showing which frames each selection rule picks](docs/images/synthetic-policy-comparison.png)
 
