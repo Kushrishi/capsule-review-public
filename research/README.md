@@ -1,6 +1,6 @@
 # Research record
 
-This directory holds the study protocols, aggregate findings and source revisions. Start with the [research synthesis](../docs/RESEARCH_COLLABORATION_BRIEF.md) or the [primary comparison on examinations 11–20](docs/GALAR_UNSEEN_11_20_RESULTS.md). The [viewer walkthrough](../docs/SUPERVISOR_DEMO.md) uses generated images.
+This directory holds the study protocols, aggregate findings and source revisions. Start with the [results summary](../docs/RESULTS.md) or the [primary comparison on examinations 11–20](docs/GALAR_UNSEEN_11_20_RESULTS.md). The [user guide](../docs/USER_GUIDE.md) uses generated images.
 
 | Material | Location |
 | --- | --- |
@@ -8,7 +8,7 @@ This directory holds the study protocols, aggregate findings and source revision
 | Non-identifying experiment aggregates and technical receipts | [`experiments/`](experiments/) |
 | Exact historical source retained when a current verifier is hardened | [`frozen_code/`](frozen_code/) |
 
-The [project status](../docs/PROJECT_STATUS.md) summarizes the software and its scientific limitations.
+[Methods](../docs/METHODS.md) defines the endpoint and how each study is locked.
 
 ## Reproducing recorded work
 

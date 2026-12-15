@@ -8,7 +8,7 @@
 
 A capsule endoscope is a pill-sized camera that takes tens of thousands of images on its way through the gut, and a clinician has to review them. Capsule Review is a local, offline viewer for that review: notes, bookmarks, intervals and anatomical landmarks, saved as a project you can reopen on another machine. The research behind it asks whether **letting a model choose which images to review finds more bleeding than looking at evenly spaced images**.
 
-[Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [Walkthrough](docs/SUPERVISOR_DEMO.md) · [Research summary](docs/RESEARCH_COLLABORATION_BRIEF.md) · [Status](docs/PROJECT_STATUS.md)
+[Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
 ![Paired dot chart for six examinations. Each line joins the share of bleeding episodes reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/images/results-overview.png)
 
@@ -45,7 +45,7 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores. No medical images or trained models are distributed. Compare review queues at the same image count, see which images each one leaves out, and **Save project** to move the review to another workspace. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows; [desktop setup](docs/DESKTOP.md) covers the optional native app.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores. No medical images or trained models are distributed. Compare review queues at the same image count, see which images each one leaves out, and **Save project** to move the review to another workspace. The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 
 Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on your own machine only; it has no user accounts.
 
@@ -66,7 +66,7 @@ Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on you
 | --- | --- |
 | `src/capsule_review/` | The viewer: import, queues, annotation, export |
 | `tests/product/`, `tests/browser/`, `tests/desktop/` | Viewer and interface tests |
-| `docs/` | User guides, [status](docs/PROJECT_STATUS.md) and [plan](docs/ROADMAP.md) |
+| `docs/` | [User guide](docs/USER_GUIDE.md), [methods](docs/METHODS.md) and [results](docs/RESULTS.md) |
 | `research/` | Protocols, locked experiments and dated results ([guide](research/README.md)) |
 | `scripts/`, `tests/research/` | Research utilities and their tests |
 | `archive/` | Retired research workflows, kept for reproduction |

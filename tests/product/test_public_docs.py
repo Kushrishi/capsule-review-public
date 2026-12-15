@@ -15,15 +15,13 @@ DOCS = (
     ROOT / "research/docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md",
     ROOT / "docs" / "PUBLIC_RELEASE_SAFETY.md",
     ROOT / "research/docs" / "PROJECT_MATURITY_AUDIT_20261104.md",
-    ROOT / "docs" / "SUPERVISOR_DEMO.md",
-    ROOT / "docs" / "RESEARCH_COLLABORATION_BRIEF.md",
-    ROOT / "docs" / "RESEARCH_REVIEW_QUEUE.md",
+    ROOT / "docs" / "USER_GUIDE.md",
+    ROOT / "docs" / "METHODS.md",
     ROOT / "research/docs" / "ORIGINAL_BLOOD_PHOTOMETRIC_ROBUSTNESS_20261104.md",
     ROOT / "research/docs" / "GALAR_EXAM_EXCLUDED_ADAPTATION_RESULTS.md",
     ROOT / "research/docs" / "MATCHED_PRETRAINED_PROBE_LOCK_20261104.md",
     ROOT / "research/docs" / "GALAR_MATCHED_PRETRAINED_PROBE_20261104.md",
-    ROOT / "docs" / "PROJECT_STATUS.md",
-    ROOT / "docs" / "ROADMAP.md",
+    ROOT / "docs" / "RESULTS.md",
     ROOT / "research/docs" / "GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md",
     ROOT / "research/docs" / "GALAR_VISUAL_SIMILARITY_TRIAGE_20261105.md",
     ROOT / "research/docs" / "GALAR_GROUP_AND_FOLD_READINESS_20261105.md",
@@ -52,16 +50,15 @@ def test_critical_public_document_links_resolve():
 
 def test_current_science_is_linked_not_manually_copied_into_readme():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    status = (ROOT / "docs" / "PROJECT_STATUS.md").read_text(encoding="utf-8")
-    roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    status = (ROOT / "docs" / "RESULTS.md").read_text(encoding="utf-8")
     provenance = (ROOT / "research/docs" / "GALAR_NEGATIVE_22_24_RESULTS.md").read_text(encoding="utf-8")
     results = (ROOT / "research/docs" / "GALAR_NEGATIVE_EXPANSION_CV_RESULTS.md").read_text(encoding="utf-8")
     for record in (provenance, results):
         assert "11,147" in record and "512" in record
-    assert "11,147" in roadmap
-    assert "16-examination" in roadmap
-    assert "docs/PROJECT_STATUS.md" in readme
-    assert "docs/ROADMAP.md" in readme
+    assert "11,147" in status
+    assert "16-examination" in status
+    assert "docs/RESULTS.md" in readme
+    assert "docs/METHODS.md" in readme
     assert "No model from this work is recommended for clinical use." in readme
     assert "10% primary" in status and "−1.2668765" in status
     assert "blood=0" in provenance
