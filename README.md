@@ -10,7 +10,7 @@ A capsule endoscope is a pill-sized camera that takes tens of thousands of image
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
-![Two paired dot charts, six examinations each, joining bleeding runs reached by evenly spaced and by model-chosen images. First test: two lines rise, two fall, two flat. Locked test: four rise, two flat.](docs/images/results-overview.png)
+![Two paired dot charts, six examinations each, joining bleeding runs reached by evenly spaced and by model-chosen images. First test: two rise, two fall, two flat. Locked test: four rise, two flat.](docs/images/results-overview.png)
 
 *First study, six examinations.*
 
