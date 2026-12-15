@@ -20,7 +20,7 @@
   "claims": [
     {
       "id": "stronger-detector",
-      "question": "With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?",
+      "question": "With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?",
       "status": "not shown",
       "answer": "Not by the rule fixed in advance. The model method was better in 4 examinations, tied in 2 and worse in none, but p was 0.0625 and the plan required less than 0.05.",
       "measure": "mean difference in the share of annotated bleeding runs reached, model score per time bin minus evenly spaced",
@@ -61,7 +61,7 @@
     },
     {
       "id": "outside-detector",
-      "question": "Does the stronger detector still pick out bleeding images at another hospital?",
+      "question": "Does the second detector still pick out bleeding images at another hospital?",
       "status": "shown",
       "answer": "Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.",
       "measure": "AUROC, the chance that a bleeding image scores above another image (0.5 is guessing)",

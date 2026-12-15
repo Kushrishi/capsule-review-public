@@ -6,8 +6,8 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 | Question | Answer | Checked on |
 | --- | --- | --- |
-| [With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
-| [Does the stronger detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
+| [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
+| [Does the second detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
 | [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
 | [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
 
@@ -15,7 +15,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 <a id="stronger-detector"></a>
 
-## With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?
+## With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?
 
 **Not shown.** Not by the rule fixed in advance. The model method was better in 4 examinations, tied in 2 and worse in none, but p was 0.0625 and the plan required less than 0.05.
 
@@ -29,7 +29,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 <a id="outside-detector"></a>
 
-## Does the stronger detector still pick out bleeding images at another hospital?
+## Does the second detector still pick out bleeding images at another hospital?
 
 **Shown.** Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.
 

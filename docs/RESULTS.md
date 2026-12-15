@@ -2,7 +2,7 @@
 
 **Updated 15 December 2026.** What the studies found, what the software can do, what is still uncertain and what comes next. Every number links to its dated record in [`research/`](../research/README.md); those records are not edited. Methods and definitions are in [METHODS.md](METHODS.md).
 
-## Locked test of a stronger detector: Galar 61–80
+## Locked test of a second detector: Galar 61–80
 
 The authors' reserved examinations were scored once, on 15 December 2026, with a detector fitted on 1–60. The question, endpoint, model and scores were all published before any 61–80 blood label was opened ([lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [frozen model](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_STAGE_2.json), [seal](../research/experiments/galar-61-80/seal.json)).
 
@@ -50,11 +50,11 @@ These used examinations that had already been inspected, so they are diagnostics
 | [Compact CNN vs frozen MobileNet](../research/docs/FROZEN_REPRESENTATION_SHORT_EVENT_RESULTS_20261109.md) | Held-out pair ordering **72.29%** vs **49.08%** | Different preprocessing and capacity; not an isolated encoder effect |
 | [Error persistence](../research/docs/REPRESENTATION_TRANSFER_ERROR_PERSISTENCE_20261109.md) | MobileNet heads ordered **100%** of training pairs but transferred near chance; 31/69 pairs missed by all three seeds | Small development population |
 
-### A stronger detector on 11–20 (post hoc, development)
+### A second detector on 11–20 (post hoc, development)
 
 Added 15 December 2026. The 11–20 study did not report how well its detector ranks single images, so its flat result could come from the detector or from the selection rule. The original model's checkpoint and scores were not available for this check, so its own image-level quality is still unreported.
 
-What could be checked is the same selection rule on the same examinations with a stronger detector: an ImageNet-pretrained ConvNeXt-Tiny fitted on Galar 1–10 and 21–40 ([script](../scripts/short_event_detector.py)). Runs reached are at the 10% budget.
+What could be checked is the same selection rule on the same examinations with a second detector (its image-level quality could not be compared with the original's): an ImageNet-pretrained ConvNeXt-Tiny fitted on Galar 1–10 and 21–40 ([script](../scripts/short_event_detector.py)). Runs reached are at the 10% budget.
 
 | Exam | Positive images | AUROC | Average precision (prevalence) | Runs reached: `score_bin` / `uniform` / total |
 | --- | ---: | ---: | ---: | ---: |
