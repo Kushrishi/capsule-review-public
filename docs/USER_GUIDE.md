@@ -6,7 +6,7 @@ Install the viewer, review a generated test sequence, save it, reopen it elsewhe
 
 Python 3.11 or newer, Git and a browser.
 
-**macOS / Linux**
+On macOS or Linux:
 
 ```bash
 git clone https://github.com/Kushrishi/capsule-review-public.git
@@ -17,7 +17,7 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-**Windows PowerShell**
+In Windows PowerShell:
 
 ```powershell
 git clone https://github.com/Kushrishi/capsule-review-public.git
@@ -29,7 +29,7 @@ py -m venv .venv
 
 Open **http://127.0.0.1:8765** and choose **Open test sequence**: 24 generated images with generated scores (`capsule-review --data-dir ./demo-workspace demo` does the same from the command line and is safe to repeat). Use a separate workspace for the demo so real images never mix with it.
 
-**Keep the viewer on your own machine.** It binds to `127.0.0.1`, has no user accounts and does not encrypt its workspace.
+Keep the viewer on your own machine. It binds to `127.0.0.1`, has no user accounts and does not encrypt its workspace.
 
 ## Five-minute walkthrough
 
@@ -108,10 +108,10 @@ python3 -m venv .venv
 
 On Windows use `.venv\Scripts\capsule-review-desktop.exe --create-shortcut` (needs the WebView2 Runtime). The shortcut is **Capsule Review.vbs**, **.command** or **.desktop**; it points at this checkout, so keep the checkout in place.
 
-- **Workspace:** `%LOCALAPPDATA%\Capsule Review`, `~/Library/Application Support/Capsule Review` or `~/.local/share/Capsule Review`, separate from browser mode's `~/.capsule-review`. Change it with `--data-dir`. One process per workspace.
-- **Full examinations:** **Choose local folder**, then **Import full examination**, imports a whole folder of PNG, JPEG or WebP images one at a time, up to 100,000 images, and publishes nothing until the import finishes. Generated 256×256 JPEGs imported at about 40 images per second.
-- **Security:** a random loopback port, a one-use launch ticket and a strict session cookie keep other local web pages out. It does not protect against malware running as the same user.
-- **Closing:** an unsaved draft offers **Save and close**, **Discard** or **Cancel**. A failed save keeps the window open.
+- Workspace: `%LOCALAPPDATA%\Capsule Review`, `~/Library/Application Support/Capsule Review` or `~/.local/share/Capsule Review`, separate from browser mode's `~/.capsule-review`. Change it with `--data-dir`. One process per workspace.
+- Full examinations: **Choose local folder**, then **Import full examination**, imports a whole folder of PNG, JPEG or WebP images one at a time, up to 100,000 images, and publishes nothing until the import finishes. Generated 256×256 JPEGs imported at about 40 images per second.
+- Security: a random loopback port, a one-use launch ticket and a strict session cookie keep other local web pages out. It does not protect against malware running as the same user.
+- Closing: an unsaved draft offers **Save and close**, **Discard** or **Cancel**. A failed save keeps the window open.
 
 `capsule-review-desktop --restricted-generated` runs a separate mode that serves only two pre-chosen generated images and logs each authorisation in a hash chain. It is a control test, not a reader study.
 
