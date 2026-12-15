@@ -41,6 +41,11 @@ general claim. 47,229 images from 43 videos were scored.
 | First | 424 | 0.998 | 0.997 | 0.927 |
 | Second | 22 | 0.997 | 0.942 | 0.156 |
 
+**This is not a fresh source for the project.** Some of its angiectasia, erosion
+and normal images were used in [CR-MA-01](CR_MA_01_RESULTS.md) to fit unrelated
+models, as the plan stated. This detector was not fitted on any of them, and no
+fresh-blood image was used there. The headline result is SEE-AI only.
+
 At a score of 0.5, 5.7% of the 46,771 negatives are marked, about twice the
 SEE-AI rate. The 12 hematin images, left out above, score AUROC 0.997.
 

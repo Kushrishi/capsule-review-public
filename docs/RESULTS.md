@@ -23,7 +23,7 @@ The frozen detector was scored once, unchanged, on labelled images from outside 
 | Source | Bleeding images / all | AUROC | Average precision |
 | --- | ---: | ---: | ---: |
 | SEE-AI, Japan (primary) | 788 / 18,357 | **0.968** (95% interval 0.962 to 0.973) | 0.698 |
-| Kvasir-Capsule, Norway (two videos, descriptive) | 424 and 22 / 47,229 | 0.998 and 0.997 | 0.927 and 0.156 |
+| Kvasir-Capsule, Norway (two videos, descriptive, source used earlier for other models) | 424 and 22 / 47,229 | 0.998 and 0.997 | 0.927 and 0.156 |
 
 The ranking of single images carried over. The interval is too narrow because the images are not linked to procedures. Both sources are selected still images, which are usually easier than full video, so this says nothing about whether model-guided review beats even spacing.
 

@@ -59,6 +59,10 @@ Neither was a primary endpoint. They are ideas to test on new examinations, not 
 
 - An annotation run is a stretch of positive dataset labels, not a confirmed lesion.
 - This is not clinical validation, a reader study or measured reading time.
+- **The test was weak by design.** With six examinations it could pass only if at
+  least five favoured the detector (best possible p = 0.016 with six, 0.031 with
+  five). No power calculation was made before the plan was fixed.
+  Any later locked test should have one first.
 - Examinations are not verified as distinct patients, and they come from the
   same source as the development data.
 - Examinations 61–80 are now used. They cannot serve as an untouched test of
