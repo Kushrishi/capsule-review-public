@@ -215,6 +215,7 @@ def evaluate(a):
     sc = json.load(open(a.scores))
     rows_all, diffs, short = [], [], [0, 0, 0]
     y_all, s_all = [], []
+    quality = []
     for e, d in sc.items():
         rows = stream(labels, int(e))
         assert [f for f, _ in rows] == d["frames"]
@@ -222,7 +223,12 @@ def evaluate(a):
         y_all += [b == "1" for _, b in rows]
         s_all += d["scores"]
         if not runs:
+            flagged = sum(v >= .5 for v in d["scores"]) / len(rows)
+            print(f"exam {e} no positives: AUROC and AP undefined, {100 * flagged:.2f}% of images score 0.5 or more")
             continue
+        y = [b == "1" for _, b in rows]
+        quality.append((int(e), sum(y), sum(y) / len(y), roc_auc_score(y, d["scores"]),
+                        average_precision_score(y, d["scores"])))
         member = {f: i for i, r in enumerate(runs) for f in r}
         n = len(rows)
         k = min(n, max(1, (n * a.percent + 50) // 100))
@@ -239,6 +245,9 @@ def evaluate(a):
         rows_all.append((int(e), len(runs), *(round(100 * rec[m], 1) for m in ("uniform", "score_bin", "score"))))
     for r in sorted(rows_all):
         print("exam %d runs %d uniform %.1f score_bin %.1f score %.1f" % r)
+    for q in sorted(quality):
+        print("exam %d positives %d prevalence %.4f AUROC %.3f AP %.3f" % q)
+    print(f"mean of exams: AUROC {np.mean([q[3] for q in quality]):.3f}, AP {np.mean([q[4] for q in quality]):.3f}")
     m = len(diffs)
     mean = sum(diffs) / m
     # exact one-sided sign-flip test
@@ -251,7 +260,7 @@ def evaluate(a):
         p = float("nan")
     print(f"{a.percent}% workload, {m} exams: mean score_bin-uniform {100 * mean:+.2f} pp, one-sided p {p:.4f}")
     print(f"short runs (1-5) hit: uniform {short[0]}/{short[2]}, score_bin {short[1]}/{short[2]}")
-    print(f"image AUROC {roc_auc_score(y_all, s_all):.4f}, AP {average_precision_score(y_all, s_all):.4f}")
+    print(f"pooled image AUROC {roc_auc_score(y_all, s_all):.4f}, AP {average_precision_score(y_all, s_all):.4f}")
 
 
 def main():
