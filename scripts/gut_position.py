@@ -13,6 +13,10 @@ scripts/short_event_detector.py, whose image loading is reused unchanged.
     python scripts/gut_position.py predict --cache C --exams 11-20 --model model.pt --out probs.json
     python scripts/gut_position.py evaluate --labels L --probs probs.json --sha256 HASH --baseline-exams 1-10,21-60 --out out.json
 
+To show the two crossings as suggestions in the viewer, with your own checkpoint:
+
+    python scripts/gut_position.py suggest --data-dir WORKSPACE --study STUDY_ID --model model.pt
+
 `predict` takes no label file: it scores every cached image, so the output can be
 hashed before any section label is read.
 """
@@ -21,6 +25,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import random
@@ -31,9 +36,10 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from short_event_detector import Frames, device, load, parse_exams  # noqa: E402
+from short_event_detector import MEAN, SIZE, STD, Frames, device, load, parse_exams  # noqa: E402
 
 SECTION = {"mouth": 0, "esophagus": 0, "stomach": 0, "small intestine": 1, "colon": 2}
 PLAN = Path(__file__).resolve().parents[1] / "research/docs/GUT_POSITION_LOCK_20261215.md"
@@ -153,6 +159,64 @@ def predict(a) -> None:
     print("sha256", hashlib.sha256(a.out.read_bytes()).hexdigest())
 
 
+class StoredImages(torch.utils.data.Dataset):
+    """Viewer images, shrunk the same way as the frame cache the model was fitted on."""
+
+    def __init__(self, paths):
+        self.paths = paths
+
+    def __len__(self):
+        return len(self.paths)
+
+    def __getitem__(self, i):
+        with Image.open(self.paths[i]) as im:
+            im = im.convert("RGB")
+        s = 256 / min(im.size)
+        im = im.resize(tuple(max(1, round(v * s)) for v in im.size), Image.BILINEAR)
+        jpeg = io.BytesIO()
+        im.save(jpeg, "JPEG", quality=95)
+        with Image.open(jpeg) as im:  # from here on, the same steps as `load`
+            x = torch.from_numpy(np.array(im, dtype=np.float32) / 255).permute(2, 0, 1)
+        t, l = (x.shape[1] - 240) // 2, (x.shape[2] - 240) // 2
+        x = F.interpolate(x[None, :, t:t + 240, l:l + 240], size=(SIZE, SIZE), mode="bilinear", antialias=True,
+                          align_corners=False)[0]
+        return (x - MEAN) / STD
+
+
+@torch.no_grad()
+def suggest(a) -> None:
+    """Score a study in the viewer. The viewer works out the crossings and marks nothing."""
+    import timm
+    from capsule_review.anatomy import POSITION_LABELS
+    from capsule_review.models import ModelInfo, Prediction, PredictionImport
+    from capsule_review.prediction_service import save_predictions
+    from capsule_review.store import Store
+    store = Store(a.data_dir)
+    study = store.study(a.study)
+    if study is None or study["synthetic"]:
+        raise SystemExit("Choose an imported, non-synthetic examination.")
+    with store.connect() as db:
+        rows = [(r["position"], r["source_sha256"]) for r in db.execute(
+            "SELECT position,source_sha256 FROM frames WHERE study_id=? ORDER BY position", (a.study,))]
+    ck = torch.load(a.model, map_location="cpu")
+    dev = device()
+    model = timm.create_model(ck["arch"], num_classes=3)
+    model.load_state_dict(ck["state"])
+    model = model.to(dev).eval().to(memory_format=torch.channels_last)
+    images = StoredImages([store.images / a.study / f"{p}.png" for p, _ in rows])
+    scores = torch.cat([model(x.to(dev).to(memory_format=torch.channels_last)).softmax(1).float().cpu()
+                        for x in torch.utils.data.DataLoader(images, batch_size=256, num_workers=a.workers)])
+    sha = hashlib.sha256(a.model.read_bytes()).hexdigest()
+    saved = save_predictions(store, a.study, PredictionImport(
+        schema_version=1, study_id=a.study,
+        model=ModelInfo(name="Gut position (research only)", version="1", run_id=f"gut-position-{sha[:16]}",
+                        weights_sha256=sha, description="Suggests where the capsule leaves the stomach and enters "
+                        "the colon. Not a landmark detector and not clinically validated."),
+        predictions=[Prediction(position=p, image_sha256=h, label=label, score=min(1., max(0., v)))
+                     for (p, h), row in zip(rows, scores.tolist()) for label, v in zip(POSITION_LABELS, row)]))
+    print(f"Saved run {saved['run_id']}. Open the examination and look under Landmarks and transit.")
+
+
 def sign_flip(differences: list[float]) -> float:
     """Exact one-sided p over every sign assignment."""
     sums = np.zeros(1)
@@ -225,6 +289,11 @@ def main() -> None:
             p.add_argument("--cache", type=Path, required=True)
             p.add_argument("--exams", required=True)
             p.add_argument("--workers", type=int, default=10)
+    g = sub.add_parser("suggest")
+    g.add_argument("--data-dir", type=Path, required=True)
+    g.add_argument("--study", required=True)
+    g.add_argument("--model", type=Path, required=True)
+    g.add_argument("--workers", type=int, default=4)
     t, p, e = (sub.choices[n] for n in ("train", "predict", "evaluate"))
     t.add_argument("--arch", default="convnext_tiny.fb_in22k_ft_in1k")
     t.add_argument("--steps", type=int, default=3000)
@@ -236,7 +305,7 @@ def main() -> None:
     e.add_argument("--sha256", required=True)
     e.add_argument("--baseline-exams", required=True)
     a = ap.parse_args()
-    {"train": train, "predict": predict, "evaluate": evaluate}[a.step](a)
+    {"train": train, "predict": predict, "evaluate": evaluate, "suggest": suggest}[a.step](a)
 
 
 if __name__ == "__main__":

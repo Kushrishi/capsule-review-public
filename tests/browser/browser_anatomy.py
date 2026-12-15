@@ -13,6 +13,7 @@ import tempfile
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from capsule_review.anatomy import POSITION_LABELS
 from capsule_review.importer import import_sources
 from capsule_review.store import Store
 from tests.browser.browser_project_roundtrip import open_page, ready_frame, server, wait_for
@@ -57,6 +58,17 @@ def main():
                                      'score': .9 if 5 <= f['position'] < 10 else .1}
                                     for f in frames],
                 }), 201)
+            # Generated place scores that cross at images 13 and 31, beside the true marks at 11 and 35.
+            place = [0 if p < 12 else 1 if p < 30 else 2 for p in range(40)]
+            checked(client.post(f'/api/studies/{study["id"]}/predictions',
+                headers={'X-Review-Token': token}, json={
+                    'schema_version': 1, 'study_id': study['id'],
+                    'model': {'name': 'Generated positions (not AI)', 'version': '1',
+                              'run_id': 'position-generated-v1', 'description': 'Generated place scores.'},
+                    'predictions': [{'position': f['position'], 'image_sha256': f['source_sha256'],
+                                     'label': label, 'score': .8 if place[f['position']] == k else .1}
+                                    for f in frames for k, label in enumerate(POSITION_LABELS)],
+                }), 201)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=args.browser, headless=True,
                                                      args=['--no-sandbox'])
@@ -65,6 +77,11 @@ def main():
                     page = open_page(context, origin, errors)
                     ready_frame(page, 0)
                     assert page.locator('#anatomyStatus').inner_text() == 'None marked'
+                    # A suggestion takes the reader to the image and marks nothing.
+                    page.get_by_role('button', name='Check suggested Pylorus at image 13').click()
+                    wait_for(page, 'state.frame?.position === 12')
+                    assert page.locator('#anatomyStatus').inner_text() == 'None marked'
+                    assert page.locator('#reviewLabel').input_value() == ''
                     for position, button in ((2, '#markZline'), (10, '#markPylorus'), (34, '#markValve')):
                         go(page, position)
                         page.locator(button).click()

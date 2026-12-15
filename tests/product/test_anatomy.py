@@ -5,11 +5,14 @@ Synthetic image bytes and generated scores only; no medical data.
 
 import io
 import json
+import math
+import random
 import zipfile
 
 from fastapi.testclient import TestClient
 
-from capsule_review.anatomy import SECTIONS, _largest_gap, section_of, small_bowel_tertiles
+from capsule_review.anatomy import (POSITION_LABELS, SECTIONS, _largest_gap, ordered_crossings, section_of,
+                                    small_bowel_tertiles)
 from capsule_review.app import create_app
 from capsule_review.importer import import_sources
 from capsule_review.project_package import export_project
@@ -88,6 +91,49 @@ def test_duplicate_and_out_of_order_landmarks_are_reported(client, headers, app,
     mark(client, headers, study, 12, '')
     mark(client, headers, study, 5, 'Landmark: ileocaecal valve')
     assert 'out of anatomical order' in anatomy(client, study)['problems'][0]
+
+
+def import_position_run(client, headers, study, places, run_id='generated-position'):
+    """places: the generated place (0 upper, 1 small bowel, 2 colon) of every image."""
+    frames = client.get(f"/api/studies/{study['id']}/manifest").json()['frames']
+    return client.post(f"/api/studies/{study['id']}/predictions", headers=headers, json={
+        'schema_version': 1, 'study_id': study['id'],
+        'model': {'name': 'Generated position', 'version': '1', 'run_id': run_id,
+                  'description': 'Not a trained model.'},
+        'predictions': [{'position': p, 'image_sha256': frames[p]['source_sha256'], 'label': label,
+                         'score': .8 if place == k else .1}
+                        for p, place in enumerate(places) for k, label in enumerate(POSITION_LABELS)]})
+
+
+def test_ordered_crossings_match_every_possible_split():
+    rng = random.Random(3)
+    for _ in range(200):
+        rows = [tuple(rng.uniform(.01, 1) for _ in range(3)) for _ in range(rng.randrange(1, 8))]
+
+        def value(first, second, rows=rows):
+            return sum(math.log(row[0 if i < first else 1 if i < second else 2]) for i, row in enumerate(rows))
+
+        found = ordered_crossings(rows)
+        best = max(value(a, b) for a in range(len(rows) + 1) for b in range(a, len(rows) + 1))
+        assert found[0] <= found[1] and abs(value(*found) - best) < 1e-9
+
+
+def test_suggestions_are_shown_but_never_counted(client, headers, app, image_bytes):
+    study = make_study(app, image_bytes, n=12)
+    assert 'suggested' not in anatomy(client, study)
+    # One stray "colon" image early on does not move the crossing.
+    assert import_position_run(client, headers, study, [0, 0, 0, 1, 2, 1, 1, 1, 2, 2, 2, 2]).status_code == 201
+    report = anatomy(client, study)
+    assert [(s['landmark'], s['position']) for s in report['suggested']['suggestions']] == [
+        ('pylorus', 3), ('ileocecal valve', 8)]
+    assert all(x['position'] is None for x in report['landmarks'])
+    assert report['small_bowel_images'] is None
+
+
+def test_a_place_the_capsule_never_reaches_has_no_suggestion(client, headers, app, image_bytes):
+    study = make_study(app, image_bytes, n=6)
+    import_position_run(client, headers, study, [1] * 6)
+    assert [s['position'] for s in anatomy(client, study)['suggested']['suggestions']] == [None, None]
 
 
 def test_queue_placement_counts_every_selected_image(client, headers, app, image_bytes):
