@@ -2,7 +2,21 @@
 
 **Updated 15 December 2026.** What the studies found, what the software can do, what is still uncertain and what comes next. Every number links to its dated record in [`research/`](../research/README.md); those records are not edited. Methods and definitions are in [METHODS.md](METHODS.md).
 
-## Main study: Galar 11–20
+## Locked test of a stronger detector: Galar 61–80
+
+The authors' reserved examinations were scored once, on 15 December 2026, with a detector fitted on 1–60. The question, endpoint, model and scores were all published before any 61–80 blood label was opened ([lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [frozen model](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_STAGE_2.json), [seal](../research/experiments/galar-61-80/seal.json)).
+
+| At the 10% budget, six examinations with blood | Result |
+| --- | --- |
+| **Primary:** `score_bin` vs `uniform` | Mean run recall **77.2%** vs **67.3%**; difference **+9.9 points** |
+| Pre-registered test | One-sided p = **0.0625**; the bar was 0.05 |
+| **Decision** | **Not shown** to be better than even spacing |
+| By examination | Better in 4, tied in 2, worse in 0 |
+| Detector on single images | Mean AUROC 0.864 (0.786 to 0.952), mean average precision 0.213 |
+
+With two ties among six examinations, 0.0625 is the smallest p this test can give. That does not change the decision. [Full result](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), including every examination, other budgets and limits.
+
+## First study: Galar 11–20
 
 The [pre-specified study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) used **163,161 source-verified images in ten examinations**. Six had blood-positive annotation runs (1,742 positive images in 154 runs); four had none, so their run recall is undefined. The original compact blood CNN and four policies were fixed before outcomes were opened ([lock](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json)).
 
@@ -75,14 +89,13 @@ All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 
 
 - **Viewer use.** No new user has yet reviewed a full real examination with it.
 - **Reference meaning.** Examination IDs are not authenticated patients. Blood, active bleeding and hematin labels differ; unknown labels stay unknown. The [source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) verifies selected image identities, not complete event references.
-- **Fresh test data.** Examinations 11–20 are inspected. The authors' 61–80 labels have not been interpreted or used; an earlier file-integrity check decompressed their bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)).
+- **Fresh test data.** Examinations 11–20 are inspected. Examinations 61–80 were used once for the locked blood test, so no Galar examination is now untouched for blood detection. A further test needs a new source.
 - **Clinical evidence.** A [137-image blinded expert-review packet](../research/docs/BLINDED_SHORT_EVENT_CLINICAL_REVIEW_PILOT_20261110.md) is prepared but not distributed or reviewed. There is no reader study, lesion-level sensitivity or measured reading time. No model from this work is recommended for clinical use.
 
 ## Next
 
-1. **One locked test of a better short-event detector.** Develop on Galar 1–60 only, then score once on 61–80 at the 10% budget. The question, data roles, endpoint and stop rules are fixed in the [stage 1 lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [amendment 1](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_1_20261215.md) and [amendment 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_2_20261215.md). The model is frozen in [stage 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_STAGE_2.json). The result is reported whichever way it goes.
-2. **An outside check of the same detector.** Score it once, unchanged, on labelled images from a Japanese hospital (SEE-AI), with Kvasir-Capsule as a small descriptive addition. The [plan](../research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md) was fixed before either source was opened. It measures image ranking, not the review queue.
-3. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
-4. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
+1. **An outside check of the same detector.** Score it once, unchanged, on labelled images from a Japanese hospital (SEE-AI), with Kvasir-Capsule as a small descriptive addition. The [plan](../research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md) was fixed before either source was opened. It measures image ranking, not the review queue.
+2. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
+3. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
 
 Earlier plans and status notes are in this repository's Git history.

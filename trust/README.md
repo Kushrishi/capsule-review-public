@@ -6,14 +6,29 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 | Question | Answer | Checked on |
 | --- | --- | --- |
-| [At a 10% review budget, does model-guided selection reach more bleeding runs than evenly spaced images?](#primary-comparison) | Unclear | Level 3, held-out data |
-| [Does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
+| [With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
+| [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
+| [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
 
-**Next check:** Run the single pre-registered test on the Galar authors' reserved examinations 61 to 80 with a stronger short-event detector, then a reader study with clinicians.
+**Next check:** Check the same frozen detector on labelled images from a Japanese hospital (plan already fixed), then a reader study with clinicians.
+
+<a id="stronger-detector"></a>
+
+## With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?
+
+**Not shown.** Not by the rule fixed in advance. The model method was better in 4 examinations, tied in 2 and worse in none, but p was 0.0625 and the plan required less than 0.05.
+
+| | |
+| --- | --- |
+| Number | 9.9 points: mean difference in the share of annotated bleeding runs reached, model score per time bin minus evenly spaced |
+| Uncertainty | 95% interval: −0.3 to 20.0 points (paired t interval over 6 examinations, added after the plan) |
+| Checked on | Level 3 of 5, held-out data (real data from the same source, kept aside until the method was fixed): Galar examinations 61 to 80 (234,555 images), reserved by the dataset's authors and scored once; six had blood-positive annotation runs. Plan fixed before the result was seen. |
+| Does not show | An annotation run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Only six examinations had blood labels, and with two ties 0.0625 is the smallest p the test could give. |
+| Details | [research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md) |
 
 <a id="primary-comparison"></a>
 
-## At a 10% review budget, does model-guided selection reach more bleeding runs than evenly spaced images?
+## With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?
 
 **Unclear.** Cannot tell. Across six examinations the model method was better in 2, worse in 2 and tied in 2, and either method could be better by about 10 points.
 
@@ -27,7 +42,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 <a id="top-scores"></a>
 
-## Does simply taking the highest-scoring images reach more bleeding runs?
+## With the first detector, does simply taking the highest-scoring images reach more bleeding runs?
 
 **Not shown.** No. It found more positive images but far fewer distinct runs, because high scores cluster in a few runs.
 

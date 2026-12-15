@@ -12,25 +12,26 @@ A capsule endoscope is a pill-sized camera that takes tens of thousands of image
 
 ![Paired dot chart for six examinations. Each line joins the share of bleeding runs reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/images/results-overview.png)
 
-*Share of blood-positive annotation runs that at least one chosen image landed in, for each of the six Galar examinations that had any. Means: 50.6% evenly spaced, 49.4% by model score.*
+*First study. Share of blood-positive annotation runs reached by at least one chosen image, in six examinations. Means: 50.6% evenly spaced, 49.4% by model score.*
 
-## Result: inconclusive
+## Result: not shown
 
-In a pre-specified study on Galar examinations 11–20 (163,161 images), each method reviewed 10% of every examination. Across the six examinations with blood-positive annotation runs:
+Two studies, each planned before opening the answers, reviewed 10% of every examination.
 
-| Method | Runs reached (mean) |
-| --- | ---: |
-| Model score, best image per time bin | 49.4% |
-| Evenly spaced images | 50.6% |
-| Difference | −1.27 points (95% interval −11.5 to +9.0) |
+| Share of bleeding runs reached (mean) | First detector, exams 11–20 | Stronger detector, exams 61–80 |
+| --- | ---: | ---: |
+| Model score, best image per time bin | 49.4% | 77.2% |
+| Evenly spaced images | 50.6% | 67.3% |
+| Difference | −1.27 points | **+9.9 points** |
+| Better / tied / worse | 2 / 2 / 2 | 4 / 2 / 0 |
 
-The model method did better in 2 examinations, worse in 2 and tied in 2 (sign test p = 1.0). **Six examinations cannot tell the two methods apart**; either could be better by about 10 points.
+**The second test missed its bar:** p = 0.0625, and the plan required p < 0.05. The stronger detector is not shown to beat even spacing. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p the test could give.
 
-Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154). High scores cluster in a few runs.
+**The first was inconclusive** (95% interval −11.5 to +9.0 points). There, the highest-scoring images reached far fewer runs than even spacing (28 against 63 of 154).
 
-An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 are no longer untouched. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
+A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. A further blood test needs a new source. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
-Numbers: [`aggregate.json`](research/experiments/galar-unseen-11-20-20261104/aggregate.json); interval and sign test: [`paired_uncertainty_galar_11_20.py`](scripts/paired_uncertainty_galar_11_20.py); methods: [study report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md).
+Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [all results](docs/RESULTS.md).
 
 ## Try it
 
