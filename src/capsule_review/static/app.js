@@ -1160,7 +1160,8 @@ async function loadPriorityRuns() {
   $('prioritySource').replaceChildren();
   for (const run of available) {
     for (const label of run.labels) {
-      if (!label.complete) continue;
+      // Gut-position scores say where an image is, not what it shows.
+      if (!label.complete || label.name.startsWith('gut position: ')) continue;
       const index = state.prioritySources.length;
       state.prioritySources.push({run: run.run, label: label.name});
       const option = textElement('option', run.model_name + ' · ' + label.name +
@@ -1382,9 +1383,22 @@ function renderAnatomy(report) {
       item.append(textElement('span', name + ': image ' + (landmark.position + 1).toLocaleString() + source + ' '));
       item.append(anatomyGoTo(landmark.position, 'Go'));
     }
+    const hint = report.suggested?.suggestions.find(s => s.landmark === landmark.landmark);
+    if (hint && hint.position !== null) {
+      item.append(textElement('span', 'model suggests image ' + (hint.position + 1).toLocaleString() + ' ', 'suggested'));
+      const go = anatomyGoTo(hint.position, 'Check');
+      go.setAttribute('aria-label', 'Check suggested ' + name + ' at image ' + (hint.position + 1));
+      item.append(go);
+    } else if (hint) {
+      item.append(textElement('span', 'model found no crossing', 'suggested'));
+    }
     list.append(item);
   }
   holder.append(list);
+  if (report.suggested) {
+    holder.append(textElement('p', 'Suggestions can be badly wrong. Look at the images on both sides, then mark the ' +
+      'landmark yourself. Nothing is marked for you.', 'anatomy-fact'));
+  }
   const facts = [];
   if (report.gastric_images !== null) facts.push('Stomach: ' + report.gastric_images.toLocaleString() + ' imported images');
   if (report.small_bowel_images !== null) {

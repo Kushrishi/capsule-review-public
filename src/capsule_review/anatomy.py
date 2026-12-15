@@ -8,12 +8,14 @@ reserved reviewer labels. Using the existing label field means landmarks are
 kept by every project format and review history with no format change.
 
 Counts are imported-image positions, not acquisition time: capsules capture at
-fixed or adaptive rates and imports may be subsampled. Nothing here detects
-anatomy; reference labels are read only when explicitly requested.
+fixed or adaptive rates and imports may be subsampled. Nothing here marks a
+landmark: an imported gut-position model can only suggest where to look, and
+reference labels are read only when explicitly requested.
 """
 from __future__ import annotations
 
 import json
+import math
 
 from .priority import METHODS, select_positions
 from .store import Store
@@ -29,6 +31,8 @@ LANDMARK_LABELS = {label: key for key, label in LANDMARKS}
 # Section index i spans from boundary i-1 (inclusive) to boundary i (exclusive).
 SECTIONS = ("before Z-line", "stomach", "small bowel", "colon")
 REFERENCE_SECTIONS = ("esophagus", "stomach", "small intestine", "colon")
+# Score labels written by scripts/gut_position.py, in the order a capsule passes them.
+POSITION_LABELS = ("gut position: upper tract", "gut position: small intestine", "gut position: colon")
 
 
 def reviewer_landmarks(store: Store, study_id: str) -> tuple[dict, list[str]]:
@@ -49,6 +53,55 @@ def reviewer_landmarks(store: Store, study_id: str) -> tuple[dict, list[str]]:
     if marked != sorted(marked):
         problems.append("Landmarks are out of anatomical order (Z-line, pylorus, ileocaecal valve).")
     return single, problems
+
+
+def ordered_crossings(probabilities: list[tuple[float, float, float]]) -> tuple[int, int]:
+    """First small-bowel and first colon position of the most probable ordered path.
+
+    Either place may be missing: the small bowel can start at 0, and the colon at
+    the end of the examination (never reached).
+    """
+    logs = [[math.log(max(p, 1e-6)) for p in row] for row in probabilities]
+    enter = leave = 0.0            # gain so far from each crossing being later
+    best_enter, first = 0.0, 0
+    best, answer = 0.0, (0, 0)
+    for position, (upper, small, colon) in enumerate(logs, 1):
+        enter += upper - small
+        leave += small - colon
+        if enter > best_enter:
+            best_enter, first = enter, position
+        if best_enter + leave > best:
+            best, answer = best_enter + leave, (first, position)
+    return answer
+
+
+def suggested_landmarks(store: Store, study_id: str) -> dict | None:
+    """Crossings from the newest run that scores all three places on every image."""
+    with store.connect() as db:
+        n = db.execute("SELECT frame_count FROM studies WHERE id=?", (study_id,)).fetchone()["frame_count"]
+        marks = ",".join("?" * len(POSITION_LABELS))
+        run = db.execute(
+            f"SELECT r.id,r.model_json FROM prediction_runs r WHERE r.study_id=? AND "
+            f"(SELECT COUNT(*) FROM predictions p WHERE p.run_id=r.id AND p.label IN ({marks}))=? "
+            "ORDER BY r.id DESC LIMIT 1", (study_id, *POSITION_LABELS, 3 * n)).fetchone()
+        if run is None:
+            return None
+        scores = {label: [r["score"] for r in db.execute(
+            "SELECT score FROM predictions WHERE run_id=? AND label=? ORDER BY position",
+            (run["id"], label))] for label in POSITION_LABELS}
+        pylorus, valve = ordered_crossings(list(zip(*(scores[label] for label in POSITION_LABELS))))
+        index = {r["position"]: r["source_index"] for r in db.execute(
+            "SELECT position,source_index FROM frames WHERE study_id=? AND position IN (?,?)",
+            (study_id, pylorus, valve))}
+    model = json.loads(run["model_json"])
+    # A crossing at either end of the examination is no crossing.
+    found = {"pylorus": pylorus if 0 < pylorus < n else None,
+             "ileocecal valve": valve if 0 < valve < n else None}
+    return {"run": run["id"], "model": model["name"], "version": model["version"],
+            "suggestions": [{"landmark": key, "position": position, "source_index": index.get(position)}
+                            for key, position in found.items()],
+            "interpretation": "Model suggestions for where to look. They can be badly wrong. "
+                              "Only a landmark the reviewer marks is used in counts."}
 
 
 def section_of(position: int, boundaries: list[int | None]) -> int | None:
@@ -143,6 +196,9 @@ def anatomy_summary(store: Store, study_id: str, *, run: int | None = None,
             "small-bowel images equally, which matches time thirds only at a fixed frame rate."
         ),
     }
+    suggested = suggested_landmarks(store, study_id)
+    if suggested is not None:
+        result["suggested"] = suggested
     if run is not None and label is not None and selected_count is not None:
         result["queue_placement"] = queue_placement(
             store, study_id, run, label, selected_count, boundaries if valid else None)
