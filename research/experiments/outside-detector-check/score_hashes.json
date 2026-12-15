@@ -1,0 +1,6 @@
+{
+  "status": "Scores fixed. No SEE-AI or Kvasir-Capsule label has been joined to them.",
+  "checkpoint_sha256": "fd0afec6c6be72b292f28449ae89e80914210fcd59508b7f71e1a043ea9f317c",
+  "see_ai": {"images": 18481, "archive_sha256": "65b0aeaf992c44815dd8dda26ede5705e753ebfc1e15bde6256366bbd0910299", "scores_sha256": "7098efbc617278fe4e0b20933d2ddd03f9e6cce09ea463cc3ec08f884d0e09f6"},
+  "kvasir_capsule": {"images": 47238, "scores_sha256": "eb169c9686c14da084997ee8542a398cf595924750f19e2dfa689f4955db783f"}
+}
