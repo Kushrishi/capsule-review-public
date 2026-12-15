@@ -20,7 +20,7 @@ MAX_TRACKED_FILE_BYTES = 2 * 1024 * 1024
 REVIEWED_SYNTHETIC_SCREENSHOTS = {
     "docs/images/viewer-desktop.png": "df26a7daa009bbfeca9d33971ac905bac67af8027cd4cf797b716f096ce11a80",
     "docs/images/synthetic-policy-comparison.png": "933c0f0cc7b0594cb604e6adaa1db260f200365359ff9e5f2d9f4101c8c19c34",
-    "docs/images/results-overview.png": "e3bb955b7763a046eb45e0e4dae9d1e4771ec9be2ae90d54ab9ede827b62c6cf",
+    "docs/images/results-overview.png": "047d1a428f7690a83493ecddedc8dc89174d26c0091914d71a8cd410cf34f528",
 }
 
 PRIVATE_SUFFIXES = frozenset({
