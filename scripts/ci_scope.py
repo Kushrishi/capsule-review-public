@@ -16,7 +16,6 @@ import subprocess
 
 SEQUENCE_ONLY_PATHS = frozenset({
     ".github/workflows/tests.yml",
-    "docs/SEALED_SEQUENCE_INFERENCE.md",
     "scripts/ci_scope.py",
     "scripts/run_frozen_sequence.py",
     "src/capsule_review/sequence_pipeline.py",

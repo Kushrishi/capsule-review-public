@@ -1,0 +1,55 @@
+# Results
+
+**Updated 15 December 2026.** What the studies found, what the software can do, what is still uncertain and what comes next. Every number links to its dated record in [`research/`](../research/README.md); those records are not edited. Methods and definitions are in [METHODS.md](METHODS.md).
+
+## Main study: Galar 11–20
+
+The [pre-specified study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) used **163,161 source-verified images in ten examinations**. Six had blood-positive annotation runs (1,742 positive images in 154 runs); four had none, so their run recall is undefined. The original compact blood CNN and four policies were fixed before outcomes were opened ([lock](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json)).
+
+| Comparison | Result |
+| --- | --- |
+| **10% primary:** `score_bin` vs `uniform` | Mean run recall **49.35%** vs **50.62%**; paired difference **−1.2668765 percentage points** (95% t interval −11.5 to +9.0; better in 2, worse in 2, tied in 2; sign test p = 1.0) |
+| 25% secondary | **+9.5106442 percentage points**, varying widely by examination |
+| 10% highest score vs uniform | **305** positive images in **28/154** runs vs **170** in **63/154** runs |
+
+**The model-guided policy did not improve the primary endpoint.** Six examinations cannot tell the two policies apart; either could be better by about 10 points. The 25% result is secondary and not evidence of benefit. The highest-score contrast shows the mechanism: high scores cluster in a few long runs. Interval and sign test: [`paired_uncertainty_galar_11_20.py`](../scripts/paired_uncertainty_galar_11_20.py); public numbers: [`aggregate.json`](../research/experiments/galar-unseen-11-20-20261104/aggregate.json).
+
+## Later development
+
+These used examinations that had already been inspected, so they are diagnostics, not new tests.
+
+| Analysis | Result | Limit |
+| --- | --- | --- |
+| [Matched training diversity](../research/docs/MATCHED_DIVERSITY_ABLATION_RESULTS_20261107.md) | No mean 10% run-recall gain across six paired models | Same inspected data |
+| [Short-run support](../research/docs/SHORT_EVENT_FOUNDATION_RESULTS_20261109.md) | 69 positive–negative boundary pairs across four examinations, 21 single-image runs | Pair ordering, not run recall |
+| [Compact CNN vs frozen MobileNet](../research/docs/FROZEN_REPRESENTATION_SHORT_EVENT_RESULTS_20261109.md) | Held-out pair ordering **72.29%** vs **49.08%** | Different preprocessing and capacity; not an isolated encoder effect |
+| [Error persistence](../research/docs/REPRESENTATION_TRANSFER_ERROR_PERSISTENCE_20261109.md) | MobileNet heads ordered **100%** of training pairs but transferred near chance; 31/69 pairs missed by all three seeds | Small development population |
+
+The 11,147-image [16-examination source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) found positives concentrated in a few examinations. Another same-cohort sweep would add little. Most of the gap a better detector could close is in short runs: 108 of the 154 runs were 1–5 images long.
+
+## What the software does
+
+The local viewer imports image sequences, records notes, bookmarks, intervals and anatomical landmarks, imports model scores, builds the six queues, shows what each one omits, and exports verifiable evidence. Portable projects reopen in another workspace with identical images and records.
+
+| Format | Archive limit | Measured capacity (generated 336×336 JPEGs) |
+| --- | ---: | --- |
+| Version 1 (default) | 512 MiB | about 2,980 images (stored as PNG, 6.7× the JPEG) |
+| Version 2 (opt-in) | 768 MiB | about 4,470 images; 4,000 saved and reopened identically |
+| Version 3 (opt-in) | 768 MiB | 8,000 images in 243 MiB; the 25,000-image maximum would fit at that size |
+
+All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 3 stores metadata-stripped source JPEGs and rebuilds each PNG on opening, rejecting the project if any hash differs. Galar examinations 11–20 have 4,056 to 29,384 images each, so most full examinations need version 3, and the largest is over the 25,000-image limit. Generated images are not a validated stand-in for capsule frames. Details: [project format 3](https://github.com/Kushrishi/capsule-review-public/pull/141), [capacity profile](https://github.com/Kushrishi/capsule-review-public/pull/140).
+
+## What is still uncertain
+
+- **Viewer use.** No new user has yet reviewed a full real examination with it.
+- **Reference meaning.** Examination IDs are not authenticated patients. Blood, active bleeding and hematin labels differ; unknown labels stay unknown. The [source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) verifies selected image identities, not complete event references.
+- **Fresh test data.** Examinations 11–20 are inspected. The authors' 61–80 labels have not been interpreted or used; an earlier file-integrity check decompressed their bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)).
+- **Clinical evidence.** A [137-image blinded expert-review packet](../research/docs/BLINDED_SHORT_EVENT_CLINICAL_REVIEW_PILOT_20261110.md) is prepared but not distributed or reviewed. There is no reader study, lesion-level sensitivity or measured reading time. No model from this work is recommended for clinical use.
+
+## Next
+
+1. **One locked test of a better short-event detector.** Develop on Galar 1–60 only, then score once on 61–80 at the 10% budget. The question, data roles, endpoint and stop rules are fixed in the [stage 1 lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md) and [amendment 1](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_1_20261215.md). The result is reported whichever way it goes.
+2. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
+3. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
+
+Earlier plans and status notes are in this repository's Git history.

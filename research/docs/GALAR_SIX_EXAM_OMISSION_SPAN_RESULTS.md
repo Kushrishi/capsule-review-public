@@ -56,6 +56,6 @@ These six exams were previously studied. Original model rankings and policies we
 
 ## Product consequence
 
-Capsule Review now exposes the equal-K omitted spans of all four policies and lets the reviewer navigate into the worst skipped imported region. This enables technical audit and human examination; it does not automatically save, annotate, or certify any frame as reviewed. [Review queue methods](../../docs/RESEARCH_REVIEW_QUEUE.md).
+Capsule Review now exposes the equal-K omitted spans of all four policies and lets the reviewer navigate into the worst skipped imported region. This enables technical audit and human examination; it does not automatically save, annotate, or certify any frame as reviewed. [Review queue methods](https://github.com/Kushrishi/capsule-review-public/blob/4d1025e8a9a2611602654beacff408b7da116893/docs/RESEARCH_REVIEW_QUEUE.md).
 
 **Next scientific gate:** reacquire the exact official corrected annotation archive (known expected SHA-256), compare distinct original positive annotation runs on all six previously inspected cases without retuning, then execute a preregistered denser-examination held-out study with genuinely unseen cases before claiming evidence-preservation gain.
