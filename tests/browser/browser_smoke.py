@@ -376,10 +376,10 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Import frames',exact=True).click()
     frame_dir=workspace/'images'/manifest['study']['id']
     page.locator('#fileInput').set_input_files([str(frame_dir/'0.png'),str(frame_dir/'1.png')])
-    page.locator('#importTitle').fill('Upload test - geometric fixtures')
+    page.locator('#importTitle').fill('Upload test - generated fixtures')
     page.locator('#importSource').fill('Non-medical synthetic frames for software testing')
     page.get_by_role('button',name='Import locally',exact=True).click()
-    wait_for_js(page, "document.getElementById('studyTitle').textContent === 'Upload test - geometric fixtures' && document.getElementById('studyCount').textContent === '2'")
+    wait_for_js(page, "document.getElementById('studyTitle').textContent === 'Upload test - generated fixtures' && document.getElementById('studyCount').textContent === '2'")
     assert '/ 2' in page.locator('#frameCounter').inner_text();checks.append(f'UI image import succeeds using {args.transport} transport')
     page.get_by_role('button',name='Open test sequence').click()
     page.wait_for_selector('#syntheticBanner',state='visible')

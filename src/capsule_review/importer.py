@@ -8,6 +8,7 @@ import os
 import sqlite3
 import stat
 import json
+import random
 import re
 import shutil
 import uuid
@@ -16,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
-from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, UnidentifiedImageError
 
 from .store import Store
 
@@ -401,24 +402,78 @@ def import_folder(store: Store, path: Path, *, title: str, source: str,
                           progress=progress, cancelled=cancelled, total=len(paths))
 
 
+_DEMO_W, _DEMO_H = 640, 480
+
+
+def _demo_noise(rnd: random.Random, w: int, h: int) -> Image.Image:
+    return Image.frombytes("L", (w, h), bytes(rnd.randrange(256) for _ in range(w * h)))
+
+
+def _demo_frame(n: int) -> Image.Image:
+    """One procedurally generated frame: a soft mucosa-like texture with no
+    lesions, blood or other findings, tagged as generated in the corner."""
+    W, H = _DEMO_W, _DEMO_H
+    scene, step = divmod(n, 6)
+    rnd = random.Random(7919 * (scene + 1))
+    layers = []
+    for cell, blur, weight in ((48, 22, 0.6), (16, 6, 0.3), (6, 2, 0.1)):
+        small = _demo_noise(rnd, W // cell + 6, H // cell + 6)
+        big = small.resize(((W // cell + 6) * cell, (H // cell + 6) * cell), Image.BICUBIC)
+        dx, dy = step * cell // 2, step * cell // 3
+        layers.append((big.crop((dx, dy, dx + W, dy + H)).filter(ImageFilter.GaussianBlur(blur)), weight))
+    tex = layers[0][0]
+    tex = Image.blend(tex, layers[1][0], 0.33)
+    tex = Image.blend(tex, layers[2][0], 0.1)
+    tex = ImageOps.autocontrast(tex, cutoff=2).point(lambda v: 70 + v * 120 // 255)
+    img = ImageOps.colorize(tex, black="#b35a4c", mid="#d98a76", white="#f3c3ad")
+    # mucosal folds: soft darker arcs
+    folds = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(folds)
+    for _ in range(4):
+        x0, y0 = rnd.randint(-200, 300), rnd.randint(-100, 300)
+        w, h = rnd.randint(300, 600), rnd.randint(200, 420)
+        s = rnd.randint(0, 360)
+        d.arc((x0 - step * 6, y0, x0 + w - step * 6, y0 + h), s, s + rnd.randint(70, 140), fill=255, width=rnd.randint(6, 12))
+    folds = folds.filter(ImageFilter.GaussianBlur(7))
+    img = Image.composite(Image.new("RGB", (W, H), "#9c4a3e"), img, folds.point(lambda v: v * 6 // 10))
+    # lumen: dark, soft, off-centre
+    lum = Image.new("L", (W, H), 0)
+    cx, cy = 320 + rnd.randint(-80, 80) - step * 4, 240 + rnd.randint(-50, 50)
+    r = rnd.randint(50, 75)
+    ImageDraw.Draw(lum).ellipse((cx - r, cy - r * 0.75, cx + r, cy + r * 0.75), fill=255)
+    lum = lum.filter(ImageFilter.GaussianBlur(40))
+    img = Image.composite(Image.new("RGB", (W, H), "#3b1a14"), img, lum.point(lambda v: v * 8 // 10))
+    # wet specular highlights
+    spec = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(spec)
+    for _ in range(10):
+        x, y = rnd.randint(80, 560), rnd.randint(60, 420)
+        a, b = rnd.randint(3, 10), rnd.randint(1, 3)
+        d.ellipse((x - a, y - b, x + a, y + b), fill=rnd.randint(170, 240))
+    img = Image.composite(Image.new("RGB", (W, H), "#fff6f0"), img, spec.filter(ImageFilter.GaussianBlur(1.4)))
+    # circular field of view with vignette
+    vig = Image.radial_gradient("L").resize((W, H)).point(lambda v: 255 - v * 7 // 10)
+    img = ImageChops.multiply(img, Image.merge("RGB", [vig] * 3))
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).ellipse((W // 2 - 234, H // 2 - 234, W // 2 + 234, H // 2 + 234), fill=255)
+    img = Image.composite(img, Image.new("RGB", (W, H), "black"), mask.filter(ImageFilter.GaussianBlur(3)))
+    d = ImageDraw.Draw(img)
+    d.text((14, 12), "Generated demo frame", fill="#cfcfcf", font_size=15)
+    d.text((14, 452), f"{n + 1:02d} / 24", fill="#cfcfcf", font_size=15)
+    return img
+
+
 def create_demo(store: Store) -> dict:
-    """Geometric, numbered test images: never simulated medical evidence."""
+    """Procedurally generated texture frames: never simulated medical evidence.
+
+    The frames look like a capsule camera view (soft texture, folds, a dark
+    lumen, glare) so the viewer can be tried on something realistic, but they
+    contain no lesions, blood or other findings and are tagged as generated.
+    """
     def frames():
         for n in range(24):
-            im = Image.new("RGB", (640, 480), "#102a36")
-            d = ImageDraw.Draw(im)
-            for x in range(0, 640, 40):
-                d.line((x, 0, x, 480), fill="#1b3946")
-            for y in range(0, 480, 40):
-                d.line((0, y, 640, y), fill="#1b3946")
-            cx, cy = 150 + n * 14, 225
-            d.ellipse((cx - 60, cy - 60, cx + 60, cy + 60), fill="#4ec6bb")
-            d.rectangle((20, 18, 620, 78), fill="#ebc36a")
-            d.text((34, 34), "SYNTHETIC TEST FRAME - NOT CLINICAL DATA", fill="#142731", font_size=20)
-            d.text((30, 385), f"Frame {n + 1:02d} / 24", fill="white", font_size=30)
-            d.text((30, 436), "Use this sequence to test navigation, notes and export.", fill="#bed0d4", font_size=16)
             buf = io.BytesIO()
-            im.save(buf, format="PNG")
+            _demo_frame(n).save(buf, format="PNG")
             yield f"frame_{n:06d}.PNG", buf.getvalue()
     return import_sources(store, frames(), title="Test sequence", source="Generated software-test images",
                           synthetic=True)
