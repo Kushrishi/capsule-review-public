@@ -139,31 +139,40 @@ Source evidence:
 
 <a id="c-verify-the-demonstration-instead-of-trusting-screenshots"></a>
 
-## C. Check the generated demonstration
+## C. Verify the software
 
-From the installed source directory, run the small automated API/source checks:
+Passing these checks does not establish diagnostic accuracy, patient independence, clinical sensitivity or time saved. With Python 3.11–3.13:
 
 ```bash
-python -m pip install -e '.[dev]'
-python -m pytest -q tests/product/test_demo_scores.py tests/product/test_locked_results_explorer.py tests/product/test_public_docs.py
+python -m pip install -e '.[dev]' 'filelock>=3.20,<4' 'platformdirs>=4,<5'
+python -m pytest -q
+python scripts/verify_public_source_boundary.py
 ```
 
-For a real Chromium end-to-end check that exercises the generated queue, evidence export and results explorer without medical images:
+Optional model, spatial and desktop extras enable more tests; missing extras show as skips, and a core-only pass does not qualify those paths. The source-boundary guard checks tracked files, not history or external artifacts.
+
+Browser checks against a real local server (on Linux CI use `install --with-deps`):
 
 ```bash
 python -m playwright install chromium
 python -m tests.browser.browser_smoke --transport localhost --output test-results/supervisor-demo
+python -m tests.browser.browser_close_recovery
+python -m tests.browser.browser_project_roundtrip
+python -m tests.browser.browser_guarded_optimizer
+python -m tests.browser.browser_anatomy
 ```
 
-This produces synthetic UI screenshots and a JSON browser result **locally under `test-results/supervisor-demo`**, not as hosted demo media. The regular GitHub CI runs the core suite on Python 3.11/3.12/3.13 plus a browser/local-model smoke test and the public-source privacy check. The optional synthetic-test CNN trained in that heavier CI path is **not a medical model**.
+These write generated screenshots locally under `test-results/`. `--with-test-model` on the smoke trains a geometric test CNN, which is not a medical model. Desktop checks are in [DESKTOP.md](DESKTOP.md#tests). The [Tests](../.github/workflows/tests.yml) and [macOS](../.github/workflows/macos-desktop.yml) workflows are the executable definitions; inspect the [run for the exact revision](https://github.com/Kushrishi/capsule-review-public/actions), including skips.
 
-The demonstration uses no external clinical data and no protected research artifacts. To share screenshots, use only the generated images and public aggregate results; do not include a private workspace path, individual source records, model checkpoint, clinical pixels, reviewer notes from real cases or patient identifiers.
+To replay research, start from the [research record](../research/README.md) and the study's own instructions, at its recorded source revision. [`scripts/project_status.py`](../scripts/project_status.py) checks selected public aggregates without fitting. Real-image checks need the original permitted private inputs; do not acquire data or open reserved outcomes just to make an old command pass. The [November 1–3 verification log](https://github.com/Kushrishi/capsule-review-public/blob/19aa320924f27bdab52f838f6e1e8bbe3da33abf/docs/VERIFICATION.md) keeps the historical measurements.
+
+When sharing screenshots, use only generated images and public aggregates: no private paths, source records, checkpoints, clinical pixels, real reviewer notes or patient identifiers.
 
 <a id="d-criteria-for-an-honest-demonstration"></a>
 
 ## D. Interpreting the example
 
-The fixture has 24 generated images, one generated score per frame and no medical labels. Repeating `capsule-review --data-dir ./demo-workspace demo` returns the same study ID. Selecting or omitting a frame never changes a review note. The [gap-guarded selection example](EXPERIMENTAL_GAP_GUARDED_SELECTION.md#exact-joint-optimization--november-30-2026) explains how the experimental policy limits gaps.
+The fixture has 24 generated images, one generated score per frame and no medical labels. Repeating `capsule-review --data-dir ./demo-workspace demo` returns the same study ID. Selecting or omitting a frame never changes a review note. The [guarded policies section](RESEARCH_REVIEW_QUEUE.md#guarded-policies) explains how the experimental policies limit gaps.
 
 A saved note records what the reviewer entered. A selection count records how many images the policy retained. Neither measures diagnostic performance or reading time.
 

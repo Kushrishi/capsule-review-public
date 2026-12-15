@@ -40,7 +40,7 @@ The frozen classifier/detector comparison and proposed external complete-examina
 
 ## 3. Keep the existing prototype finite
 
-The [candidate-span core](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is complete and remains outside the viewer. Integrate it only if it adds useful behavior beyond the existing temporal-diversity selector. Any integration must persist the complete versioned policy, source identity and selected positions through project save/open. Grouping repeated proposals alone is not methodological novelty, and a proposed span is not a lesion reference.
+The [candidate-span core](RESEARCH_REVIEW_QUEUE.md#candidate-consolidation-prototype-not-in-the-viewer) is complete and remains outside the viewer. Integrate it only if it adds useful behavior beyond the existing temporal-diversity selector. Any integration must persist the complete versioned policy, source identity and selected positions through project save/open. Grouping repeated proposals alone is not methodological novelty, and a proposed span is not a lesion reference.
 
 ## Comparables and stopping points
 

@@ -14,7 +14,7 @@ A version 1 project with 512 generated images reopened after its original worksp
 
 **Format 3 (13 December).** Opt-in version 3 stores each eligible JPEG frame as its source file with metadata removed, instead of the PNG, and rebuilds the PNG on reopening; the rebuilt PNG must match its recorded SHA-256 or the project is rejected. With the same generated images, 8,000 frames saved to a 243 MiB archive (about 32 KB per frame), so the 768 MiB limit would hold the full 25,000-image maximum at that size. The 8,000-frame project reopened in a clean workspace with identical media, records and source files (import 411 s, save with verification 225 s, inspect 112 s, reopen 113 s, peak RSS 171 MiB; one Linux x86_64 host, four cores). PNG sources, EXIF-rotated and CMYK JPEGs keep the PNG path. A reader whose image libraries rebuild a different PNG rejects the project rather than altering it.
 
-The [candidate-span prototype](CANDIDATE_CONSOLIDATION_PROTOTYPE.md) is implemented separately from the viewer. Its tests use generated data and measure software behavior.
+The [candidate-span prototype](RESEARCH_REVIEW_QUEUE.md#candidate-consolidation-prototype-not-in-the-viewer) is implemented separately from the viewer. Its tests use generated data and measure software behavior.
 
 ## What the models achieved
 

@@ -1,82 +1,86 @@
-# Model-assisted research review queue — exact-K, transparent, local
+# Research review queue
 
-**November 3, 2026 | Working product feature, not a clinically validated AI model**
+The review queue is a navigation aid for research. It ranks imported images by one model score label and selects exactly K of them. It is not a validated AI model and does not detect disease.
 
-**Evidence update — November 4:** the [locked Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) is complete on all 163,161 eligible source images. At equal 10% workload, score-bin's mean examination-level annotation-run recall was 1.27 percentage points below uniform. The default remains a transparent coverage heuristic, without a demonstrated primary pathology-retrieval advantage. The November 3 evidence below is retained as history. The authors' 61–80 labels have not been interpreted or used for model development or evaluation; an earlier archive-wide CRC check decompressed their CSV bytes, as [disclosed in the source-run audit](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed).
+**Evidence status.** In the [locked Galar 11–20 study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) (163,161 eligible images), score per bin's mean annotation-run recall at the 10% workload was 1.27 percentage points below uniform. The default policy is a transparent coverage heuristic, not a demonstrated improvement. The authors' 61–80 labels have not been interpreted or used for development or evaluation; an earlier archive-wide CRC check decompressed their bytes, as [disclosed](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed).
 
-## What changed
+## Using the queue
 
-Open an imported examination, import predictions or run an installed local model, then build a navigable **review queue**. The queue uses the **selected model run and a single score label**—no reference labels, reviewer notes or model comparisons are secretly mixed into the ranking.
+Import predictions or run an installed local model, choose one model run and one score label, then enter any K from 1 to N (the default is all N). The queue lists the selected positions with their raw scores, 20 per page.
 
-**Local anatomy scores:** the model stores **one explicit softmax score for every supported anatomy class on every image**, allowing a class-specific queue without treating an unreported label as negative. Earlier local prediction runs remain unchanged; re-run the installed local model if an older run lacks a complete class stream. All scores remain uncalibrated, and the model is still **anatomy classification, not pathology detection**.
+- A label can be queued only when every imported image has a prediction for it. Missing predictions are never treated as negative.
+- Only `(position, score)` rows for the chosen label are read: no reference labels, notes or other runs.
+- Local anatomy models store one softmax score per class per image. They classify region, not lesions. Imported blood scores from research checkpoints are uncalibrated and are not lesion probabilities.
+- Opening a queue image uses normal navigation. It never bookmarks, labels, annotates or hides anything, and saved human review stays separate from predictions.
+- Incomplete labels, wrong-examination runs, unknown methods, impossible K, duplicate positions and invalid scores are rejected. A constant score stream is flagged as uninformative.
 
-This is a *navigation aid* for research. The local application still does not ship a trained pathology detector. Installed anatomy models produce research region-classification suggestions, **not lesion detection**. Imported research blood-classification scores from experimental checkpoints are **uncalibrated**, not lesion probabilities, and cannot be presented as verified medical findings. All original imported frames stay accessible through normal navigation.
+## Policies
 
-## Exact-K methods and user control
+All six policies select exactly K unique positions. The first four are the policies of the locked Galar study; `unseen_evaluation.LOCKED_METHODS` keeps exactly these four.
 
-The user enters any integer **K between 1 and N**, where N is the number of imported frames. The default is **all N**, deliberately avoiding a silent 10% threshold. Results can be generated at K=1, at 5%, at 10%, at 25%, at 100%, or at any other number. The queue shows the selected frame positions and their original numeric model scores; it paginates at 20 frames without dropping the rest. No model run may be queued unless that specific label has **one imported prediction for every frame**; missing predictions are never silently classified as negative.
-
-The **four original**, previously evaluated policies remain unchanged (and the frozen Galar results still refer only to them):
-
-| Policy | How it uses the model | Interpretation |
+| Policy | Rule | Note |
 | --- | --- | --- |
-| **Highest scores** | Sort all images by score descending; tie-break by imported position ascending | High-scoring images may cluster in one run |
-| **Score + ordinal separation** | Score-sort, greedily retain a frame and suppress other imported positions at distance at most floor(N/(2K)); backfill by score if required | Heuristic to reduce redundant *imported-position* neighbors; not a trained/optimal algorithm |
-| **Top score per chronological bin** | Divide N imported positions into K nonempty consecutive bins and take each bin's highest-scoring image | Ensures one selected image in each equal-size imported-position segment |
-| **Uniform baseline** | Select exact deterministic midpoint positions in K source-chronological bins | A label-blind, model-free reference |
+| `score` Highest scores | Sort by score, ties by position | Selections can cluster in one run |
+| `score_diverse` Score + ordinal separation | Greedy by score, suppressing positions within floor(N/(2K)); backfill by score | Heuristic, not optimal |
+| `score_bin` Top score per bin (default) | Split N positions into K consecutive bins; take each bin's top score | One image per equal segment |
+| `uniform` Uniform baseline | Midpoints of K chronological bins | Label-blind reference |
+| `score_guarded` (experimental) | Two coordinate sweeps from uniform midpoints, moving each anchor within its cell to a higher score only if no omitted span exceeds uniform's longest | Score sum ≥ uniform's |
+| `score_guarded_optimal` (experimental) | Dynamic programming over the same cells and gap bound, maximising the raw score sum | Optimal only within that cell-constrained class |
 
-**Experimental candidate added November 4:** the optional fifth policy, `score_guarded`, starts from deterministic uniform midpoints and makes two fixed coordinate-improvement sweeps. Each anchor can move toward a higher score only inside its own anchor-defined chronological cell, and only if the global maximum contiguous **omitted imported-position span** remains no larger than uniform's original worst span. Its selected-score sum is therefore at least uniform's, but **the guarantee is solely technical**: different frames are selected and important events may be missed. It is **not** part of the locked Galar 11–20 comparison, has not been evaluated on its outcomes, and cannot be called an improved medical model or validated review policy. See the [algorithm and proof conditions](EXPERIMENTAL_GAP_GUARDED_SELECTION.md).
+Uniform and per-bin selections are recomputed at each K and need not be nested, so separate results are not cumulative retrieval curves.
 
-**Software update, 1 December 2026:** the sixth option, `score_guarded_optimal`, jointly maximizes raw-score sum within the same uniform-anchor cells while preserving uniform's longest-omitted-span bound. Its optimality applies only within those cells; neither experimental guarded policy is part of the locked Galar comparison or has demonstrated medical benefit. See the [implementation and limits](EXPERIMENTAL_GAP_GUARDED_SELECTION.md).
+### Guarded policies
 
-All six current options retain **exactly K** imported images, with no duplicate positions. For fair comparison, the queue reports **ordinal nearest-selected-image coverage**, including maximum distance, alongside the same-K uniform control. These numbers are distances in the imported sequence; they are **not original capture times, clinically adjudicated lesions or pathology sensitivity**. Uniform and per-bin selections are recalculated at each K and need not be nested. Diversity suppression also changes as K changes; do not treat separately computed results as cumulative retrieval curves.
+Both guarded policies start from `uniform_midpoints(N, K)` and its longest omitted span G (head and tail included). Each anchor owns a cell whose boundaries are the integer midpoints between adjacent anchors, so cells never overlap and exact K holds.
 
-## Preserving the human workflow
+- **`score_guarded`** examines, for each anchor in a forward then a backward sweep, positions in its cell that keep both adjacent gaps ≤ G, and moves only for a strictly higher score. Every accepted move keeps the gap bound and raises the score sum, so both invariants hold by induction. Flat scores leave uniform unchanged. Cost is O(N) per sweep.
+- **`score_guarded_optimal`** fixes the case where a better selection needs one anchor to lose score while another gains more. It computes `D(i, p) = score[p] + max D(i-1, q)` over feasible `q ≥ p - G - 1`, with first-cell `p ≤ G` and last-cell `N - p - 1 ≤ G`, using suffix maxima for O(N) work. Scores are compared as exact binary ratios, so there is no floating-point tie noise. Ties prefer the smallest total distance from uniform anchors, then earlier positions.
 
-Opening a suggested queue image uses the existing, safe frame navigation: an unsaved draft is saved first, and the viewer loads the selected frame. It **never automatically bookmarks the image, creates intervals, modifies notes, changes reference annotations, records a diagnosis or hides nonselected images**. Human saved-frame review and image-export evidence are still separate from predictions, unchanged by queue use. A "score" cannot be promoted to a human label without an explicit human action already present in the original viewer.
+Generated example (N = 20, K = 2, G = 9; scores 0.5/0.4/0.5/0.9 at positions 5/6/15/16, zero elsewhere):
 
-Scores are pulled from the local SQLite prediction run specified by the user; the algorithm reads only (position, score) rows for the chosen label, not the database's reference labels or clinical records. Incomplete labels, wrong-exam run identities, unsupported methods, impossible requested counts, duplicate positions and invalid scores are rejected. Runs and score lists remain localhost-only under the app's existing origin/host restrictions.
+| Policy | Positions | Score sum | Longest omitted span | Worst distance to a selection |
+| --- | --- | ---: | ---: | ---: |
+| Uniform and `score_guarded` | `[5, 15]` | 1.0 | 9 | 5 |
+| `score_guarded_optimal` | `[6, 16]` | 1.3 | 9 | 6 |
 
-## Scale and technical limits
+If the only positive annotations were at 5 and 15, the joint policy would miss both. Tests keep this and a 24-frame counterexample on purpose: the guarantees are about imported positions and score sums, not pathology recall, timing or safety. Neither guarded policy is part of the locked Galar comparison or has been evaluated on its outcomes. No methodological novelty is claimed; this is standard dynamic programming.
 
-The same pre-existing prediction-import envelope supports at most 200,000 prediction rows. The queue uses score sorting O(N log N), a linear-time ordinal-diversity blocking pass, and a paged 20-image browser list. An exact-K full selection is computed server-side per request; the UI is not limited to a 10% or 250-image shortlist. The 250-image bound on the **separate illustrated review ZIP** is an export-size safety guard, **not a limitation on the queue**. The other optional full-span ZIP remains a different evidence-export path and does not auto-export queue-selected images.
+A fair next test would use previously examined development examinations only, with saved original-CNN scores and a pre-analysis plan fixing K and run semantics. It must not use the Galar 11–20 outcomes to choose or promote a policy.
 
-No network inference, cloud upload, automatic clinical report or diagnostic threshold is involved. A completely flat score stream is explicitly flagged as uninformative.
+## Comparing omissions at equal K
 
-## Real original-score retrospective check
+The read-only `/api/studies/{study_id}/priority-comparison` endpoint runs all six policies at the same K. For each it reports the maximum and 95th-percentile distance to the nearest selected imported position, the raw score sum and the largest unselected span, which the viewer can open without selecting or annotating it. At K = N every span is empty. It reads no annotations, outcomes or notes.
 
-On November 3 the same fixed selection methods were compared on **3,072** earlier source-verified original-CNN reference scores from six previously inspected Galar cases. The comparison ran at six equal-K workloads and a second implementation independently rechecked all **144** case–budget–policy results. At K=51, top score retained 95 explicit positive reference images, versus 27 uniform; but it left an average worst imported-ordinal gap of **186.8**, while uniform's was **5**. Several sparse positive examinations remain severe failures. The UI therefore defaults to **one highest-score image per chronology bin** for a transparent imported-position coverage guard, not because it is a confirmed pathology winner. **All real-image conclusions are exploratory, image-level, and not clinical.** See [full honest experiment record](../research/docs/GALAR_PRIORITY_SCORE_REPLAY.md).
+Distances count imported positions, not capture time. A small ordinal gap does not imply clinical safety when the import itself is sparse. The [Galar 10 audit](../research/docs/GALAR10_FOUR_POLICY_SOURCE_RUN_RESULTS.md) shows why reviewers should be able to inspect gaps; the feature is not tuned on those cases.
 
-## What this does NOT validate
+## Retrospective check (3 November)
 
-This feature provides **working model-guided navigation** and a reproducible, fixed policy ladder—not evidence that any current model detects important medical intervals better than uniform at a given workload. Real Galar score experiments must be evaluated separately, using exact source-image identity, examination-separated cohorts, full original-source annotation-run membership, and nonidentifying public summaries. Sampled blood-positive **images** are not source annotation runs, and source annotation runs are not clinically adjudicated lesions.
+On 3,072 source-verified original-CNN scores from six previously inspected Galar cases, six workloads were compared and a second implementation rechecked all 144 case–budget–policy results. At K = 51, highest-score retained 95 positive reference images versus 27 for uniform, but its mean worst ordinal gap was 186.8 versus 5. This is exploratory, image-level and not clinical. [Full record](../research/docs/GALAR_PRIORITY_SCORE_REPLAY.md).
 
-The same exact corrected Galar archive must be verified before claiming additional full-source run metrics. Do not retune against the already inspected 11–20 outcomes or treat them as an untouched holdout. Do not interpret or use the original authors' 61–80 labels for model development or evaluation. No automatic model promotion should follow a favorable retrospective workload.
+## Scale
+
+Up to 200,000 prediction rows. Selection is O(N log N) at most, computed server-side for any K. The 250-image limit of the illustrated review ZIP is an export guard, not a queue limit. There is no network inference, upload, automatic report or diagnostic threshold.
+
+## Candidate consolidation prototype (not in the viewer)
+
+`capsule_review.candidate_consolidation` is a separate pure function on generated score vectors. Unlike `score_diverse`, it first groups candidate positions into inspectable spans independently of K, then admits at most K span representatives and records every dropped span.
+
+Version 1 rules, fixed by `ConsolidationPolicy` (score threshold, maximum candidate gap, maximum span, context radius, all in source ordinals):
+
+1. Scan candidates chronologically into maximal spans within the continuity, gap and span bounds. Missing ordinals always split a span.
+2. Represent each span by its top-scoring candidate; rank spans by that score and admit at most K. Remaining span IDs are returned in priority order.
+3. Add context frames within the radius around admitted representatives, each frame charged once.
+4. Fill any remaining budget from the K uniform midpoints, skipping selected frames.
+
+Each selection records its reason and span, and the result binds its inputs with a canonical-JSON SHA-256 (not authentication). Tests include a counterexample where it misses an event that `score_diverse` reaches. It accepts up to 200,000 positions with O(N) memory. Integration into the viewer and project format would need a new, versioned policy and is not planned unless it adds behaviour beyond `score_diverse`. A span is a model proposal, not a lesion.
 
 ## Verification
 
-Synthetic-only CI exercises deterministic exact-K selection for all four original policies and the two exploratory bounded-gap candidates, invalid score/identity fail-closed behavior, pagination, incomplete-label refusal, no reference-label reads, and reviewer-note immutability through actual localhost API requests. The browser/local-model smoke test **trains and executes** an original geometric software-test model, builds an exact-K review queue, opens a prioritized image without changing saved human notes, and compares with uniform. Private original images, per-frame annotations, saved model predictions and research workspaces remain outside the public repository.
+```bash
+python -m pytest -q tests/product/test_priority.py tests/product/test_priority_comparison.py \
+  tests/product/test_gap_guarded.py tests/product/test_optimal_gap_guarded.py \
+  tests/product/test_candidate_consolidation.py tests/research/test_unseen_galar_synthetic_end_to_end.py
+python -m tests.browser.browser_guarded_optimizer
+```
 
-## Review the omitted positions across all policies
-
-**Engineering safeguard (November 3; expanded November 4 and December 1):** the local viewer compares all four original policies and the two optional experimental candidates
-at the *same user-selected K* via the read-only
-`/api/studies/{study_id}/priority-comparison` endpoint. For each policy it
-reports the maximum and 95th-percentile nearest-selected *imported position*
-distance, plus the largest consecutive **unselected imported-position span**.
-The viewer can open the middle of that skipped span without selecting,
-annotating, bookmarking, or exporting it. If the user chooses all imported
-images (K=N), every policy reports no omission span. Missing or incomplete
-model-label streams are rejected just as they are for the review queue.
-
-This is **transparency for human reviewers**, not risk estimation or a
-content-based diagnosis. No original-video timestamp, physician label,
-clinical event, or continuous footage is inferred from imported ordinals.
-The comparison does not consult source annotations, ground-truth labels,
-patient outcomes or reviewer notes. It is intentionally conservative:
-a technically small ordinal gap does **not** imply clinical safety when
-the originally imported sequence is sparse. The exploratory Galar 10 result
-([retrospective evidence-run audit](../research/docs/GALAR10_FOUR_POLICY_SOURCE_RUN_RESULTS.md))
-illustrates why reviewers should be able to see and inspect gaps, but this
-feature is not tuned or clinically promoted from those already examined cases.
-
+The guarded tests cover all 4,560 workloads for N = 1..95, exhaustive enumeration for small cases, a 200,000-position sequence, label-blind API behaviour and project save and reopen. All use generated data; private images, labels and predictions stay outside the repository.
