@@ -125,6 +125,7 @@ def test_no_workspace_reuse_or_unauthenticated_access(tmp_path):
 
 
 def test_actual_backend_authenticated_restriction_and_shutdown(tmp_path):
+    pytest.importorskip("filelock", reason="needs the desktop extra")
     import httpx
     with Backend(tmp_path, restricted_generated=True) as backend:
         origin = backend.url.split('/desktop-session')[0]

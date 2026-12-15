@@ -6,13 +6,13 @@
 
 **Can a model pick which capsule-camera images a reviewer should see first?**
 
-A capsule endoscope is a pill-sized camera that takes tens of thousands of images on its way through the gut, and a clinician has to review them. Capsule Review is a local, offline viewer for that review: notes, bookmarks, intervals and anatomical landmarks, saved as a project you can reopen on another machine. The research behind it asks whether **letting a model choose which images to review finds more bleeding than looking at evenly spaced images**.
+A capsule endoscope is a pill-sized camera that takes tens of thousands of images in the gut, which a clinician must review. Capsule Review is an offline viewer for that review: notes, bookmarks, intervals and landmarks, saved as a portable project. Its study asks whether **letting a model choose which images to review finds more bleeding than evenly spaced images**.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [Walkthrough](docs/SUPERVISOR_DEMO.md) · [Research summary](docs/RESEARCH_COLLABORATION_BRIEF.md) · [Status](docs/PROJECT_STATUS.md)
 
 ![Paired dot chart for six examinations. Each line joins the share of bleeding episodes reached by evenly spaced images and by model-chosen images. Two lines rise, two fall and two are flat.](docs/images/results-overview.png)
 
-*For each of the six Galar examinations with blood-positive annotation runs, the share of runs that at least one chosen image landed in. A run is a stretch of consecutive images labelled blood in the dataset, not a confirmed lesion. Means: 50.6% evenly spaced, 49.4% by model score.*
+*Share of blood-positive annotation runs that at least one chosen image landed in, for each of the six Galar examinations that had any. Means: 50.6% evenly spaced, 49.4% by model score.*
 
 ## Result: inconclusive
 
@@ -26,11 +26,11 @@ In a pre-specified study on Galar examinations 11–20 (163,161 images), each me
 
 The model method did better in 2 examinations, worse in 2 and tied in 2 (sign test p = 1.0). **Six examinations cannot tell the two methods apart**; either could be better by about 10 points.
 
-One contrast is clear. Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154). High scores cluster in a few runs.
+Taking the highest-scoring images found more positive images (305 against 170) but reached far fewer distinct annotated runs (28 against 63 of 154). High scores cluster in a few runs.
 
-**Limits.** An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 have now been inspected and are no longer an untouched test set. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
+**Limits.** An annotation run is a stretch of consecutive positive dataset labels, not a confirmed lesion; nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Examinations 11–20 are no longer untouched. The Galar authors' reserved 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
-Numbers come from [`aggregate.json`](research/experiments/galar-unseen-11-20-20261104/aggregate.json); the interval and sign test from [`paired_uncertainty_galar_11_20.py`](scripts/paired_uncertainty_galar_11_20.py). Full methods: [study report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md).
+Numbers: [`aggregate.json`](research/experiments/galar-unseen-11-20-20261104/aggregate.json); interval and sign test: [`paired_uncertainty_galar_11_20.py`](scripts/paired_uncertainty_galar_11_20.py); methods: [study report](research/docs/GALAR_UNSEEN_11_20_RESULTS.md).
 
 ## Try it
 
@@ -45,9 +45,9 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores. No medical images or trained models are distributed. Compare review queues at the same image count, see which images each one leaves out, and **Save project** to move the review to another workspace. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows; [desktop setup](docs/DESKTOP.md) covers the optional native app.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (no medical images or models are distributed). Compare review queues at the same image count and see what each leaves out. The [walkthrough](docs/SUPERVISOR_DEMO.md) covers Windows; [desktop setup](docs/DESKTOP.md) the optional native app.
 
-Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on your own machine only; it has no user accounts.
+Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
 
 ![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
 
@@ -55,7 +55,7 @@ Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on you
 
 1. **Import** an image sequence; each frame is checked and stored with its hash.
 2. **Review** frame by frame, recording notes, bookmarks, intervals and landmarks (Z-line, pylorus, ileocaecal valve).
-3. **Compare queues.** Six fixed rules (evenly spaced, highest score, best per time bin and others) each pick the same number of images, and the viewer shows what each one omits.
+3. **Compare queues.** Six fixed rules, such as evenly spaced and highest score, each pick the same number of images, and the viewer shows what each one omits.
 4. **Save** a portable project that reopens with identical images and records.
 
 ![Six-image queues from generated scores, showing which frames each selection rule picks](docs/images/synthetic-policy-comparison.png)
@@ -71,7 +71,11 @@ Saved projects are unencrypted ZIP files of up to 768 MiB. Run the viewer on you
 | `scripts/`, `tests/research/` | Research utilities and their tests |
 | `archive/` | Retired research workflows, kept for reproduction |
 
-Development: `python -m pip install -e '.[dev]'`, then `python -m pytest -q`. Private images, labels, scores and weights stay outside this repository; each dated research record names the source revision it used.
+Development: `python -m pip install -e '.[dev]'`, then `python -m pytest -q`. Private images, labels, scores and weights stay outside this repository.
+
+## How I work
+
+I set the question for each project, fix the test plan and the held-out data in the repository before the main results are run, and decide what the results show, including when a method fails. I use AI coding assistants to help write and fix code, improve the documentation and suggest ideas; the commit history shows where, I decide which changes are kept, and I am responsible for every result. Reporting each measurement with its uncertainty is a habit from my training in geomatics.
 
 ## Cite and license
 
