@@ -43,6 +43,20 @@ What could be checked is the same selection rule on the same examinations with a
 
 Examinations 13, 14, 16 and 18 have no positive images, so these measures are undefined there. With this detector the rule reached 15.9 points more runs than uniform, against 1.3 points fewer with the original one. That suggests the detector was a limit in the first study. It is not a test: these examinations were already inspected, only six have positives, three of the six are tied, and the exact one-sided sign-flip p is 0.125. Ranking is close to chance in examination 12 and average precision is low throughout.
 
+Adding examinations 41–60 to the fit, with every other setting unchanged, gave on the same 11–20:
+
+| Exam | AUROC | Average precision | Runs reached: `score_bin` / `uniform` / total |
+| --- | ---: | ---: | ---: |
+| 11 | 0.787 | 0.013 | 5 / 4 / 9 |
+| 12 | 0.703 | 0.003 | 2 / 1 / 3 |
+| 15 | 0.701 | 0.140 | 6 / 3 / 7 |
+| 17 | 0.939 | 0.155 | 6 / 6 / 8 |
+| 19 | 0.932 | 0.128 | 8 / 8 / 11 |
+| 20 | 0.853 | 0.438 | 62 / 41 / 116 |
+| Mean of exams | 0.819 | 0.146 | 68.2% vs 50.6% recall |
+
+The gain over uniform is 17.6 points (one-sided p 0.0625), from four better and two tied examinations. The change from the smaller fit is one run more in examination 11 and one fewer in examination 20, too small to call an improvement in runs reached.
+
 The 11,147-image [16-examination source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) found positives concentrated in a few examinations. Another same-cohort sweep would add little. Most of the gap a better detector could close is in short runs: 108 of the 154 runs were 1–5 images long.
 
 ## What the software does
@@ -66,7 +80,7 @@ All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 
 
 ## Next
 
-1. **One locked test of a better short-event detector.** Develop on Galar 1–60 only, then score once on 61–80 at the 10% budget. The question, data roles, endpoint and stop rules are fixed in the [stage 1 lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [amendment 1](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_1_20261215.md) and [amendment 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_2_20261215.md). The result is reported whichever way it goes.
+1. **One locked test of a better short-event detector.** Develop on Galar 1–60 only, then score once on 61–80 at the 10% budget. The question, data roles, endpoint and stop rules are fixed in the [stage 1 lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [amendment 1](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_1_20261215.md) and [amendment 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_2_20261215.md). The model is frozen in [stage 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_STAGE_2.json). The result is reported whichever way it goes.
 2. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
 3. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
 
