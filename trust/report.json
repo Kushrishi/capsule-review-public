@@ -2,7 +2,7 @@
   "format": "trust-report/1",
   "project": "Capsule Review",
   "question": "Can a model pick which capsule-camera images a reviewer should see first?",
-  "next_check": "Check the same frozen detector on labelled images from a Japanese hospital (plan already fixed), then a reader study with clinicians.",
+  "next_check": "A reader study with clinicians, and a test of the review method on complete examinations from another hospital.",
   "runs": {
     "paired": {
       "command": [
@@ -58,6 +58,44 @@
         "Only six examinations had blood labels, and with two ties 0.0625 is the smallest p the test could give"
       ],
       "details": "research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md"
+    },
+    {
+      "id": "outside-detector",
+      "question": "Does the stronger detector still pick out bleeding images at another hospital?",
+      "status": "shown",
+      "answer": "Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.",
+      "measure": "AUROC, the chance that a bleeding image scores above another image (0.5 is guessing)",
+      "value": {
+        "from": "research/experiments/outside-detector-check/see_ai.json#/primary/auroc",
+        "shown": 0.968,
+        "digits": 3
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/0",
+          "shown": 0.962,
+          "digits": 3
+        },
+        "high": {
+          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/1",
+          "shown": 0.973,
+          "digits": 3
+        },
+        "method": "bootstrap over images; too narrow, because images from one procedure are not identified"
+      },
+      "evidence": {
+        "level": 4,
+        "data": "SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Selected still images are usually easier than complete video",
+        "It does not test the review method",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md"
     },
     {
       "id": "primary-comparison",

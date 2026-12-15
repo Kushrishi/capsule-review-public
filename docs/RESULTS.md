@@ -16,6 +16,17 @@ The authors' reserved examinations were scored once, on 15 December 2026, with a
 
 With two ties among six examinations, 0.0625 is the smallest p this test can give. That does not change the decision. [Full result](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), including every examination, other budgets and limits.
 
+## The same detector at other hospitals
+
+The frozen detector was scored once, unchanged, on labelled images from outside Galar ([plan](../research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md), [result](../research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)).
+
+| Source | Bleeding images / all | AUROC | Average precision |
+| --- | ---: | ---: | ---: |
+| SEE-AI, Japan (primary) | 788 / 18,357 | **0.968** (95% interval 0.962 to 0.973) | 0.698 |
+| Kvasir-Capsule, Norway (two videos, descriptive, source used earlier for other models) | 424 and 22 / 47,229 | 0.998 and 0.997 | 0.927 and 0.156 |
+
+The ranking of single images carried over. The interval is too narrow because the images are not linked to procedures. Both sources are selected still images, which are usually easier than full video, so this says nothing about whether model-guided review beats even spacing.
+
 ## First study: Galar 11–20
 
 The [pre-specified study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) used **163,161 source-verified images in ten examinations**. Six had blood-positive annotation runs (1,742 positive images in 154 runs); four had none, so their run recall is undefined. The original compact blood CNN and four policies were fixed before outcomes were opened ([lock](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json)).
@@ -94,8 +105,7 @@ All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 
 
 ## Next
 
-1. **An outside check of the same detector.** Score it once, unchanged, on labelled images from a Japanese hospital (SEE-AI), with Kvasir-Capsule as a small descriptive addition. The [plan](../research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md) was fixed before either source was opened. It measures image ranking, not the review queue.
-2. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
-3. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
+1. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
+2. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
 
 Earlier plans and status notes are in this repository's Git history.
