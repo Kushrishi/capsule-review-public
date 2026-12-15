@@ -89,7 +89,7 @@ The sealed runner accepts only `roster_status: "provisional"`; an approved exter
 
 ## Data and limits
 
-- [Galar](https://doi.org/10.1038/s41597-025-05112-7) (CC BY 4.0, [data](https://doi.org/10.25452/figshare.plus.25304616.v2)): 80 examinations. Examinations 11–20 are now inspected. The authors' 61–80 labels have not been interpreted or used, though an earlier file-integrity check decompressed their bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)). The single locked test on 61–80 is [pre-registered](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md).
+- [Galar](https://doi.org/10.1038/s41597-025-05112-7) (CC BY 4.0, [data](https://doi.org/10.25452/figshare.plus.25304616.v2)): 80 examinations. Examinations 11–20 are now inspected. Examinations 61–80 were used once, for a [pre-registered](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md) blood test ([result](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md)). An earlier file-integrity check had decompressed their label bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)).
 - Examination IDs are not authenticated unique patients. A `blood=1` label is not a diagnosis, and unknown labels stay unknown.
 - Images, labels, scores and weights stay outside public Git and CI ([public release safety](PUBLIC_RELEASE_SAFETY.md)).
 
