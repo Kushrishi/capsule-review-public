@@ -18,7 +18,7 @@ A capsule endoscope is a pill-sized camera that takes tens of thousands of image
 
 Two studies, each planned before opening the answers, reviewed 10% of every examination.
 
-| Share of bleeding runs reached (mean) | First detector, exams 11–20 | Stronger detector, exams 61–80 |
+| Share of bleeding runs reached (mean) | First detector, exams 11–20 | Second detector, exams 61–80 |
 | --- | ---: | ---: |
 | Model score, best image per time bin | 49.4% | 77.2% |
 | Evenly spaced images | 50.6% | 67.3% |
