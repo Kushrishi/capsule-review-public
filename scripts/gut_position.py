@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from short_event_detector import Frames, device, load, parse_exams  # noqa: E402
 
 SECTION = {"mouth": 0, "esophagus": 0, "stomach": 0, "small intestine": 1, "colon": 2}
+PLAN = Path(__file__).resolve().parents[1] / "research/docs/GUT_POSITION_LOCK_20261215.md"
 NEAR = 300  # images around a labelled crossing that are drawn more often
 
 
@@ -126,7 +127,12 @@ def train(a) -> None:
 def predict(a) -> None:
     import timm
     ck = torch.load(a.model, map_location="cpu")
-    exams = parse_exams(a.exams)
+    if a.exams == "61-80":  # the locked test: only the checkpoint named in the plan
+        if hashlib.sha256(a.model.read_bytes()).hexdigest() not in PLAN.read_text():
+            raise SystemExit("Examinations 61-80 are only for the checkpoint named in the plan.")
+        exams = list(range(61, 81))
+    else:
+        exams = parse_exams(a.exams)
     if set(exams) & set(ck["exams"]):
         print("warning: some examinations were used to fit this model")
     dev = device()
