@@ -16,4 +16,6 @@ Dated commands, commit-specific URLs and paths embedded in frozen JSON refer to 
 
 The [7 November matched-diversity replay source](frozen_code/independent_matched_diversity_replay_20261107.py.txt) retains the exact bytes named by its frozen protocol hash. The current [`scripts/independent_matched_diversity_replay.py`](../scripts/independent_matched_diversity_replay.py) adds an optimized-Python rejection guard. Tests verify both the original hash and that this guard is the only difference; the historical `.py.txt` file is a source record, not the current entry point.
 
+Some records link to `github.com/Kushrishi/capsule-review`, the private development repository where the original commits were made. Those links do not open for outside readers; the dated protocol and result documents they point to are kept in [`docs/`](docs/) and [`experiments/`](experiments/).
+
 Moving these records does not authorize new source acquisition, training or evaluation. The [repository instructions](../AGENTS.md) and [public-source boundary](../docs/PUBLIC_RELEASE_SAFETY.md) still apply.
