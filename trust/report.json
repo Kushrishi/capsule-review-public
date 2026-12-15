@@ -98,6 +98,48 @@
       "details": "research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md"
     },
     {
+      "id": "gut-position",
+      "question": "Can a model find which part of the gut each image comes from?",
+      "status": "shown",
+      "answer": "Yes on average, but not reliably in every examination. It beat a fixed guess in 18 of 20 examinations, and three examinations went badly wrong without any warning.",
+      "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
+      "unit": "%",
+      "value": {
+        "from": "research/experiments/gut-position/result.json#/mean_agreement/model",
+        "shown": 92.9,
+        "digits": 1,
+        "scale": 100
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/gut-position/result.json#/model_agreement_interval_95/0",
+          "shown": 85.0,
+          "digits": 1,
+          "scale": 100
+        },
+        "high": {
+          "from": "research/experiments/gut-position/result.json#/model_agreement_interval_95/1",
+          "shown": 99.1,
+          "digits": 1,
+          "scale": 100
+        },
+        "method": "bootstrap over 20 examinations"
+      },
+      "evidence": {
+        "level": 3,
+        "data": "Galar examinations 61 to 80 (234,555 images), not used for fitting; section labels were read once, after the predictions were fixed",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Same dataset as the training data, and examinations are not verified as distinct patients",
+        "The worst examination reached only 41% agreement",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/GUT_POSITION_RESULTS.md"
+    },
+    {
       "id": "primary-comparison",
       "question": "With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?",
       "status": "unclear",

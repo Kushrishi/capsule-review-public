@@ -27,6 +27,18 @@ The frozen detector was scored once, unchanged, on labelled images from outside 
 
 The ranking of single images carried over. The interval is too narrow because the images are not linked to procedures. Both sources are selected still images, which are usually easier than full video, so this says nothing about whether model-guided review beats even spacing.
 
+## Automatic gut position: Galar 61–80
+
+A separate model finds where the capsule leaves the stomach and where it enters the colon ([plan](../research/docs/GUT_POSITION_LOCK_20261215.md), [result](../research/docs/GUT_POSITION_RESULTS.md)). It was tested once on twenty examinations.
+
+| Measure | Model | Fixed guess |
+| --- | ---: | ---: |
+| Images placed in the labelled part of the gut (mean) | **92.9%** (95% interval 85.0 to 99.1) | 72.7% |
+| Leaves the stomach: within 1% of the recording | 15 of 20 | 3 of 20 |
+| Enters the colon: within 1% of the recording | 17 of 20 | 0 of 20 |
+
+The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0002). Three examinations went badly wrong (41%, 61% and 69% agreement) without any warning, so both crossings need a reader's check. The model is not in the viewer.
+
 ## First study: Galar 11–20
 
 The [pre-specified study](../research/docs/GALAR_UNSEEN_11_20_RESULTS.md) used **163,161 source-verified images in ten examinations**. Six had blood-positive annotation runs (1,742 positive images in 154 runs); four had none, so their run recall is undefined. The original compact blood CNN and four policies were fixed before outcomes were opened ([lock](../research/docs/GALAR_UNSEEN_11_20_EVALUATION_LOCK.json)).
@@ -100,7 +112,7 @@ All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 
 
 - **Viewer use.** No new user has yet reviewed a full real examination with it.
 - **Reference meaning.** Examination IDs are not authenticated patients. Blood, active bleeding and hematin labels differ; unknown labels stay unknown. The [source audit](../research/docs/GALAR_DEVELOPMENT_SOURCE_AUDIT_20261105.md) verifies selected image identities, not complete event references.
-- **Fresh test data.** Examinations 11–20 are inspected. Examinations 61–80 were used once for the locked blood test, so no Galar examination is now untouched for blood detection. A further test needs a new source.
+- **Fresh test data.** Examinations 11–20 are inspected. Examinations 61–80 were used once for the locked blood test, and once for the gut-position test, so no Galar examination is now untouched for either. A further test needs a new source.
 - **Clinical evidence.** A [137-image blinded expert-review packet](../research/docs/BLINDED_SHORT_EVENT_CLINICAL_REVIEW_PILOT_20261110.md) is prepared but not distributed or reviewed. There is no reader study, lesion-level sensitivity or measured reading time. No model from this work is recommended for clinical use.
 
 ## Next
