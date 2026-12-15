@@ -81,7 +81,8 @@ All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Version 
 ## Next
 
 1. **One locked test of a better short-event detector.** Develop on Galar 1–60 only, then score once on 61–80 at the 10% budget. The question, data roles, endpoint and stop rules are fixed in the [stage 1 lock](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md), [amendment 1](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_1_20261215.md) and [amendment 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_AMENDMENT_2_20261215.md). The model is frozen in [stage 2](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_STAGE_2.json). The result is reported whichever way it goes.
-2. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
-3. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
+2. **An outside check of the same detector.** Score it once, unchanged, on labelled images from a Japanese hospital (SEE-AI), with Kvasir-Capsule as a small descriptive addition. The [plan](../research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md) was fixed before either source was opened. It measures image ranking, not the review queue.
+3. **A first outside user.** Have someone new install, import, review, save, move and reopen an examination, and fix what they trip on before adding features.
+4. **Expert label review.** Distribute the blinded packet only with appropriate permissions and qualified reviewers.
 
 Earlier plans and status notes are in this repository's Git history.
