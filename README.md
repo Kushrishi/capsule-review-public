@@ -25,9 +25,11 @@ Two studies, each planned before opening the answers, reviewed 10% of every exam
 | Difference | −1.27 points | **+9.9 points** |
 | Better / tied / worse | 2 / 2 / 2 | 4 / 2 / 0 |
 
-The second test missed its bar: p = 0.0625, and the plan required p < 0.05. The stronger detector is not shown to beat even spacing. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p the test could give.
+The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p possible.
 
-The first was inconclusive (95% interval −11.5 to +9.0 points). There, the highest-scoring images reached far fewer runs than even spacing (28 against 63 of 154).
+The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
+
+The first study was inconclusive (95% interval −11.5 to +9.0 points).
 
 A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. A further blood test needs a new source. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 

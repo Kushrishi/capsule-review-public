@@ -7,10 +7,11 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Question | Answer | Checked on |
 | --- | --- | --- |
 | [With a stronger detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
+| [Does the stronger detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
 | [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
 | [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
 
-**Next check:** Check the same frozen detector on labelled images from a Japanese hospital (plan already fixed), then a reader study with clinicians.
+**Next check:** A reader study with clinicians, and a test of the review method on complete examinations from another hospital.
 
 <a id="stronger-detector"></a>
 
@@ -25,6 +26,20 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Checked on | Level 3 of 5, held-out data (real data from the same source, kept aside until the method was fixed): Galar examinations 61 to 80 (234,555 images), reserved by the dataset's authors and scored once; six had blood-positive annotation runs. Plan fixed before the result was seen. |
 | Does not show | An annotation run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. Only six examinations had blood labels, and with two ties 0.0625 is the smallest p the test could give. |
 | Details | [research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md) |
+
+<a id="outside-detector"></a>
+
+## Does the stronger detector still pick out bleeding images at another hospital?
+
+**Shown.** Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.
+
+| | |
+| --- | --- |
+| Number | 0.968: AUROC, the chance that a bleeding image scores above another image (0.5 is guessing) |
+| Uncertainty | 95% interval: 0.962 to 0.973 (bootstrap over images; too narrow, because images from one procedure are not identified) |
+| Checked on | Level 4 of 5, independent data (real data from a different source, kept aside until the method was fixed): SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding. Plan fixed before the result was seen. |
+| Does not show | Selected still images are usually easier than complete video. It does not test the review method. Not clinical validation. |
+| Details | [research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md](../research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md) |
 
 <a id="primary-comparison"></a>
 

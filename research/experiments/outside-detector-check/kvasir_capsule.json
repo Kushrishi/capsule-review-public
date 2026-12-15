@@ -1,0 +1,58 @@
+{
+ "schema_version": 1,
+ "source": "Kvasir-Capsule labelled images, doi:10.17605/OSF.IO/DV2AG",
+ "plan": "research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md",
+ "status": "descriptive only; fresh blood comes from too few videos for an interval or a general claim",
+ "checkpoint_sha256": "fd0afec6c6be72b292f28449ae89e80914210fcd59508b7f71e1a043ea9f317c",
+ "scores_sha256": "eb169c9686c14da084997ee8542a398cf595924750f19e2dfa689f4955db783f",
+ "images": 47229,
+ "videos": 43,
+ "undecodable": 0,
+ "exact_copies_dropped": 0,
+ "conflicting_copies_removed": 0,
+ "fresh_blood_videos": [
+  {
+   "against_all_negatives": {
+    "positives": 424,
+    "negatives": 46771,
+    "auroc": 0.9981290817604684,
+    "average_precision": 0.926923229266789
+   },
+   "inside_the_video": {
+    "positives": 424,
+    "negatives": 904,
+    "auroc": 0.9972866922691601,
+    "average_precision": 0.9955431203225864
+   },
+   "share_scoring_half_or_more": 0.9905660377358491
+  },
+  {
+   "against_all_negatives": {
+    "positives": 22,
+    "negatives": 46771,
+    "auroc": 0.9973147696416389,
+    "average_precision": 0.1560465155530064
+   },
+   "inside_the_video": {
+    "positives": 22,
+    "negatives": 1270,
+    "auroc": 0.9421259842519685,
+    "average_precision": 0.1679493119574488
+   },
+   "share_scoring_half_or_more": 1.0
+  }
+ ],
+ "pooled_dominated_by_one_video": {
+  "positives": 446,
+  "negatives": 46771,
+  "auroc": 0.9980889138981046,
+  "average_precision": 0.9234991018512094
+ },
+ "hematin": {
+  "positives": 12,
+  "negatives": 46771,
+  "auroc": 0.9970743979531476,
+  "average_precision": 0.04210213028010576
+ },
+ "negatives_scoring_half_or_more": 0.056552137007975026
+}

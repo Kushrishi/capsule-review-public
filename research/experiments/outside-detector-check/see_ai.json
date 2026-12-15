@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "source": "SEE-AI, Kaggle capsuleyolo/kyucapsule version 8, CC BY 4.0",
+ "plan": "research/docs/OUTSIDE_DETECTOR_CHECK_LOCK_20261215.md",
+ "checkpoint_sha256": "fd0afec6c6be72b292f28449ae89e80914210fcd59508b7f71e1a043ea9f317c",
+ "scores_sha256": "7098efbc617278fe4e0b20933d2ddd03f9e6cce09ea463cc3ec08f884d0e09f6",
+ "images": 18357,
+ "bleeding_images": 788,
+ "normal_images": 6151,
+ "undecodable": 0,
+ "exact_copies_dropped": 118,
+ "conflicting_copies_removed": 6,
+ "primary": {
+  "auroc": 0.9681872171594349,
+  "interval_95": [
+   0.9622421858499612,
+   0.9734980087937539
+  ],
+  "wording": "ranking carried over",
+  "interval_method": "percentile bootstrap of images within class, 10,000 resamples, seed 17; too narrow because procedures are not identified"
+ },
+ "average_precision": {
+  "value": 0.6978874838011719,
+  "interval_95": [
+   0.6661831873720767,
+   0.7298476157538356
+  ],
+  "share_positive": 0.04292640409652993
+ },
+ "secondary": {
+  "auroc_vs_normal": 0.9827234975617848,
+  "auroc_vs_other_findings": 0.9603563658058831,
+  "auroc_vs_class": {
+   "angiodysplasia": {
+    "images": 815,
+    "auroc": 0.911728068263212
+   },
+   "erosion": {
+    "images": 4204,
+    "auroc": 0.9559743681386352
+   },
+   "stenosis": {
+    "images": 438,
+    "auroc": 0.9639020235032334
+   },
+   "lymphangiectasis": {
+    "images": 565,
+    "auroc": 0.9819931719150083
+   },
+   "lymph follicle": {
+    "images": 1779,
+    "auroc": 0.9801013231068615
+   },
+   "SMT": {
+    "images": 513,
+    "auroc": 0.9617310337321024
+   },
+   "polyp like": {
+    "images": 2124,
+    "auroc": 0.9775785798273539
+   },
+   "redness": {
+    "images": 892,
+    "auroc": 0.9223170995424643
+   },
+   "foreign body": {
+    "images": 577,
+    "auroc": 0.9759301128715833
+   },
+   "venous": {
+    "images": 723,
+    "auroc": 0.9276860374497125
+   }
+  },
+  "at_score_0.5": {
+   "sensitivity": 0.7639593908629442,
+   "specificity": 0.9739882748022084,
+   "precision": 0.5684608120868744
+  }
+ }
+}
