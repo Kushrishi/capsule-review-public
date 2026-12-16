@@ -1385,10 +1385,11 @@ function renderAnatomy(report) {
     }
     const hint = report.suggested?.suggestions.find(s => s.landmark === landmark.landmark);
     if (hint && hint.position !== null) {
-      item.append(textElement('span', 'model suggests image ' + (hint.position + 1).toLocaleString() + ' ', 'suggested'));
+      const line = textElement('span', 'model suggests image ' + (hint.position + 1).toLocaleString() + ' ', 'suggested');
       const go = anatomyGoTo(hint.position, 'Check');
       go.setAttribute('aria-label', 'Check suggested ' + name + ' at image ' + (hint.position + 1));
-      item.append(go);
+      line.append(go);
+      item.append(line);
     } else if (hint) {
       item.append(textElement('span', 'model found no crossing', 'suggested'));
     }
