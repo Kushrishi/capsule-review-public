@@ -39,6 +39,8 @@ A separate model finds where the capsule leaves the stomach and where it enters 
 
 The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0002). Three examinations went badly wrong (41%, 61% and 69% agreement) without any warning, so both crossings need a reader's check. The viewer can show them as suggestions and marks nothing by itself.
 
+An automatic warning for such misses was tried on 1–60 and [did not work](../research/docs/GUT_POSITION_WARNING_RESULTS.md): a second model made the same misses. The same study did not show this model to be better than a simpler ResNet-18 (93.6% against 92.4% agreement).
+
 ## How this compares with published work
 
 Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.

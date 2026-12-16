@@ -1,0 +1,8 @@
+Written 2026-12-16, before any ResNet-18 out-of-fold prediction existed.
+Second-opinion signal for an examination: the larger of |stomach exit A - B| and |colon entry A - B|, as a share of
+the recording, where A = ConvNeXt-Tiny and B = ResNet-18, both out-of-fold on 1-60, same decoder.
+Warn when it is more than 0.05 (the same 5% that defines badly wrong; not tuned).
+Badly wrong: either ConvNeXt crossing more than 5% from the best ordered split of the labels.
+It ships as a useful warning only if it warns on at least two thirds of the badly wrong examinations and on at most
+one third of the others. Otherwise the viewer keeps one fixed caution on every suggestion and no per-exam warning is claimed.
+Single-model signals already seen on 1-60 (AUROC): margin .717, local .596, disagree .573, entropy .535, missing .522.

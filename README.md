@@ -29,7 +29,7 @@ The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only
 
 The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
 
-A separate model, not yet in the viewer, finds where the capsule leaves the stomach and enters the colon. In 20 test examinations it placed 92.9% of images correctly, with three large misses ([result](research/docs/GUT_POSITION_RESULTS.md)).
+A separate model finds where the capsule leaves the stomach and enters the colon, which the viewer can suggest. In 20 test examinations it placed 92.9% of images correctly, with three large misses ([result](research/docs/GUT_POSITION_RESULTS.md)).
 
 The first study was inconclusive (95% interval −11.5 to +9.0 points).
 
