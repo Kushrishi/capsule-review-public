@@ -97,7 +97,7 @@ jobs:
       - run: python -m pytest -q
       - name: Generated CR-SP-01 device harness (CPU, no data downloads)
         run: python -m capsule_review.mps_diagnostic --device cpu --output /tmp/capsule-generated-device --timeout 900
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: generated-device-report
@@ -114,7 +114,7 @@ jobs:
         run: python -m tests.browser.browser_anatomy
       - run: python -m tests.browser.browser_blinded_review_smoke
       - run: python -m tests.browser.restricted_browser_smoke
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: synthetic-viewer-screenshots
           path: |
