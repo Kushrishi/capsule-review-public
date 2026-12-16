@@ -37,6 +37,8 @@ from .anatomy import anatomy_summary
 from .baseline_data import read_json
 from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
                               MAX_V2_BYTES, MAX_FRAMES as MAX_PROJECT_FRAMES,
+                              MAX_EXPANDED_BYTES as MAX_PROJECT_EXPANDED_BYTES,
+                              MAX_JSON_BYTES as MAX_PROJECT_METADATA_BYTES,
                               export_project, import_project, inspect_project)
 from .project_jobs import JobError, ProjectJobs
 
@@ -133,7 +135,12 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         return {'version': __version__, 'token': token, 'model_bundled': False,
                 'desktop_folder_import': getattr(app.state, 'desktop_folder_import', False),
                 'max_upload_files': 1000, 'max_upload_bytes': MAX_UPLOAD_BYTES,
-                'project_limits': {'max_bytes': MAX_PROJECT_BYTES, 'max_v2_bytes': MAX_V2_BYTES, 'max_frames': MAX_PROJECT_FRAMES}}
+                # v3 shares the v2 ZIP limit. The viewer builds its format and
+                # Help text from these values so they cannot drift apart.
+                'project_limits': {'max_bytes': MAX_PROJECT_BYTES, 'max_v2_bytes': MAX_V2_BYTES,
+                                   'max_v3_bytes': MAX_V2_BYTES, 'max_frames': MAX_PROJECT_FRAMES,
+                                   'max_expanded_bytes': MAX_PROJECT_EXPANDED_BYTES,
+                                   'max_metadata_bytes': MAX_PROJECT_METADATA_BYTES}}
 
     if restricted_generated:
         from .restricted_demo import configure

@@ -5,8 +5,10 @@ const state = {token: '', studies: [], study: null, frame: null, dirty: false, b
   desktopImportBusy: false, saving: false, switching: false, modelBusy: false, auditBusy: false, intervalBusy: false, projectBusy: false, models: [], playing: false, timer: null, files: [], thumbsStart: -1, thumbsData: [], sourceCoverage: null,
   intervals: [], intervalStart: null, savedFrameCount: 0, savedPositions: [],
   prioritySources: [], priorityQuery: null, priorityData: null, priorityBusy: false,
-  projectLimits: {max_bytes: 512 * 1024 * 1024, max_frames: 25000}};
+  projectLimits: {max_bytes: 512 * 1024 * 1024, max_frames: 25000},
+  navTarget: null, queuedTarget: null};
 let toastTimer;
+let demoBusy = false;
 let detectionData = null;
 let detectionRuns = [];
 let projectPreview = null;
@@ -26,7 +28,7 @@ let projectExportRequested = null;
 function syncControls() {
   const running = state.busy || state.switching || state.saving || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy;
   const blocked = running || !state.frame;
-  for (const id of ['importBtn','emptyImportBtn','demoBtn']) $(id).disabled = running || state.desktopImportBusy;
+  for (const id of ['importBtn','emptyImportBtn','demoBtn','emptyDemoBtn']) $(id).disabled = running || state.desktopImportBusy || demoBusy;
   for (const button of document.querySelectorAll('.study-button')) button.disabled = running;
   for (const button of document.querySelectorAll('.interval-entry-actions button')) button.disabled = running;
   $('openProjectBtn').disabled = running || state.desktopImportBusy || state.priorityBusy;
@@ -37,8 +39,12 @@ function syncControls() {
   $('runModelBtn').disabled = blocked || !$('localModel').value;
   $('localModel').disabled = blocked;
   $('saveBtn').disabled = blocked || !state.dirty;
-  $('prevBtn').disabled = blocked || state.frame.position === 0;
-  $('nextBtn').disabled = blocked || state.frame.position >= state.study.frame_count - 1;
+  // Loading a frame (busy) or saving its draft does not block stepping: further
+  // steps are queued and applied once the current frame has finished rendering.
+  const stepBlocked = state.switching || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy || !state.frame;
+  const projected = projectedPosition();
+  $('prevBtn').disabled = stepBlocked || projected === 0;
+  $('nextBtn').disabled = stepBlocked || projected >= state.study.frame_count - 1;
   $('intervalStartBtn').disabled = blocked || state.intervalStart !== null;
   $('intervalEndBtn').disabled = blocked || state.intervalStart === null
     || state.frame.position <= state.intervalStart;
@@ -57,10 +63,22 @@ function syncControls() {
   for (const id of ['markZline', 'markPylorus', 'markValve']) $(id).disabled = blocked;
 }
 
-function announce(message) { $('toast').textContent = message; $('toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => {$('toast').hidden = true;}, 4000); }
-function fail(error) { $('notice').textContent = error.message || String(error); $('notice').hidden = false; }
+function announce(message, options = {}) { $('toast').textContent = message; $('toast').hidden = false;
+  clearTimeout(toastTimer); if (!options.sticky) toastTimer = setTimeout(() => {$('toast').hidden = true;}, 4000); }
+// The notice stays pinned to the top of the window (see .notice in style.css),
+// so an error is visible wherever the page is scrolled.
+function fail(error) { $('noticeText').textContent = error.message || String(error); $('notice').hidden = false; }
 function clearError() { $('notice').hidden = true; }
+// Scroll an element to the top of the window unless its top edge is already
+// within the first 1/fraction of the window.
+function revealElement(element, fraction) {
+  const top = element.getBoundingClientRect().top;
+  if (top < 0 || top > window.innerHeight / fraction) {
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({block: 'start', behavior: smooth ? 'smooth' : 'auto'});
+  }
+}
+$('noticeClose').addEventListener('click', clearError);
 function clearEvidenceAudit() { $('auditReport').textContent = ''; $('auditReport').hidden = true; }
 function textElement(tag, text, className) { const el = document.createElement(tag);
   el.textContent = text; if (className) el.className = className; return el; }
@@ -142,14 +160,14 @@ async function selectStudy(id) {
   state.switching = true; syncControls();
   try {
   stopPlayback(); if (state.dirty && !(await saveReview())) return;
-  clearError(); clearEvidenceAudit(); detectionData = null; detectionRuns = []; $('detectionOverlay').replaceChildren(); state.study = await api(`/api/studies/${id}`); state.frame = null; state.thumbsStart = -1;
+  clearError(); clearEvidenceAudit(); state.queuedTarget = null; detectionData = null; detectionRuns = []; $('detectionOverlay').replaceChildren(); state.study = await api(`/api/studies/${id}`); state.frame = null; state.thumbsStart = -1;
   state.intervalStart = null; state.intervals = []; state.savedFrameCount = 0; state.savedPositions = [];
   state.prioritySources = []; state.priorityQuery = null; state.priorityData = null; resetPriorityDisplay();
   $('intervalNote').value = ''; renderIntervalDraft();
   state.thumbsData = []; state.sourceCoverage = await api(`${base()}/source-coverage`);
   renderSourceContinuity();
   await loadReviewActivity();
-  $('emptyState').hidden = true; $('examination').hidden = false;
+  $('emptyState').hidden = true; $('examination').hidden = false; $('demoBtn').hidden = false;
   $('studyTitle').textContent = state.study.title; $('sourceText').textContent = state.study.source;
   $('syntheticBanner').hidden = !state.study.synthetic;
   const hasDemoScores = state.study.synthetic &&
@@ -196,14 +214,18 @@ async function saveReview(options = {}) {
     return true;
   } catch (e) { fail(e); $('saveStatus').textContent = 'Not saved'; $('saveBtn').disabled = false;
     stopPlayback(); return false;
-  } finally { state.saving = false; syncControls(); }
+  } finally {
+    state.saving = false; syncControls();
+    if (state.queuedTarget !== null && !state.busy) setTimeout(drainQueuedStep, 0);
+  }
 }
 async function navigate(position, force = false) {
   if (!state.study || state.busy || state.modelBusy || state.intervalBusy || state.projectBusy || (state.switching && !force)) return false;
   position = Math.max(0, Math.min(state.study.frame_count - 1, Number(position)));
   if (!Number.isFinite(position) || !Number.isInteger(position)) return false;
   if (state.frame?.position === position && !force) return true;
-  state.busy = true; syncControls();
+  state.busy = true; state.navTarget = position; syncControls();
+  let ok = false;
   try {
     if (state.dirty && !(await saveReview())) return false;
     const frame = await api(`${base()}/frames/${position}`); state.frame = frame;
@@ -218,9 +240,38 @@ async function navigate(position, force = false) {
     $('saveBtn').disabled = true; state.dirty = false; renderReference(); renderPredictions(); await renderDetections();
     await renderFilmstrip(position); renderSourceStep(position); renderIntervalDraft();
     await api(`${base()}/position`, {method: 'PUT', body: JSON.stringify({position})});
+    ok = true;
     return true;
   } catch (e) { fail(e); stopPlayback(); return false; }
-  finally { state.busy = false; syncControls(); }
+  finally {
+    state.busy = false; state.navTarget = null;
+    if (!ok) state.queuedTarget = null;
+    syncControls();
+    if (state.queuedTarget !== null) setTimeout(drainQueuedStep, 0);
+  }
+}
+// Step requests from keys and the Previous/Next buttons. While a frame is still
+// loading, the newest target is kept and applied afterwards, so quick repeated
+// presses add up instead of being dropped.
+function projectedPosition() {
+  if (state.queuedTarget !== null) return state.queuedTarget;
+  if (state.navTarget !== null) return state.navTarget;
+  return state.frame ? state.frame.position : 0;
+}
+function requestFrame(target) {
+  if (!state.study || !state.frame) return;
+  const position = Math.max(0, Math.min(state.study.frame_count - 1, Math.round(target)));
+  if (state.busy || state.saving) {
+    state.queuedTarget = position === state.navTarget ? null : position;
+    syncControls(); return;
+  }
+  navigate(position).catch(fail);
+}
+function stepFrames(delta) { requestFrame(projectedPosition() + delta); }
+function drainQueuedStep() {
+  if (state.queuedTarget === null || state.busy || state.saving) return;
+  const target = state.queuedTarget; state.queuedTarget = null;
+  navigate(target).catch(fail);
 }
 $('frameImage').addEventListener('load', () => {$('imageLoading').hidden = true;});
 $('frameImage').addEventListener('error', () => {$('imageLoading').hidden = true; fail(new Error('This frame could not be loaded.'))});
@@ -415,8 +466,8 @@ async function playbackTick() {
 }
 $('playBtn').addEventListener('click', () => { if (state.playing) {stopPlayback(); return;}
   state.playing = true; $('playBtn').textContent = 'Pause'; $('playBtn').setAttribute('aria-label', 'Pause frames'); playbackTick(); });
-$('prevBtn').addEventListener('click', () => {stopPlayback(); navigate(state.frame.position - 1);});
-$('nextBtn').addEventListener('click', () => {stopPlayback(); navigate(state.frame.position + 1);});
+$('prevBtn').addEventListener('click', () => {stopPlayback(); stepFrames(-1);});
+$('nextBtn').addEventListener('click', () => {stopPlayback(); stepFrames(1);});
 $('scrubber').addEventListener('change', () => {stopPlayback(); navigate($('scrubber').value);});
 $('jumpInput').addEventListener('change', () => {stopPlayback(); navigate(Number($('jumpInput').value) - 1);});
 $('zoomBtn').addEventListener('click', () => {const on = $('imageStage').classList.toggle('zoomed'); $('zoomBtn').setAttribute('aria-pressed', on);});
@@ -491,18 +542,28 @@ document.addEventListener('keydown', (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
     event.preventDefault(); if (!dialogOpen) saveReview(); return;
   }
-  if (dialogOpen || event.ctrlKey || event.metaKey || event.altKey || !state.frame) return;
+  if (dialogOpen || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !state.frame) return;
   const target = event.target;
-  // Preserve native activation/editing, including nested content within controls.
-  if (!(target instanceof Element) || target.isContentEditable || target.closest(
-    'button,a[href],input,textarea,select,summary,[role="button"],[role="link"],[role="textbox"],[role="slider"],[role="combobox"]'
-  )) return;
-  if (target !== document.body && !$('viewer').contains(target)) return;
-  if (event.key === 'ArrowLeft') {event.preventDefault(); $('prevBtn').click();}
-  if (event.key === 'ArrowRight') {event.preventDefault(); $('nextBtn').click();}
+  if (!(target instanceof Element) || target.isContentEditable) return;
+  // Fields that use these keys themselves keep them: text, numbers, lists, sliders.
+  if (target.closest('input,textarea,select,[role="textbox"],[role="slider"],[role="combobox"],[role="listbox"],[role="spinbutton"]')) return;
+  const steps = {ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10};
+  if (event.key in steps || event.key === 'Home' || event.key === 'End') {
+    if (stepBlockedByWork()) return;
+    event.preventDefault(); stopPlayback();
+    if (event.key === 'Home') requestFrame(0);
+    else if (event.key === 'End') requestFrame(state.study.frame_count - 1);
+    else stepFrames(steps[event.key]);
+    return;
+  }
+  // Space, Enter and B keep native activation on focused buttons, links and summaries.
+  if (target.closest('button,a[href],summary,[role="button"],[role="link"]')) return;
   if (event.key.toLowerCase() === 'b') {event.preventDefault(); $('bookmark').click();}
   if (event.key === ' ' || event.code === 'Space') {event.preventDefault(); $('playBtn').click();}
 });
+function stepBlockedByWork() {
+  return state.switching || state.modelBusy || state.auditBusy || state.intervalBusy || state.projectBusy;
+}
 
 function openImport() {stopPlayback(); $('importDialog').showModal();}
 $('importBtn').addEventListener('click', openImport); $('emptyImportBtn').addEventListener('click', openImport);
@@ -632,15 +693,27 @@ $('desktopImportOpen').addEventListener('click', async () => {
   if (desktopJob?.study_id) await selectStudy(desktopJob.study_id);
 });
 
-$('demoBtn').addEventListener('click', async () => {
-  stopPlayback(); $('demoBtn').disabled = true;
+async function openTestSequence(event) {
+  if (demoBusy) return;
+  stopPlayback(); demoBusy = true; syncControls();
+  const button = event.currentTarget, label = button.textContent;
   try {const existing = state.studies.find(s => s.synthetic && s.title === 'Test sequence' &&
        s.source === 'Generated software-test images' && s.frame_count === 24);
+     if (!existing) {
+       const message = 'Generating 24 nonmedical test frames. This takes a few seconds the first time.';
+       button.textContent = 'Generating test frames…';
+       // One visible, announced status: under the button on the start screen, else a toast.
+       if (!$('emptyState').hidden) $('demoStatus').textContent = message;
+       else announce(message, {sticky: true});
+     }
      const path = existing ? '/api/demo?study_id=' + encodeURIComponent(existing.id) : '/api/demo';
      const study = await api(path, {method:'POST'});
     await selectStudy(study.id); announce('Nonmedical test sequence loaded with generated score examples, not AI predictions.');
-  } catch (e) {fail(e);} finally {$('demoBtn').disabled = false;}
-});
+    revealElement($('viewer'), 3); $('viewer').focus({preventScroll: true});
+  } catch (e) {fail(e); $('toast').hidden = true;}
+  finally {demoBusy = false; button.textContent = label; $('demoStatus').textContent = ''; syncControls();}
+}
+for (const id of ['demoBtn', 'emptyDemoBtn']) $(id).addEventListener('click', openTestSequence);
 $('auditBtn').addEventListener('click', async () => {
   stopPlayback();
   if (!state.study || state.auditBusy || !(await saveReview())) return;
@@ -1067,6 +1140,7 @@ function resetPriorityDisplay() {
   $('priorityPage').textContent = '';
   $('anatomyPlacement').replaceChildren();
   $('priorityComparison').textContent = 'Build a queue to inspect omitted imported spans across six policies; both guarded options are experimental.';
+  $('priorityComparisonSection').hidden = true;
   $('prioritySummary').textContent = state.prioritySources.length
     ? 'Choose an exact image count and build a research-only, label-blind queue.'
     : 'Import a model prediction label with a score for every imported image.';
@@ -1141,7 +1215,7 @@ function renderPriorityComparison(report, expectedStudyId) {
     if (gap) {
       const button = textElement('button', 'Inspect gap', 'quiet compact');
       button.type = 'button';
-      button.setAttribute('aria-label', 'Inspect largest omitted span for ' + name.textContent);
+      button.setAttribute('aria-label', 'Inspect gap: largest omitted span for ' + name.textContent);
       button.addEventListener('click', () => {
         if (state.study?.id !== expectedStudyId) return;
         stopPlayback();
@@ -1163,7 +1237,7 @@ function renderPriorityComparison(report, expectedStudyId) {
   }
 }
 
-async function loadPriorityPage(offset = 0) {
+async function loadPriorityPage(offset = 0, options = {}) {
   if (!state.study || state.priorityBusy || !state.prioritySources.length) return;
   const studyId = state.study.id;
   let query;
@@ -1225,6 +1299,7 @@ async function loadPriorityPage(offset = 0) {
       (result.offset + result.items.length).toLocaleString() : '0';
     $('priorityPage').textContent = showing + ' of ' + result.selected_images.toLocaleString();
     if (offset === 0) {
+      $('priorityComparisonSection').hidden = false;
       $('priorityComparison').textContent = 'Comparing six policies at equal workload…';
       try {
         const cmpParams = new URLSearchParams({
@@ -1233,6 +1308,12 @@ async function loadPriorityPage(offset = 0) {
         const comparison = await api('/api/studies/' + studyId +
           '/priority-comparison?' + cmpParams);
         renderPriorityComparison(comparison, studyId);
+        if (options.reveal && state.study?.id === studyId) {
+          // The table renders under the filmstrip; bring it into view for the
+          // person who asked for it and move focus to its heading.
+          revealElement($('priorityComparisonSection'), 1.5);
+          $('priorityComparisonHeading').focus({preventScroll: true});
+        }
         await loadAnatomy();
       } catch (comparisonError) {
         if (state.study?.id === studyId) {
@@ -1375,13 +1456,13 @@ for (const id of ['markZline', 'markPylorus', 'markValve']) {
     if (await saveReview()) announce(landmark.replace('Landmark: ', '') + ' marked at image ' + (state.frame.position + 1) + '.');
   });
 }
-$('priorityBuild').addEventListener('click', () => loadPriorityPage(0));
+$('priorityBuild').addEventListener('click', () => loadPriorityPage(0, {reveal: true}));
 $('syntheticQueueBtn').addEventListener('click', () => {
   if (!state.study?.synthetic || !state.prioritySources.length || state.priorityBusy) return;
   $('priorityCount').value = '6';
   $('priorityMethod').value = 'score';
   resetPriorityDisplay();
-  loadPriorityPage(0).catch(fail);
+  loadPriorityPage(0, {reveal: true}).catch(fail);
 });
 $('priorityPrev').addEventListener('click', () => {
   if (state.priorityData) loadPriorityPage(Math.max(0, state.priorityData.offset - 20));
@@ -1420,7 +1501,7 @@ $('runModelBtn').addEventListener('click', async () => {
 
 (async () => {
   try {const config = await api('/api/config'); state.token = config.token; if (config.desktop_folder_import) enableDesktopImport(); $('version').textContent = `v${config.version}`;
-    if (config.project_limits) state.projectLimits = config.project_limits;
+    if (config.project_limits) {state.projectLimits = config.project_limits; renderProjectLimits(config.project_limits);}
     await refreshLibrary(); if (state.studies.length) await selectStudy(state.studies[0].id);
     await recoverProjectExport();
   } catch (e) {fail(e);}
@@ -1507,3 +1588,17 @@ $('nextDetection').addEventListener('click', async () => {
 });
 $('frameImage').addEventListener('load', drawDetectionOverlay);
 new ResizeObserver(drawDetectionOverlay).observe($('frameImage'));
+
+// One source for the format menu, the project bar and Help: the server's limits.
+function renderProjectLimits(limits) {
+  const size = bytes => bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toLocaleString()} GiB` : `${(bytes / 1024 ** 2).toLocaleString()} MiB`;
+  if (!limits.max_bytes || !limits.max_v2_bytes || !limits.max_v3_bytes || !limits.max_frames ||
+      !limits.max_expanded_bytes || !limits.max_metadata_bytes) return;
+  const text = `Default v1 ZIP: ${size(limits.max_bytes)}. Opt-in v2 ZIP: ${size(limits.max_v2_bytes)} (requires a v2-capable reader). ` +
+    `Opt-in v3 ZIP: ${size(limits.max_v3_bytes)}, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). ` +
+    `All allow up to ${limits.max_frames.toLocaleString()} images, ${size(limits.max_expanded_bytes)} expanded and ${size(limits.max_metadata_bytes)} of metadata.`;
+  for (const element of document.querySelectorAll('.project-limits')) element.textContent = text;
+  const options = $('projectFormat').options;
+  options[0].textContent = `v1 (up to ${size(limits.max_bytes)})`;
+  options[1].textContent = `v2 (up to ${size(limits.max_v2_bytes)})`;
+}

@@ -20,6 +20,31 @@ def test_home(client):
     assert r.headers['x-frame-options'] == 'DENY'
 
 
+def test_viewer_shell_first_run_help_and_favicon(client):
+    """Empty state offers the test sequence; Help lists every project format; no PNG icon."""
+    from capsule_review import project_package as package
+    page = client.get('/').text
+    assert '<button id="emptyDemoBtn" class="primary">Open test sequence</button>' in page
+    assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">' in page
+    icon = client.get('/static/favicon.svg')
+    assert icon.status_code == 200 and icon.text.startswith('<svg')
+    assert '<dt>Page Up / Down</dt>' in page and '<dt>Home / End</dt>' in page
+    help_text = page.split('<dialog id="helpDialog">', 1)[1].split('</dialog>', 1)[0]
+    assert 'Opt-in v3 ZIP' in help_text and 'Both allow' not in help_text
+    limits = client.get('/api/config').json()['project_limits']
+    assert limits == {
+        'max_bytes': package.MAX_UPLOAD_BYTES, 'max_v2_bytes': package.MAX_V2_BYTES,
+        'max_v3_bytes': package.MAX_V2_BYTES, 'max_frames': package.MAX_FRAMES,
+        'max_expanded_bytes': package.MAX_EXPANDED_BYTES, 'max_metadata_bytes': package.MAX_JSON_BYTES,
+    }
+    # The static fallback text matches what the viewer renders from these limits.
+    for fallback in page.split('class="project-limits">')[1:]:
+        assert fallback.startswith(
+            'Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). '
+            'Opt-in v3 ZIP: 768 MiB,')
+        assert 'All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.' in fallback
+
+
 def test_mutation_needs_token(client):
     assert client.post('/api/demo').status_code == 403
 

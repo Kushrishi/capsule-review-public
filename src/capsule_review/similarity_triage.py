@@ -10,7 +10,6 @@ The caller must keep full individual source identities and pair metrics private.
 """
 from __future__ import annotations
 
-from collections import Counter
 from math import isfinite
 import re
 

@@ -62,7 +62,7 @@ def main():
                                 page.goto(origin)
                                 wait(page, "document.getElementById('version').textContent.startsWith('v')")
                                 if endpoint == 'saved' and action == 'save':
-                                    page.locator('#demoBtn').click()
+                                    page.get_by_role('button', name='Open test sequence').click()
                                 wait(page, 'state.frame !== null && !state.switching && !state.busy')
                                 note = 'Generated recovery draft: ' + label
                                 page.locator('#reviewNote').fill(note)

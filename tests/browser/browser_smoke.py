@@ -320,7 +320,8 @@ with sync_playwright() as p:
     page.locator('#viewer').focus()
     wait_for_js(page, "document.getElementById('jumpInput').value === '2' && !document.getElementById('nextBtn').disabled")
     # Keep a generated detection response pending after the frame number changes.
-    # Navigation must stay visibly disabled until the complete frame is ready.
+    # A further step pressed meanwhile is queued, not dropped, and applied only
+    # after the pending frame has finished rendering.
     held_detections = []
     def hold_navigation_detection(route):
         held_detections.append(route)
@@ -332,10 +333,10 @@ with sync_playwright() as p:
     while not held_detections and time.monotonic() < deadline:
         page.wait_for_timeout(50)
     assert held_detections, 'Navigation detection response was not intercepted'
-    assert page.locator('#prevBtn').is_disabled(), 'Previous frame became available before rendering finished'
-    assert page.locator('#nextBtn').is_disabled(), 'Next frame became available before rendering finished'
+    assert page.locator('#jumpInput').is_disabled(), 'Frame editing became available before rendering finished'
     page.keyboard.press('ArrowRight')
     assert page.locator('#jumpInput').input_value() == '3'
+    assert page.evaluate('state.queuedTarget') == 3, 'A step pressed during rendering was dropped'
     # Genuine browser input: no synthetic dispatchEvent KeyboardEvent proof.
     page.locator('#helpBtn').focus(); page.keyboard.press('Space')
     wait_for_js(page, "document.getElementById('helpDialog').open")
@@ -345,13 +346,28 @@ with sync_playwright() as p:
     wait_for_js(page, "!document.getElementById('helpDialog').open")
     held_detections[0].continue_()
     page.unroute(detection_route, hold_navigation_detection)
-    wait_for_js(page, "document.getElementById('jumpInput').value === '3' && !state.busy && !document.getElementById('nextBtn').disabled")
+    wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy && state.queuedTarget === null && !document.getElementById('nextBtn').disabled")
     checks.append('Keyboard frame navigation works')
-    page.locator('#nextBtn').focus(); page.keyboard.press('Enter')
-    wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy")
     current_study_id = page.evaluate('state.study.id')
     assert client.get(f'/api/studies/{current_study_id}').json()['last_position'] == 3
-    checks.append('Frame navigation stays disabled during delayed rendering, then accepts and persists the next key action')
+    page.locator('#nextBtn').focus(); page.keyboard.press('Enter')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '5' && !state.busy")
+    page.locator('#prevBtn').focus(); page.keyboard.press('Enter')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy")
+    page.locator('#nextBtn').focus(); page.keyboard.press('ArrowRight')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '5' && !state.busy")
+    page.locator('#nextBtn').focus(); page.keyboard.press('Home')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '1' && !state.busy")
+    page.locator('#viewer').focus(); page.keyboard.press('PageDown')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '11' && !state.busy")
+    page.keyboard.press('End')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '24' && !state.busy")
+    for _ in range(5): page.keyboard.press('PageUp')
+    wait_for_js(page, "document.getElementById('jumpInput').value === '1' && !state.busy && state.queuedTarget === null")
+    for _ in range(3): page.locator('#nextBtn').click(no_wait_after=True)
+    wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy && state.queuedTarget === null")
+    assert client.get(f'/api/studies/{current_study_id}').json()['last_position'] == 3
+    checks.append('Steps during delayed rendering are queued; Home/End, Page Up/Down and quick repeated Next clicks all land')
     page.locator('a.research-link').focus(); page.keyboard.press('Space')
     assert page.evaluate('state.playing') is False
     page.keyboard.press('Enter')

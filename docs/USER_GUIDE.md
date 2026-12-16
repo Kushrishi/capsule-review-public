@@ -62,7 +62,7 @@ Choose **Open project**, check the summary and confirm. The examination opens at
 | Version 2 | 768 MiB | Needs a version 2 reader |
 | Version 3 | 768 MiB | Stores metadata-stripped source JPEGs and rebuilds each PNG on opening; rejects the project if any hash differs |
 
-All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Choose the version under **Project format** or pass `--format-version`. Projects are unencrypted, so keep any with real images or notes private. They hold imported images and model outputs, not unimported video frames, EXIF data or model weights.
+All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Choose the version in the **Format** menu next to **Save project**, or pass `--format-version`. Projects are unencrypted, so keep any with real images or notes private. They hold imported images and model outputs, not unimported video frames, EXIF data or model weights.
 
 Command line:
 
