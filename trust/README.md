@@ -9,6 +9,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
 | [Does the second detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
 | [Does the gut position model work at other hospitals?](#outside-position) | Shown | Level 4, independent data |
+| [Can the gut position model warn when it is badly wrong?](#position-warning) | Shown | Level 3, held-out data |
 | [Can a model find which part of the gut each image comes from?](#gut-position) | Shown | Level 3, held-out data |
 | [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
 | [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
@@ -56,6 +57,20 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Checked on | Level 4 of 5, independent data (real data from a different source, kept aside until the method was fixed): 100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once. Plan fixed before the result was seen. |
 | Does not show | One capsule model and two hospitals in one region, and some patients may appear more than once. The worst examination reached only 65% agreement. No lesions are labelled, so it says nothing about finding disease or bleeding. Not clinical validation. |
 | Details | [research/docs/RHODE_ISLAND_POSITION_RESULTS.md](../research/docs/RHODE_ISLAND_POSITION_RESULTS.md) |
+
+<a id="position-warning"></a>
+
+## Can the gut position model warn when it is badly wrong?
+
+**Shown.** Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large miss and 74 of the other 286. Eight large misses had no warning.
+
+| | |
+| --- | --- |
+| Number | 77 %: share of examinations with a large miss that were flagged |
+| Uncertainty | 95% interval: 61 to 88 % (Wilson interval over 35 examinations with a large miss) |
+| Checked on | Level 3 of 5, held-out data (real data from the same source, kept aside until the method was fixed): 321 complete examinations (4,107,401 images) from the Rhode Island collection, scored once; 100 others from the same hospitals helped choose the rule. Plan fixed before the result was seen. |
+| Does not show | Same two hospitals as part of the development data, and a patient may appear in both sets. The interval reaches below the two-thirds bar. An examination without a warning was still badly wrong 3.6% of the time. Not clinical validation. |
+| Details | [research/docs/GUT_POSITION_WARNING_2_RESULTS.md](../research/docs/GUT_POSITION_WARNING_2_RESULTS.md) |
 
 <a id="gut-position"></a>
 

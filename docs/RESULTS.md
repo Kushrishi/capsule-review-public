@@ -39,7 +39,7 @@ A separate model finds where the capsule leaves the stomach and where it enters 
 
 The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0002). Three examinations went badly wrong (41%, 61% and 69% agreement) without any warning, so both crossings need a reader's check. The viewer can show them as suggestions and marks nothing by itself.
 
-An automatic warning for such misses was tried on 1–60 and [did not work](../research/docs/GUT_POSITION_WARNING_RESULTS.md): a second model made the same misses. The same study did not show this model to be better than a simpler ResNet-18 (93.6% against 92.4% agreement).
+An automatic warning for such misses was tried on 1–60 and [did not work](../research/docs/GUT_POSITION_WARNING_RESULTS.md): a second model made the same misses. A later one, below, passed. The same study did not show this model to be better than a simpler ResNet-18 (93.6% against 92.4% agreement).
 
 ## The same gut position model at other hospitals
 
@@ -52,6 +52,18 @@ Unchanged, it was tested once on 100 complete examinations from two hospitals in
 | Enters the colon: within 1% of the recording | 85 of 100 | |
 
 The gain is shown by the rule fixed in advance. Ten examinations still had a crossing more than 5% of the recording off, without any warning.
+
+## A warning for when the position model is badly wrong
+
+The first attempt failed. A second one uses the model's own uncertainty about each crossing. Its rule and bar were fixed first, then tested once on the other 321 unused examinations from the same collection ([plan](../research/docs/GUT_POSITION_WARNING_LOCK_20261216.md), [result](../research/docs/GUT_POSITION_WARNING_2_RESULTS.md)).
+
+| Measure | Result | Bar |
+| --- | ---: | ---: |
+| Large misses caught | **77%** (27 of 35; 95% interval 61 to 88) | at least 67% |
+| Other examinations flagged | 26% (74 of 286; 21 to 31) | at most 33% |
+| Badly wrong without a warning | 3.6% (8 of 220) | |
+
+It passed. The model placed 97.3% of images correctly on these examinations. The hospitals are the same two as in part of the development data, so this does not show that the warning works elsewhere.
 
 ## How this compares with published work
 

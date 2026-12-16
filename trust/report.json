@@ -141,6 +141,49 @@
       "details": "research/docs/RHODE_ISLAND_POSITION_RESULTS.md"
     },
     {
+      "id": "position-warning",
+      "question": "Can the gut position model warn when it is badly wrong?",
+      "status": "shown",
+      "answer": "Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large miss and 74 of the other 286. Eight large misses had no warning.",
+      "measure": "share of examinations with a large miss that were flagged",
+      "unit": "%",
+      "value": {
+        "from": "research/experiments/gut-position-warning-2/result.json#/warning/caught_share",
+        "shown": 77,
+        "digits": 0,
+        "scale": 100
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/gut-position-warning-2/result.json#/warning/caught_interval_95/0",
+          "shown": 61,
+          "digits": 0,
+          "scale": 100
+        },
+        "high": {
+          "from": "research/experiments/gut-position-warning-2/result.json#/warning/caught_interval_95/1",
+          "shown": 88,
+          "digits": 0,
+          "scale": 100
+        },
+        "method": "Wilson interval over 35 examinations with a large miss"
+      },
+      "evidence": {
+        "level": 3,
+        "data": "321 complete examinations (4,107,401 images) from the Rhode Island collection, scored once; 100 others from the same hospitals helped choose the rule",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Same two hospitals as part of the development data, and a patient may appear in both sets",
+        "The interval reaches below the two-thirds bar",
+        "An examination without a warning was still badly wrong 3.6% of the time",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/GUT_POSITION_WARNING_2_RESULTS.md"
+    },
+    {
       "id": "gut-position",
       "question": "Can a model find which part of the gut each image comes from?",
       "status": "shown",

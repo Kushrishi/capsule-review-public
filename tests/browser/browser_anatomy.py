@@ -13,7 +13,7 @@ import tempfile
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from capsule_review.anatomy import POSITION_LABELS
+from capsule_review.anatomy import POSITION_LABELS, TESTED_POSITION_WEIGHTS
 from capsule_review.importer import import_sources
 from capsule_review.store import Store
 from tests.browser.browser_project_roundtrip import open_page, ready_frame, server, wait_for
@@ -64,9 +64,10 @@ def main():
                 headers={'X-Review-Token': token}, json={
                     'schema_version': 1, 'study_id': study['id'],
                     'model': {'name': 'Generated positions (not AI)', 'version': '1',
-                              'run_id': 'position-generated-v1', 'description': 'Generated place scores.'},
+                              'run_id': 'position-generated-v1', 'description': 'Generated place scores.',
+                              'weights_sha256': TESTED_POSITION_WEIGHTS},
                     'predictions': [{'position': f['position'], 'image_sha256': f['source_sha256'],
-                                     'label': label, 'score': .8 if place[f['position']] == k else .1}
+                                     'label': label, 'score': .4 if place[f['position']] == k else .3}
                                     for f in frames for k, label in enumerate(POSITION_LABELS)],
                 }), 201)
             with sync_playwright() as playwright:
@@ -77,6 +78,8 @@ def main():
                     page = open_page(context, origin, errors)
                     ready_frame(page, 0)
                     assert page.locator('#anatomyStatus').inner_text() == 'None marked'
+                    assert 'The model is unsure about this examination.' in page.locator('#anatomySummary').inner_text()
+                    page.locator('.anatomy-section').screenshot(path=str(output / 'anatomy-warning.png'))
                     # A suggestion takes the reader to the image and marks nothing.
                     page.get_by_role('button', name='Check suggested Pylorus at image 13').click()
                     wait_for(page, 'state.frame?.position === 12')
