@@ -38,7 +38,7 @@ Keep the viewer on your own machine. It binds to `127.0.0.1`, has no user accoun
 | 1 | Browse the 24 numbered frames. |
 | 2 | Select **Compare six-image queues** to see each policy's six images and the longest stretch it skips. |
 | 3 | Under **Selection policy**, try a few policies and select **Build review queue**. **Inspect gap** shows the frames a queue leaves out. |
-| 4 | Bookmark a frame, write a note and **Save review**. Use **Mark start** and **Save end** to mark an interval. Under **Landmarks and transit**, mark the first image past the Z-line, pylorus or ileocaecal valve. |
+| 4 | Bookmark a frame, write a note and **Save review**. Use **Mark start** and **Save end** to mark an interval. Under **Landmarks and transit**, mark the first image past the Z-line, pylorus or ileocaecal valve. If a gut-position model has been run, **Check** opens its suggested image; you still mark the landmark yourself. |
 | 5 | Select **Verify evidence**, then **Export review** or **Export full spans**. |
 | 6 | Select **Study results** to see the saved Galar 11–20 results at 10% and 25%. |
 

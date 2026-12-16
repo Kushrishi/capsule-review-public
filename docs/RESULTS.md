@@ -37,7 +37,31 @@ A separate model finds where the capsule leaves the stomach and where it enters 
 | Leaves the stomach: within 1% of the recording | 15 of 20 | 3 of 20 |
 | Enters the colon: within 1% of the recording | 17 of 20 | 0 of 20 |
 
-The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0002). Three examinations went badly wrong (41%, 61% and 69% agreement) without any warning, so both crossings need a reader's check. The model is not in the viewer.
+The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0002). Three examinations went badly wrong (41%, 61% and 69% agreement) without any warning, so both crossings need a reader's check. The viewer can show them as suggestions and marks nothing by itself.
+
+An automatic warning for such misses was tried on 1–60 and [did not work](../research/docs/GUT_POSITION_WARNING_RESULTS.md): a second model made the same misses. The same study did not show this model to be better than a simpler ResNet-18 (93.6% against 92.4% agreement).
+
+## How this compares with published work
+
+Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.
+
+| Galar 61–80, all images pooled | Authors' ResNet-50 | This project |
+| --- | ---: | ---: |
+| Small intestine, F1 | 0.93 | 0.95 one image at a time; **0.96** with the order rule |
+| Colon, F1 | 0.75 | 0.84 one image at a time; **0.90** with the order rule |
+| Small intestine, AUROC | 0.95 | 0.96 |
+| Colon, AUROC | 0.96 | 0.97 |
+| Blood, AUROC | 0.87 | 0.90 |
+
+The match is close but not exact. The authors separate five sections where this model has three, average the models from their cross-validation folds, and published before the December 2025 label update. The position scores here use every fifth image.
+
+Neither model is the best published:
+
+- **SEE-AI bleeding.** The dataset's own [detector](https://doi.org/10.1002/deo2.258) found 88% of bleeding images at 99.0% specificity on 1,396 of its images. At that specificity the detector here finds 58%, on 18,357 images. Theirs was trained on that source and its threshold was the best one for its test images; the detector here had never seen the source.
+- **Crossing error.** A ResNet-18 with ordered decoding, tested on [60 examinations with Crohn's disease](https://doi.org/10.1055/a-2884-1351), had a median error of 2 images at the stomach exit and 118.5 at the colon. Here the medians are 65 and 7.5. The recordings differ, so these do not rank the methods.
+- **Other recordings.** A small network with ordered decoding reached [98.04% accuracy](https://arxiv.org/abs/2310.07895) on the Rhode Island collection. Here 94.8% of images are placed correctly, on different recordings.
+
+Ordered decoding is an established method, not a new one. One closely related [2023 study](https://doi.org/10.1016/j.compmedimag.2023.102243) could not be opened, and others may have been missed.
 
 ## First study: Galar 11–20
 

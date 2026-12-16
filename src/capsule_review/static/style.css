@@ -85,6 +85,7 @@
 .landmark-actions,.tertile-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
 .landmark-list{list-style:none;padding:0;margin:8px 0;font-size:12px;line-height:1.8}
 .anatomy-fact{font-size:12px;margin:4px 0}
+.suggested{display:block;color:var(--muted);font-style:italic}
 .tertile-actions span{font-size:12px;color:var(--muted)}
 .anatomy-band{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:4px 0 2px;background:var(--line)}
 .anatomy-band span{display:block;min-width:0}
