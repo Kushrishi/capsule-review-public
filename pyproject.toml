@@ -13,7 +13,7 @@ authors = [{name = "Kush Rishi"}]
 dependencies = [
   "fastapi>=0.128,<1",
   "uvicorn>=0.40,<1",
-  "pillow>=12.1,<13",
+  "pillow>=12.1,<14",
   "python-multipart>=0.0.22,<1",
 ]
 
