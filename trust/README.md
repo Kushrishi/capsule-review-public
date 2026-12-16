@@ -8,6 +8,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | --- | --- | --- |
 | [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Not shown | Level 3, held-out data |
 | [Does the second detector still pick out bleeding images at another hospital?](#outside-detector) | Shown | Level 4, independent data |
+| [Does the gut position model work at other hospitals?](#outside-position) | Shown | Level 4, independent data |
 | [Can a model find which part of the gut each image comes from?](#gut-position) | Shown | Level 3, held-out data |
 | [With the first detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#primary-comparison) | Unclear | Level 3, held-out data |
 | [With the first detector, does simply taking the highest-scoring images reach more bleeding runs?](#top-scores) | Not shown | Level 3, held-out data |
@@ -41,6 +42,20 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Checked on | Level 4 of 5, independent data (real data from a different source, kept aside until the method was fixed): SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding. Plan fixed before the result was seen. |
 | Does not show | Selected still images are usually easier than complete video. It does not test the review method. Not clinical validation. |
 | Details | [research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md](../research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md) |
+
+<a id="outside-position"></a>
+
+## Does the gut position model work at other hospitals?
+
+**Shown.** Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.
+
+| | |
+| --- | --- |
+| Number | 97.7 %: mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon |
+| Uncertainty | 95% interval: 96.5 to 98.7 % (bootstrap over 100 examinations) |
+| Checked on | Level 4 of 5, independent data (real data from a different source, kept aside until the method was fixed): 100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once. Plan fixed before the result was seen. |
+| Does not show | One capsule model and two hospitals in one region, and some patients may appear more than once. The worst examination reached only 65% agreement. No lesions are labelled, so it says nothing about finding disease or bleeding. Not clinical validation. |
+| Details | [research/docs/RHODE_ISLAND_POSITION_RESULTS.md](../research/docs/RHODE_ISLAND_POSITION_RESULTS.md) |
 
 <a id="gut-position"></a>
 

@@ -98,6 +98,49 @@
       "details": "research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md"
     },
     {
+      "id": "outside-position",
+      "question": "Does the gut position model work at other hospitals?",
+      "status": "shown",
+      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.",
+      "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
+      "unit": "%",
+      "value": {
+        "from": "research/experiments/rhode-island-position/result.json#/mean_agreement/model",
+        "shown": 97.7,
+        "digits": 1,
+        "scale": 100
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/0",
+          "shown": 96.5,
+          "digits": 1,
+          "scale": 100
+        },
+        "high": {
+          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/1",
+          "shown": 98.7,
+          "digits": 1,
+          "scale": 100
+        },
+        "method": "bootstrap over 100 examinations"
+      },
+      "evidence": {
+        "level": 4,
+        "data": "100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "One capsule model and two hospitals in one region, and some patients may appear more than once",
+        "The worst examination reached only 65% agreement",
+        "No lesions are labelled, so it says nothing about finding disease or bleeding",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/RHODE_ISLAND_POSITION_RESULTS.md"
+    },
+    {
       "id": "gut-position",
       "question": "Can a model find which part of the gut each image comes from?",
       "status": "shown",

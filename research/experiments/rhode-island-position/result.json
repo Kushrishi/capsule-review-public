@@ -1,0 +1,1947 @@
+{
+ "schema_version": 1,
+ "predictions_sha256": "e2329496fb7d2cf72c42ada82093ffeaa43a6a074ca7485d57c64b400487fbb4",
+ "examinations": 100,
+ "images": 1126608,
+ "primary": {
+  "mean_gain_over_fixed_guess": 0.13297081707236347,
+  "p_one_sided": 9.99999000001e-07,
+  "decision": "shown"
+ },
+ "mean_agreement": {
+  "model": 0.9770635021351406,
+  "fixed_guess": 0.844092685062777,
+  "single_image": 0.9595037218148447,
+  "label": 1.0
+ },
+ "model_agreement_interval_95": [
+  0.9649125037373145,
+  0.9869865569861925
+ ],
+ "model_agreement_lowest": 0.6471708171502552,
+ "large_misses": 10,
+ "crossings": {
+  "leaves_stomach": {
+   "median_error_images": 12.5,
+   "median_error_pct": 0.1131589076660866,
+   "within_1_pct": 82,
+   "within_5_pct": 94
+  },
+  "enters_colon": {
+   "median_error_images": 3.5,
+   "median_error_pct": 0.038392713911714726,
+   "within_1_pct": 85,
+   "within_5_pct": 96
+  }
+ },
+ "pooled": {
+  "accuracy": 0.9785355687160041,
+  "f1": {
+   "upper_tract": 0.9498210521939097,
+   "small_intestine": 0.9859466131698053,
+   "colon": 0.9613657764373541
+  }
+ },
+ "by_examination": [
+  {
+   "exam": "s101",
+   "images": 17892,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9986027274759669,
+    "fixed_guess": 0.8457411133467472,
+    "single_image": 0.9760786943885535,
+    "label": 1.0
+   },
+   "error_images": [
+    24,
+    -1
+   ],
+   "error_pct": [
+    0.1341381623071764,
+    0.00558909009613235
+   ]
+  },
+  {
+   "exam": "s102",
+   "images": 13568,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9945459905660378,
+    "fixed_guess": 0.9114091981132075,
+    "single_image": 0.9790683962264151,
+    "label": 1.0
+   },
+   "error_images": [
+    50,
+    24
+   ],
+   "error_pct": [
+    0.36851415094339623,
+    0.17688679245283018
+   ]
+  },
+  {
+   "exam": "s103",
+   "images": 12079,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9755774484642769,
+    "fixed_guess": 0.8335954963159202,
+    "single_image": 0.9582746916135442,
+    "label": 1.0
+   },
+   "error_images": [
+    292,
+    -3
+   ],
+   "error_pct": [
+    2.4174186604851395,
+    0.02483649308717609
+   ]
+  },
+  {
+   "exam": "s104",
+   "images": 13460,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9988855869242199,
+    "fixed_guess": 0.8237741456166419,
+    "single_image": 0.9963595839524517,
+    "label": 1.0
+   },
+   "error_images": [
+    15,
+    0
+   ],
+   "error_pct": [
+    0.11144130757800892,
+    0.0
+   ]
+  },
+  {
+   "exam": "s105",
+   "images": 14378,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9776742245096676,
+    "fixed_guess": 0.7502434274586174,
+    "single_image": 0.968493531784671,
+    "label": 1.0
+   },
+   "error_images": [
+    56,
+    -265
+   ],
+   "error_pct": [
+    0.3894839337877313,
+    1.843093615245514
+   ]
+  },
+  {
+   "exam": "s106",
+   "images": 14296,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9748181309457191,
+    "fixed_guess": 0.943970341354225,
+    "single_image": 0.9777560156687185,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    358
+   ],
+   "error_pct": [
+    0.013989927252378288,
+    2.5041969781757136
+   ]
+  },
+  {
+   "exam": "s107",
+   "images": 12953,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9989191693044083,
+    "fixed_guess": 0.8269126843202347,
+    "single_image": 0.9800046321315525,
+    "label": 1.0
+   },
+   "error_images": [
+    7,
+    -7
+   ],
+   "error_pct": [
+    0.05404153477958774,
+    0.05404153477958774
+   ]
+  },
+  {
+   "exam": "s108",
+   "images": 4609,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995660663918421,
+    "fixed_guess": 0.8207854198307659,
+    "single_image": 0.9720112822738121,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    -2
+   ],
+   "error_pct": [
+    0.0,
+    0.04339336081579518
+   ]
+  },
+  {
+   "exam": "s109",
+   "images": 10933,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.7453580901856764,
+    "fixed_guess": 0.8936248056343181,
+    "single_image": 0.7436202323241562,
+    "label": 1.0
+   },
+   "error_images": [
+    2784,
+    0
+   ],
+   "error_pct": [
+    25.46419098143236,
+    0.0
+   ]
+  },
+  {
+   "exam": "s110",
+   "images": 12530,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9710295291300878,
+    "fixed_guess": 0.7896249002394253,
+    "single_image": 0.8897845171588188,
+    "label": 1.0
+   },
+   "error_images": [
+    -294,
+    -69
+   ],
+   "error_pct": [
+    2.346368715083799,
+    0.5506783719074222
+   ]
+  },
+  {
+   "exam": "s111",
+   "images": 17501,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9498314382035312,
+    "fixed_guess": 0.9095480258270956,
+    "single_image": 0.9237757842409006,
+    "label": 1.0
+   },
+   "error_images": [
+    797,
+    -81
+   ],
+   "error_pct": [
+    4.554025484258043,
+    0.4628306953888349
+   ]
+  },
+  {
+   "exam": "s112",
+   "images": 17660,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9990939977349943,
+    "fixed_guess": 0.832163080407701,
+    "single_image": 0.9839750849377124,
+    "label": 1.0
+   },
+   "error_images": [
+    -13,
+    -3
+   ],
+   "error_pct": [
+    0.07361268403171008,
+    0.01698754246885617
+   ]
+  },
+  {
+   "exam": "s113",
+   "images": 9180,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998910675381264,
+    "fixed_guess": 0.9633986928104575,
+    "single_image": 0.9946623093681917,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    1
+   ],
+   "error_pct": [
+    0.0,
+    0.010893246187363835
+   ]
+  },
+  {
+   "exam": "s114",
+   "images": 5064,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9986176935229067,
+    "fixed_guess": 0.9273301737756714,
+    "single_image": 0.9804502369668247,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    -6
+   ],
+   "error_pct": [
+    0.019747235387045814,
+    0.11848341232227488
+   ]
+  },
+  {
+   "exam": "s115",
+   "images": 13591,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9776322566404239,
+    "fixed_guess": 0.881686410124347,
+    "single_image": 0.9809432712824664,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    -303
+   ],
+   "error_pct": [
+    0.007357810315650063,
+    2.229416525641969
+   ]
+  },
+  {
+   "exam": "s116",
+   "images": 11667,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9019456586954658,
+    "fixed_guess": 0.7933487614639582,
+    "single_image": 0.9185737550355704,
+    "label": 1.0
+   },
+   "error_images": [
+    1140,
+    -4
+   ],
+   "error_pct": [
+    9.77114939573155,
+    0.03428473472186509
+   ]
+  },
+  {
+   "exam": "s117",
+   "images": 18875,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9986225165562914,
+    "fixed_guess": 0.9042649006622516,
+    "single_image": 0.9572980132450332,
+    "label": 1.0
+   },
+   "error_images": [
+    -6,
+    -20
+   ],
+   "error_pct": [
+    0.031788079470198675,
+    0.10596026490066225
+   ]
+  },
+  {
+   "exam": "s118",
+   "images": 6476,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992279184681903,
+    "fixed_guess": 0.945799876466955,
+    "single_image": 0.9956763434218654,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    -5
+   ],
+   "error_pct": [
+    0.0,
+    0.07720815318097592
+   ]
+  },
+  {
+   "exam": "s119",
+   "images": 11746,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9991486463476928,
+    "fixed_guess": 0.8711050570406947,
+    "single_image": 0.9930189000510812,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    9
+   ],
+   "error_pct": [
+    0.008513536523071684,
+    0.07662182870764515
+   ]
+  },
+  {
+   "exam": "s120",
+   "images": 7038,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 1.0,
+    "fixed_guess": 0.9298096050014208,
+    "single_image": 0.9734299516908212,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    0
+   ],
+   "error_pct": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "exam": "s121",
+   "images": 5227,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9862253682800842,
+    "fixed_guess": 0.8565142529175436,
+    "single_image": 0.9657547350296537,
+    "label": 1.0
+   },
+   "error_images": [
+    3,
+    -69
+   ],
+   "error_pct": [
+    0.05739429883298259,
+    1.3200688731585997
+   ]
+  },
+  {
+   "exam": "s122",
+   "images": 18446,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9990241786837255,
+    "fixed_guess": 0.902797354439987,
+    "single_image": 0.9731107015071018,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    -16
+   ],
+   "error_pct": [
+    0.010842459069717012,
+    0.0867396725577361
+   ]
+  },
+  {
+   "exam": "s123",
+   "images": 9527,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9979007032644064,
+    "fixed_guess": 0.9498268080193135,
+    "single_image": 0.9903432350162695,
+    "label": 1.0
+   },
+   "error_images": [
+    8,
+    -12
+   ],
+   "error_pct": [
+    0.08397186942374305,
+    0.12595780413561458
+   ]
+  },
+  {
+   "exam": "s124",
+   "images": 7605,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9826429980276135,
+    "fixed_guess": 0.5748849441157133,
+    "single_image": 0.9764628533859303,
+    "label": 1.0
+   },
+   "error_images": [
+    66,
+    -66
+   ],
+   "error_pct": [
+    0.8678500986193294,
+    0.8678500986193294
+   ]
+  },
+  {
+   "exam": "s125",
+   "images": 6299,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9996824892840134,
+    "fixed_guess": 0.8071122400381013,
+    "single_image": 0.9974599142721067,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    1
+   ],
+   "error_pct": [
+    0.015875535799333228,
+    0.015875535799333228
+   ]
+  },
+  {
+   "exam": "s126",
+   "images": 11854,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9978910072549351,
+    "fixed_guess": 0.8474776446769023,
+    "single_image": 0.9978066475451325,
+    "label": 1.0
+   },
+   "error_images": [
+    25,
+    0
+   ],
+   "error_pct": [
+    0.2108992745064957,
+    0.0
+   ]
+  },
+  {
+   "exam": "s127",
+   "images": 15359,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9940751350999414,
+    "fixed_guess": 0.9270134774399374,
+    "single_image": 0.9938147014779608,
+    "label": 1.0
+   },
+   "error_images": [
+    66,
+    -25
+   ],
+   "error_pct": [
+    0.4297154762679862,
+    0.16277101373787356
+   ]
+  },
+  {
+   "exam": "s128",
+   "images": 8230,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995139732685298,
+    "fixed_guess": 0.6872417982989064,
+    "single_image": 0.9921020656136087,
+    "label": 1.0
+   },
+   "error_images": [
+    -1,
+    3
+   ],
+   "error_pct": [
+    0.012150668286755772,
+    0.03645200486026731
+   ]
+  },
+  {
+   "exam": "s129",
+   "images": 9067,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9932723061652146,
+    "fixed_guess": 0.8739384581449211,
+    "single_image": 0.9907356347193118,
+    "label": 1.0
+   },
+   "error_images": [
+    33,
+    -28
+   ],
+   "error_pct": [
+    0.3639572074556082,
+    0.3088121760229403
+   ]
+  },
+  {
+   "exam": "s130",
+   "images": 8642,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.968525804211988,
+    "fixed_guess": 0.7881277482064337,
+    "single_image": 0.9428373061791252,
+    "label": 1.0
+   },
+   "error_images": [
+    272,
+    0
+   ],
+   "error_pct": [
+    3.1474195788012036,
+    0.0
+   ]
+  },
+  {
+   "exam": "s131",
+   "images": 11337,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.884537355561436,
+    "fixed_guess": 0.9078239393137514,
+    "single_image": 0.8878892123136632,
+    "label": 1.0
+   },
+   "error_images": [
+    1309,
+    0
+   ],
+   "error_pct": [
+    11.5462644438564,
+    0.0
+   ]
+  },
+  {
+   "exam": "s132",
+   "images": 8705,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9988512349224583,
+    "fixed_guess": 0.9512923607122343,
+    "single_image": 0.9756461803561172,
+    "label": 1.0
+   },
+   "error_images": [
+    10,
+    0
+   ],
+   "error_pct": [
+    0.11487650775416428,
+    0.0
+   ]
+  },
+  {
+   "exam": "s133",
+   "images": 24996,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9835573691790687,
+    "fixed_guess": 0.8664186269803168,
+    "single_image": 0.9759161465834534,
+    "label": 1.0
+   },
+   "error_images": [
+    10,
+    -401
+   ],
+   "error_pct": [
+    0.04000640102416387,
+    1.6042566810689711
+   ]
+  },
+  {
+   "exam": "s134",
+   "images": 26997,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992221357928659,
+    "fixed_guess": 0.8949142497314516,
+    "single_image": 0.9794421602400266,
+    "label": 1.0
+   },
+   "error_images": [
+    21,
+    0
+   ],
+   "error_pct": [
+    0.0777864207134126,
+    0.0
+   ]
+  },
+  {
+   "exam": "s135",
+   "images": 7438,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9994622210271579,
+    "fixed_guess": 0.8530518956708792,
+    "single_image": 0.9775477278838397,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    -3
+   ],
+   "error_pct": [
+    0.013444474321054048,
+    0.04033342296316214
+   ]
+  },
+  {
+   "exam": "s136",
+   "images": 7213,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9746291418272564,
+    "fixed_guess": 0.6656037709690836,
+    "single_image": 0.9613198391792597,
+    "label": 1.0
+   },
+   "error_images": [
+    21,
+    162
+   ],
+   "error_pct": [
+    0.2911409954249272,
+    2.2459448218494384
+   ]
+  },
+  {
+   "exam": "s137",
+   "images": 6134,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998369742419302,
+    "fixed_guess": 0.8857189435930877,
+    "single_image": 0.939843495272253,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    1
+   ],
+   "error_pct": [
+    0.0,
+    0.016302575806977502
+   ]
+  },
+  {
+   "exam": "s138",
+   "images": 7206,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.6876214265889536,
+    "fixed_guess": 0.9170135997779628,
+    "single_image": 0.6965029142381349,
+    "label": 1.0
+   },
+   "error_images": [
+    37,
+    -2214
+   ],
+   "error_pct": [
+    0.5134610047182903,
+    30.724396336386345
+   ]
+  },
+  {
+   "exam": "s139",
+   "images": 10582,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9907389907389907,
+    "fixed_guess": 0.8561708561708562,
+    "single_image": 0.9485919485919486,
+    "label": 1.0
+   },
+   "error_images": [
+    77,
+    -21
+   ],
+   "error_pct": [
+    0.7276507276507277,
+    0.19845019845019846
+   ]
+  },
+  {
+   "exam": "s140",
+   "images": 10499,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 1.0,
+    "fixed_guess": 0.930564815696733,
+    "single_image": 0.9659015144299458,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    0
+   ],
+   "error_pct": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "exam": "s141",
+   "images": 14931,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 1.0,
+    "fixed_guess": 0.8456901748040988,
+    "single_image": 0.9965842877235283,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    0
+   ],
+   "error_pct": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "exam": "s142",
+   "images": 11144,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992821249102656,
+    "fixed_guess": 0.8943826274228285,
+    "single_image": 0.9898600143575018,
+    "label": 1.0
+   },
+   "error_images": [
+    8,
+    0
+   ],
+   "error_pct": [
+    0.07178750897343862,
+    0.0
+   ]
+  },
+  {
+   "exam": "s143",
+   "images": 10459,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9990438856487236,
+    "fixed_guess": 0.9757146954775792,
+    "single_image": 0.9537240653982216,
+    "label": 1.0
+   },
+   "error_images": [
+    4,
+    -6
+   ],
+   "error_pct": [
+    0.03824457405105651,
+    0.05736686107658476
+   ]
+  },
+  {
+   "exam": "s144",
+   "images": 8227,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995137960374377,
+    "fixed_guess": 0.9651148656861553,
+    "single_image": 0.9967181232527045,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    2
+   ],
+   "error_pct": [
+    0.024310198128114743,
+    0.024310198128114743
+   ]
+  },
+  {
+   "exam": "s145",
+   "images": 6665,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9774943735933983,
+    "fixed_guess": 0.7671417854463616,
+    "single_image": 0.976444111027757,
+    "label": 1.0
+   },
+   "error_images": [
+    145,
+    -5
+   ],
+   "error_pct": [
+    2.175543885971493,
+    0.07501875468867217
+   ]
+  },
+  {
+   "exam": "s146",
+   "images": 12624,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9917617237008872,
+    "fixed_guess": 0.9491444866920152,
+    "single_image": 0.9538973384030418,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    -104
+   ],
+   "error_pct": [
+    0.0,
+    0.8238276299112801
+   ]
+  },
+  {
+   "exam": "s147",
+   "images": 15454,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9915879383978258,
+    "fixed_guess": 0.8712954574867349,
+    "single_image": 0.9904231914067555,
+    "label": 1.0
+   },
+   "error_images": [
+    128,
+    -2
+   ],
+   "error_pct": [
+    0.8282645269833053,
+    0.012941633234114146
+   ]
+  },
+  {
+   "exam": "s148",
+   "images": 9204,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9976097348978705,
+    "fixed_guess": 0.7756410256410257,
+    "single_image": 0.9955454150369405,
+    "label": 1.0
+   },
+   "error_images": [
+    21,
+    -1
+   ],
+   "error_pct": [
+    0.22816166883963493,
+    0.01086484137331595
+   ]
+  },
+  {
+   "exam": "s149",
+   "images": 20613,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9943239703099985,
+    "fixed_guess": 0.8167176053946539,
+    "single_image": 0.9627419589579391,
+    "label": 1.0
+   },
+   "error_images": [
+    105,
+    -12
+   ],
+   "error_pct": [
+    0.5093872798719254,
+    0.058215689128220054
+   ]
+  },
+  {
+   "exam": "s150",
+   "images": 10277,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9978592974603484,
+    "fixed_guess": 0.9865719567967306,
+    "single_image": 0.9945509389899776,
+    "label": 1.0
+   },
+   "error_images": [
+    12,
+    -10
+   ],
+   "error_pct": [
+    0.11676559307190815,
+    0.09730466089325679
+   ]
+  },
+  {
+   "exam": "s326",
+   "images": 13131,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.6471708171502552,
+    "fixed_guess": 0.894752874876247,
+    "single_image": 0.7662021171274084,
+    "label": 1.0
+   },
+   "error_images": [
+    4199,
+    -434
+   ],
+   "error_pct": [
+    31.977762546645344,
+    3.3051557383291446
+   ]
+  },
+  {
+   "exam": "s327",
+   "images": 7628,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992134242265338,
+    "fixed_guess": 0.7874934452018878,
+    "single_image": 0.9727320398531725,
+    "label": 1.0
+   },
+   "error_images": [
+    6,
+    0
+   ],
+   "error_pct": [
+    0.07865757734661773,
+    0.0
+   ]
+  },
+  {
+   "exam": "s328",
+   "images": 7665,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9973907371167645,
+    "fixed_guess": 0.9702544031311154,
+    "single_image": 0.9750815394651011,
+    "label": 1.0
+   },
+   "error_images": [
+    8,
+    -12
+   ],
+   "error_pct": [
+    0.10437051532941943,
+    0.15655577299412915
+   ]
+  },
+  {
+   "exam": "s329",
+   "images": 6389,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998434809829394,
+    "fixed_guess": 0.7933948974800438,
+    "single_image": 0.9771482235091563,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    0
+   ],
+   "error_pct": [
+    0.015651901706057285,
+    0.0
+   ]
+  },
+  {
+   "exam": "s330",
+   "images": 9788,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9757866775643645,
+    "fixed_guess": 0.8263179403351042,
+    "single_image": 0.9581119738455252,
+    "label": 1.0
+   },
+   "error_images": [
+    235,
+    2
+   ],
+   "error_pct": [
+    2.4008990600735594,
+    0.02043318348998774
+   ]
+  },
+  {
+   "exam": "s331",
+   "images": 8330,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9220888355342137,
+    "fixed_guess": 0.7872749099639856,
+    "single_image": 0.9057623049219687,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    -647
+   ],
+   "error_pct": [
+    0.024009603841536616,
+    7.767106842737094
+   ]
+  },
+  {
+   "exam": "s332",
+   "images": 3999,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9987496874218554,
+    "fixed_guess": 0.6491622905726432,
+    "single_image": 0.991997999499875,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    3
+   ],
+   "error_pct": [
+    0.05001250312578145,
+    0.07501875468867217
+   ]
+  },
+  {
+   "exam": "s333",
+   "images": 13824,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9946469907407407,
+    "fixed_guess": 0.8247251157407407,
+    "single_image": 0.9733796296296297,
+    "label": 1.0
+   },
+   "error_images": [
+    70,
+    -4
+   ],
+   "error_pct": [
+    0.5063657407407407,
+    0.028935185185185185
+   ]
+  },
+  {
+   "exam": "s334",
+   "images": 30358,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9949272020554714,
+    "fixed_guess": 0.9037486000395283,
+    "single_image": 0.9806970156136768,
+    "label": 1.0
+   },
+   "error_images": [
+    35,
+    119
+   ],
+   "error_pct": [
+    0.11529086237565057,
+    0.3919889320772119
+   ]
+  },
+  {
+   "exam": "s335",
+   "images": 10317,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.99893379858486,
+    "fixed_guess": 0.8512164388872734,
+    "single_image": 0.9708248521857129,
+    "label": 1.0
+   },
+   "error_images": [
+    8,
+    -3
+   ],
+   "error_pct": [
+    0.07754192110109528,
+    0.02907822041291073
+   ]
+  },
+  {
+   "exam": "s336",
+   "images": 13117,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9567736525120073,
+    "fixed_guess": 0.7343142486849127,
+    "single_image": 0.9058473736372646,
+    "label": 1.0
+   },
+   "error_images": [
+    115,
+    -452
+   ],
+   "error_pct": [
+    0.8767248608675764,
+    3.4459098879316916
+   ]
+  },
+  {
+   "exam": "s337",
+   "images": 7868,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9983477376715811,
+    "fixed_guess": 0.6607778342653787,
+    "single_image": 0.9797915607524148,
+    "label": 1.0
+   },
+   "error_images": [
+    13,
+    0
+   ],
+   "error_pct": [
+    0.1652262328418912,
+    0.0
+   ]
+  },
+  {
+   "exam": "s338",
+   "images": 7215,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9351351351351351,
+    "fixed_guess": 0.9556479556479557,
+    "single_image": 0.937075537075537,
+    "label": 1.0
+   },
+   "error_images": [
+    16,
+    -452
+   ],
+   "error_pct": [
+    0.22176022176022175,
+    6.2647262647262645
+   ]
+  },
+  {
+   "exam": "s339",
+   "images": 6809,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9960346600088119,
+    "fixed_guess": 0.9607871934204729,
+    "single_image": 0.9825231311499486,
+    "label": 1.0
+   },
+   "error_images": [
+    21,
+    -6
+   ],
+   "error_pct": [
+    0.30841533264796595,
+    0.0881186664708474
+   ]
+  },
+  {
+   "exam": "s340",
+   "images": 11037,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9931140708525867,
+    "fixed_guess": 0.8818519525233306,
+    "single_image": 0.9901241279333152,
+    "label": 1.0
+   },
+   "error_images": [
+    76,
+    0
+   ],
+   "error_pct": [
+    0.6885929147413247,
+    0.0
+   ]
+  },
+  {
+   "exam": "s341",
+   "images": 9628,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.995533859576236,
+    "fixed_guess": 0.7978811798919817,
+    "single_image": 0.9786040714582468,
+    "label": 1.0
+   },
+   "error_images": [
+    43,
+    0
+   ],
+   "error_pct": [
+    0.4466140423764022,
+    0.0
+   ]
+  },
+  {
+   "exam": "s342",
+   "images": 7586,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9994727128921698,
+    "fixed_guess": 0.5577379383074084,
+    "single_image": 0.9984181386765094,
+    "label": 1.0
+   },
+   "error_images": [
+    4,
+    0
+   ],
+   "error_pct": [
+    0.052728710783021354,
+    0.0
+   ]
+  },
+  {
+   "exam": "s343",
+   "images": 10581,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.92666099612513,
+    "fixed_guess": 0.8555902088649466,
+    "single_image": 0.9345997542765334,
+    "label": 1.0
+   },
+   "error_images": [
+    104,
+    -672
+   ],
+   "error_pct": [
+    0.9828938663642378,
+    6.351006521122767
+   ]
+  },
+  {
+   "exam": "s344",
+   "images": 13896,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998560736902706,
+    "fixed_guess": 0.9119890616004606,
+    "single_image": 0.9947466896948762,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    -1
+   ],
+   "error_pct": [
+    0.007196315486470927,
+    0.007196315486470927
+   ]
+  },
+  {
+   "exam": "s345",
+   "images": 16435,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.976756921204746,
+    "fixed_guess": 0.8298752662001825,
+    "single_image": 0.9573471250380285,
+    "label": 1.0
+   },
+   "error_images": [
+    382,
+    0
+   ],
+   "error_pct": [
+    2.3243078795254033,
+    0.0
+   ]
+  },
+  {
+   "exam": "s346",
+   "images": 7351,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9299415045572031,
+    "fixed_guess": 0.5230580873350564,
+    "single_image": 0.9157937695551626,
+    "label": 1.0
+   },
+   "error_images": [
+    506,
+    9
+   ],
+   "error_pct": [
+    6.8834172221466465,
+    0.12243232213304313
+   ]
+  },
+  {
+   "exam": "s347",
+   "images": 18890,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9926945473795659,
+    "fixed_guess": 0.7878771836950768,
+    "single_image": 0.9844891476971943,
+    "label": 1.0
+   },
+   "error_images": [
+    138,
+    0
+   ],
+   "error_pct": [
+    0.7305452620434092,
+    0.0
+   ]
+  },
+  {
+   "exam": "s348",
+   "images": 9902,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9992930721066451,
+    "fixed_guess": 0.8739648555847304,
+    "single_image": 0.996970309028479,
+    "label": 1.0
+   },
+   "error_images": [
+    7,
+    0
+   ],
+   "error_pct": [
+    0.07069278933548778,
+    0.0
+   ]
+  },
+  {
+   "exam": "s349",
+   "images": 6860,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.8676384839650145,
+    "fixed_guess": 0.8335276967930029,
+    "single_image": 0.7383381924198251,
+    "label": 1.0
+   },
+   "error_images": [
+    885,
+    -23
+   ],
+   "error_pct": [
+    12.900874635568513,
+    0.33527696793002915
+   ]
+  },
+  {
+   "exam": "s350",
+   "images": 14437,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995151347232805,
+    "fixed_guess": 0.8781602826071898,
+    "single_image": 0.9967444759991688,
+    "label": 1.0
+   },
+   "error_images": [
+    2,
+    -5
+   ],
+   "error_pct": [
+    0.013853293620558288,
+    0.03463323405139572
+   ]
+  },
+  {
+   "exam": "s351",
+   "images": 8773,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9888293628177363,
+    "fixed_guess": 0.9251111364413541,
+    "single_image": 0.947908355180668,
+    "label": 1.0
+   },
+   "error_images": [
+    98,
+    0
+   ],
+   "error_pct": [
+    1.1170637182263763,
+    0.0
+   ]
+  },
+  {
+   "exam": "s352",
+   "images": 17315,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9997689864279526,
+    "fixed_guess": 0.8984695350851862,
+    "single_image": 0.9841178169217442,
+    "label": 1.0
+   },
+   "error_images": [
+    -1,
+    3
+   ],
+   "error_pct": [
+    0.005775339301183945,
+    0.017326017903551833
+   ]
+  },
+  {
+   "exam": "s353",
+   "images": 31441,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.999014026271429,
+    "fixed_guess": 0.8165134696733565,
+    "single_image": 0.9811710823447092,
+    "label": 1.0
+   },
+   "error_images": [
+    31,
+    0
+   ],
+   "error_pct": [
+    0.09859737285709742,
+    0.0
+   ]
+  },
+  {
+   "exam": "s354",
+   "images": 9084,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9882210479964774,
+    "fixed_guess": 0.8616248348745046,
+    "single_image": 0.9852487890797006,
+    "label": 1.0
+   },
+   "error_images": [
+    37,
+    -70
+   ],
+   "error_pct": [
+    0.40730955526199913,
+    0.7705856450902686
+   ]
+  },
+  {
+   "exam": "s355",
+   "images": 6150,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9998373983739838,
+    "fixed_guess": 0.9365853658536586,
+    "single_image": 0.9876422764227643,
+    "label": 1.0
+   },
+   "error_images": [
+    -1,
+    0
+   ],
+   "error_pct": [
+    0.016260162601626018,
+    0.0
+   ]
+  },
+  {
+   "exam": "s356",
+   "images": 10811,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9984275275182685,
+    "fixed_guess": 0.9109240588289705,
+    "single_image": 0.9893626861529923,
+    "label": 1.0
+   },
+   "error_images": [
+    3,
+    -14
+   ],
+   "error_pct": [
+    0.027749514383498288,
+    0.12949773378965868
+   ]
+  },
+  {
+   "exam": "s357",
+   "images": 17002,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995294671215151,
+    "fixed_guess": 0.8558993059640042,
+    "single_image": 0.9756499235384073,
+    "label": 1.0
+   },
+   "error_images": [
+    8,
+    0
+   ],
+   "error_pct": [
+    0.04705328784848841,
+    0.0
+   ]
+  },
+  {
+   "exam": "s358",
+   "images": 7212,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995840266222962,
+    "fixed_guess": 0.8847753743760399,
+    "single_image": 0.963948973932335,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    -2
+   ],
+   "error_pct": [
+    0.013865779256794232,
+    0.027731558513588463
+   ]
+  },
+  {
+   "exam": "s359",
+   "images": 4292,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9979030754892824,
+    "fixed_guess": 0.7218080149114632,
+    "single_image": 0.9773998136067101,
+    "label": 1.0
+   },
+   "error_images": [
+    5,
+    -4
+   ],
+   "error_pct": [
+    0.11649580615097857,
+    0.09319664492078285
+   ]
+  },
+  {
+   "exam": "s360",
+   "images": 7064,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9936296715741789,
+    "fixed_guess": 0.8568799546998868,
+    "single_image": 0.9907984144960362,
+    "label": 1.0
+   },
+   "error_images": [
+    1,
+    44
+   ],
+   "error_pct": [
+    0.014156285390713477,
+    0.622876557191393
+   ]
+  },
+  {
+   "exam": "s361",
+   "images": 5060,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 1.0,
+    "fixed_guess": 0.6907114624505929,
+    "single_image": 0.9982213438735178,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    0
+   ],
+   "error_pct": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "exam": "s362",
+   "images": 6566,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9896436186414864,
+    "fixed_guess": 0.8352116966189461,
+    "single_image": 0.988272921108742,
+    "label": 1.0
+   },
+   "error_images": [
+    68,
+    0
+   ],
+   "error_pct": [
+    1.0356381358513556,
+    0.0
+   ]
+  },
+  {
+   "exam": "s363",
+   "images": 8483,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9968171637392432,
+    "fixed_guess": 0.8926087469055759,
+    "single_image": 0.9917482022869268,
+    "label": 1.0
+   },
+   "error_images": [
+    27,
+    0
+   ],
+   "error_pct": [
+    0.3182836260756808,
+    0.0
+   ]
+  },
+  {
+   "exam": "s364",
+   "images": 6488,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9500616522811344,
+    "fixed_guess": 0.9438964241676943,
+    "single_image": 0.9095252774352651,
+    "label": 1.0
+   },
+   "error_images": [
+    187,
+    -137
+   ],
+   "error_pct": [
+    2.8822441430332923,
+    2.1115906288532678
+   ]
+  },
+  {
+   "exam": "s365",
+   "images": 8176,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.999633072407045,
+    "fixed_guess": 0.900440313111546,
+    "single_image": 0.9805528375733855,
+    "label": 1.0
+   },
+   "error_images": [
+    3,
+    0
+   ],
+   "error_pct": [
+    0.03669275929549902,
+    0.0
+   ]
+  },
+  {
+   "exam": "s366",
+   "images": 9753,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9985645442427971,
+    "fixed_guess": 0.29611401620014355,
+    "single_image": 0.9846201168871117,
+    "label": 1.0
+   },
+   "error_images": [
+    13,
+    -1
+   ],
+   "error_pct": [
+    0.13329232031169896,
+    0.010253255408592229
+   ]
+  },
+  {
+   "exam": "s367",
+   "images": 6363,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9866415212949866,
+    "fixed_guess": 0.7171145685997171,
+    "single_image": 0.9426371208549427,
+    "label": 1.0
+   },
+   "error_images": [
+    85,
+    0
+   ],
+   "error_pct": [
+    1.335847870501336,
+    0.0
+   ]
+  },
+  {
+   "exam": "s368",
+   "images": 15743,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9538842660229944,
+    "fixed_guess": 0.8230324588706092,
+    "single_image": 0.9504541701073493,
+    "label": 1.0
+   },
+   "error_images": [
+    4,
+    -722
+   ],
+   "error_pct": [
+    0.025408117893667027,
+    4.586165279806898
+   ]
+  },
+  {
+   "exam": "s369",
+   "images": 15439,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9954012565580672,
+    "fixed_guess": 0.8779713712027981,
+    "single_image": 0.9943649200077725,
+    "label": 1.0
+   },
+   "error_images": [
+    57,
+    14
+   ],
+   "error_pct": [
+    0.3691948960424898,
+    0.09067944815078696
+   ]
+  },
+  {
+   "exam": "s370",
+   "images": 8792,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 1.0,
+    "fixed_guess": 0.8637397634212921,
+    "single_image": 0.97975432211101,
+    "label": 1.0
+   },
+   "error_images": [
+    0,
+    0
+   ],
+   "error_pct": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "exam": "s371",
+   "images": 21471,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9943644916398864,
+    "fixed_guess": 0.8083927157561361,
+    "single_image": 0.9696800335336034,
+    "label": 1.0
+   },
+   "error_images": [
+    107,
+    -14
+   ],
+   "error_pct": [
+    0.4983466070513716,
+    0.06520422895999255
+   ]
+  },
+  {
+   "exam": "s372",
+   "images": 10537,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9995254816361393,
+    "fixed_guess": 0.9186675524342792,
+    "single_image": 0.9721932238777641,
+    "label": 1.0
+   },
+   "error_images": [
+    5,
+    0
+   ],
+   "error_pct": [
+    0.04745183638606814,
+    0.0
+   ]
+  },
+  {
+   "exam": "s373",
+   "images": 8886,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9945982444294396,
+    "fixed_guess": 0.8543776727436417,
+    "single_image": 0.9624127841548503,
+    "label": 1.0
+   },
+   "error_images": [
+    3,
+    -45
+   ],
+   "error_pct": [
+    0.0337609723160027,
+    0.5064145847400405
+   ]
+  },
+  {
+   "exam": "s374",
+   "images": 8513,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9954187712909668,
+    "fixed_guess": 0.8334312228356631,
+    "single_image": 0.7971337953717843,
+    "label": 1.0
+   },
+   "error_images": [
+    -10,
+    -29
+   ],
+   "error_pct": [
+    0.1174674027957242,
+    0.34065546810760017
+   ]
+  },
+  {
+   "exam": "s375",
+   "images": 7696,
+   "unknown_section": 0,
+   "agreement": {
+    "model": 0.9468555093555093,
+    "fixed_guess": 0.964527027027027,
+    "single_image": 0.8994282744282744,
+    "label": 1.0
+   },
+   "error_images": [
+    -184,
+    -225
+   ],
+   "error_pct": [
+    2.3908523908523907,
+    2.9235966735966734
+   ]
+  }
+ ]
+}
