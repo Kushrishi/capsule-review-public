@@ -47,7 +47,7 @@
 .priority-comparison-table button{white-space:nowrap;font-size:12px;padding:5px 6px}
 .research-link{font-size:12px;display:inline-block;padding:5px 2px;white-space:nowrap;color:var(--accent);text-decoration:none;font-weight:650}
 .research-link:hover{text-decoration:underline}
-@media(max-width:570px){.research-link{font-size:12px}}
+@media(max-width:570px){.research-link{font-size:12px;white-space:normal;text-align:center;line-height:1.2;padding:3px 0;max-width:60px}}
 
 .synthetic-guide{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:#fff;border:1px solid #a5cfc4;border-radius:9px;margin:0 0 16px}
 .synthetic-guide strong{display:block;font-size:12px;color:var(--ink)}
