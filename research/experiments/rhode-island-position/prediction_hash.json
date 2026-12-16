@@ -1,0 +1,8 @@
+{
+ "schema_version": 1,
+ "plan": "research/docs/RHODE_ISLAND_POSITION_LOCK_20261216.md",
+ "plan_commit": "28046437c7c8ceb60b84f262145783951da61400",
+ "predictions_sha256": "e2329496fb7d2cf72c42ada82093ffeaa43a6a074ca7485d57c64b400487fbb4",
+ "examinations": 100,
+ "labels_read": false
+}
