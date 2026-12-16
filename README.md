@@ -6,7 +6,7 @@
 
 **Can a model pick which capsule-camera images a reviewer should see first?**
 
-A capsule endoscope is a pill-sized camera that takes tens of thousands of images in the gut, which a clinician must review. Capsule Review is an offline viewer for that review: notes, bookmarks, intervals and landmarks, saved as a portable project. Its study asks whether **letting a model choose which images to review finds more bleeding than evenly spaced images**.
+A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, and a study of whether model-chosen images find more bleeding than evenly spaced ones.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
