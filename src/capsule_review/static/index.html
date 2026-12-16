@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Capsule Review</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
 </head>
@@ -14,15 +15,15 @@
     <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><div><strong>Capsule Review</strong><span>Research workspace</span></div></div>
     <div class="header-actions"><span class="local-badge"><i></i>Local workspace</span><a class="research-link" href="/static/locked-results.html">Study results</a><button id="helpBtn" class="quiet">Help</button><button id="importBtn" class="primary">Import frames</button></div>
   </header>
-  <div id="notice" class="notice" role="alert" hidden></div>
+  <div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeClose" type="button" class="quiet compact">Dismiss</button></div>
   <section class="project-bar" aria-label="Project files">
-    <label class="project-format">Project format <select id="projectFormat">
-      <option value="1" selected>Version 1 (up to 512 MiB)</option>
-      <option value="2">Version 2 (up to 768 MiB)</option>
-      <option value="3">Version 3 (source JPEGs, larger reviews)</option>
-    </select></label>
-    <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button></div>
-    <p>Save this examination’s imported images, saved notes, intervals and model outputs in one ZIP. The file is unencrypted; keep private projects private. Model weights are not included. <span class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</span></p>
+    <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button><label class="project-format">Format <select id="projectFormat">
+      <option value="1" selected>v1 (up to 512 MiB)</option>
+      <option value="2">v2 (up to 768 MiB)</option>
+      <option value="3">v3 (source JPEGs, larger reviews)</option>
+    </select></label></div>
+    <p class="project-warning">A project ZIP holds this examination’s images, notes, intervals and model outputs. It is unencrypted; keep private projects private. Model weights are not included.</p>
+    <details class="project-details"><summary>Formats and limits</summary><p class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</p></details>
     <p id="projectStatus" class="project-status" role="status" aria-live="polite" hidden></p>
     <div id="projectExportProgress" class="project-export" aria-labelledby="projectExportHeading" hidden>
       <strong id="projectExportHeading">Preparing project</strong>
@@ -47,15 +48,16 @@
     <aside class="library" aria-label="Examinations">
       <div class="section-title"><h2>Examinations</h2><span id="studyCount">0</span></div>
       <div id="studies" class="study-list"></div>
-      <div class="library-bottom"><p>Original images, reference labels and reviewer notes stay separate.</p><button id="demoBtn" class="quiet">Open test sequence</button><span class="version" id="version"></span></div>
+      <div class="library-bottom"><p>Original images, reference labels and reviewer notes stay separate.</p><button id="demoBtn" class="quiet" hidden>Open test sequence</button><span class="version" id="version"></span></div>
     </aside>
     <main id="viewer" tabindex="-1">
       <section id="emptyState" class="empty-state">
         <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
         <p class="eyebrow">START A REVIEW</p><h1>Your examination.<br>Your notes.</h1>
         <p>Browse an image sequence, bookmark useful frames and export an illustrated review. Nothing is uploaded to a cloud service.</p>
-        <button id="emptyImportBtn" class="primary">Import an image sequence</button>
-        <p class="empty-foot">PNG, JPEG and WebP · Use de-identified research data only</p>
+        <div class="empty-actions"><button id="emptyDemoBtn" class="primary">Open test sequence</button><button id="emptyImportBtn" class="outline">Import an image sequence</button></div>
+        <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
+        <p class="empty-foot">The test sequence uses 24 generated, nonmedical frames. Imports accept PNG, JPEG and WebP · Use de-identified research data only</p>
         <div class="honest-status"><strong>No model is connected.</strong><span>This version provides the review workflow. It does not detect disease or generate clinical findings.</span></div>
       </section>
       <section id="examination" hidden>
@@ -81,6 +83,11 @@
         <p id="sourceStep" class="source-step" hidden></p>
         <div id="filmstrip" class="filmstrip" aria-label="Nearby frames"></div>
         <p class="frame-filename" id="frameFilename"></p>
+        <section id="priorityComparisonSection" class="priority-comparison" aria-labelledby="priorityComparisonHeading" hidden>
+          <h2 id="priorityComparisonHeading" tabindex="-1">Where would each policy leave gaps?</h2>
+          <p class="panel-hint">All six methods use the same image count. Both guarded policies are experimental; medical benefit has not been evaluated. Raw score sums compare the selection objective and are not calibrated probabilities. Gaps count imported positions, not original video time or clinical risk.</p>
+          <div id="priorityComparison" role="status" aria-live="polite">Build a queue to compare which imported image spans would be skipped.</div>
+        </section>
       </section>
     </main>
     <aside class="review-panel" aria-label="Review notes">
@@ -126,11 +133,7 @@
         </select>
         <button id="priorityBuild" class="outline full" disabled>Build review queue</button>
         <p id="prioritySummary" class="panel-hint" role="status" aria-live="polite">Import complete frame-level model predictions to enable ranking.</p>
-        <section class="priority-comparison" aria-label="Same-workload omitted image comparison">
-          <h3>Where would each policy leave gaps?</h3>
-          <p class="panel-hint">All six methods use the same image count. Both guarded policies are experimental; medical benefit has not been evaluated. Raw score sums compare the selection objective and are not calibrated probabilities. Gaps count imported positions, not original video time or clinical risk.</p>
-          <div id="priorityComparison" role="status" aria-live="polite">Build a queue to compare which imported image spans would be skipped.</div>
-        </section>
+        <p class="panel-hint">After you build a queue, the six-policy gap comparison appears under the frame viewer.</p>
         <div id="priorityItems" class="priority-items"></div>
         <div class="priority-pager"><button id="priorityPrev" class="quiet compact" disabled>Previous</button><span id="priorityPage"></span><button id="priorityNext" class="quiet compact" disabled>Next</button></div>
         <p class="panel-hint">Rankings use imported-image positions, not video timestamps or pathology ground truth. All frames stay accessible; opening queue items never automatically bookmarks or labels them.</p>
@@ -195,13 +198,13 @@
   </dialog>
   <dialog id="helpDialog"><div class="dialog-heading"><h2>Using Capsule Review</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">×</button></div>
     <p>Import PNG, JPEG or WebP frames. Numbered filenames such as <code>frame_000001.PNG</code> keep their source index. Other filenames use natural sorting.</p>
-    <p>Focus the frame viewer for frame shortcuts. Focused buttons, links, dialogs and editing fields keep their normal keyboard behaviour.</p>
-    <dl class="shortcut-list"><dt>← / →</dt><dd>Previous / next frame</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Space</dt><dd>Play / pause preview</dd><dt>Ctrl / ⌘ + S</dt><dd>Save current review</dd></dl>
+    <p>Arrow, Page Up/Down and Home/End keys work anywhere on the page except in text fields, lists and sliders. B and Space also work unless a button or link has focus, so Space and Enter still activate it. Keys pressed while a frame loads are queued, not dropped.</p>
+    <dl class="shortcut-list"><dt>← / →</dt><dd>Previous / next frame</dd><dt>Page Up / Down</dt><dd>Back / forward 10 frames</dd><dt>Home / End</dt><dd>First / last frame</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Space</dt><dd>Play / pause preview</dd><dt>Ctrl / ⌘ + S</dt><dd>Save current review</dd><dt>Esc</dt><dd>Close a dialog</dd></dl>
     <p>Export includes bookmarked frames and frames with saved notes or labels, with an illustrated HTML file and JSON record. It is not a complete-examination report.</p>
     <p>Select <strong>Verify evidence</strong> to check the actual export against its saved history, image checksums and complete local study manifest. The result counts omitted interval interiors and compares ordinal image positions at equal workload. This is not pathology detection or a clinical assessment.</p>
     <p><strong>Export review</strong> keeps bookmarked/noted images and interval boundaries only. <strong>Export full spans</strong> produces a separate, potentially large ZIP with every <em>imported</em> image inside marked spans (plus other saved frames). It is verified before being sent and must be kept private. Neither export proves which original-video images were captured, viewed or diagnosed.</p>
     <p><strong>Export saved images</strong> streams only images with an explicit saved bookmark, note or label. Marked intervals are retained as context but are not expanded. It supports larger saved sets without raising the illustrated-review limits. This evidence archive is not a complete workspace backup.</p>
-    <p><strong>Save project</strong> prepares all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. Preparation shows progress and can be cancelled until its final step. Keep the application open until the browser or native download finishes. The visible <strong>Download project</strong> link retries the same prepared copy for ten minutes; later edits are not included. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Both allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</span></p>
+    <p><strong>Save project</strong> prepares all images imported into this examination, saved reviews and their history, intervals, model outputs and the current built review queue in a ZIP. It saves the current frame draft first; finish or cancel any unsaved interval before saving a project. Preparation shows progress and can be cancelled until its final step. Keep the application open until the browser or native download finishes. The visible <strong>Download project</strong> link retries the same prepared copy for ten minutes; later edits are not included. <strong>Open project</strong> checks a selected ZIP and shows its contents before you confirm a new local examination. These files are unencrypted and contain no model weights. <span class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</span></p>
     <p><strong>Landmarks and transit</strong> marks the first image past the Z-line, pylorus and ileocaecal valve. The panel then counts imported images per section, splits the small bowel into thirds for scoring, and, after you build a queue, shows how many images each policy places in each section. Landmarks are saved as reviewer labels. Counts are imported images, not minutes.</p>
     <p>Reference labels are separate from model output. Train and install an optional local baseline to run region classification. No medically trained weights are bundled. Prediction scores are not assumed to be calibrated probabilities.</p>
     <p class="panel-hint">This local app has no user authentication. Keep it on localhost; do not expose it to the internet. Workspace files are not encrypted.</p>

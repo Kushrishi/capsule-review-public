@@ -91,3 +91,28 @@ def test_generated_draws_targets_and_detection_operators(monkeypatch):
     assert failures['nms']['status'] == 'failed'
     assert failures['nms']['error_type'] == 'NotImplementedError'
     assert failures['roi_align_backward']['status'] == 'passed'
+
+
+def test_frozen_encoder_selects_detector_body_or_classifier():
+    body = object()
+    detector = SimpleNamespace(backbone=SimpleNamespace(body=body))
+    classifier = object()
+    assert diagnostic.frozen_encoder(detector, True) is body
+    assert diagnostic.frozen_encoder(classifier, False) is classifier
+
+
+def test_worker_hooks_do_not_read_names_the_worker_deletes():
+    """A hook that closes over a later-deleted name is fragile and fails lint (F821)."""
+    import ast
+    import inspect
+    import textwrap
+    worker = ast.parse(textwrap.dedent(inspect.getsource(diagnostic.run_worker))).body[0]
+    deleted = {target.id for node in ast.walk(worker) if isinstance(node, ast.Delete)
+               for target in node.targets if isinstance(target, ast.Name)}
+    assert 'encoder' in deleted
+    for nested in ast.walk(worker):
+        if nested is worker or not isinstance(nested, ast.FunctionDef):
+            continue
+        reads = {node.id for node in ast.walk(nested)
+                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)}
+        assert not reads & deleted, (nested.name, reads & deleted)

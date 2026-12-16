@@ -4,7 +4,6 @@ No pretrained weights or dataset are downloaded by this module. Synthetic traini
 is for software tests only and cannot be installed in the normal model catalogue.
 """
 
-import hashlib
 import io
 import json
 import math
@@ -23,7 +22,6 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from .baseline_data import ANATOMY_CLASSES, canonical, digest, load_manifest, read_json, safe_path
-from .importer import now
 from .models import PredictionImport
 from .store import Store
 

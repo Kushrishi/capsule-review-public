@@ -70,7 +70,8 @@ def summarize_alignment(records: list[dict]) -> dict:
     defined = [r for r in records if r["positive_images"] > 0]
     excess = [r["block_conditioned_excess_recall"] for r in defined]
     count = len(defined)
-    mean = lambda values: sum(values) / len(values) if values else None
+    def mean(values):
+        return sum(values) / len(values) if values else None
     return {
         "examinations": len(records), "positive_examinations": count,
         "positive_images": sum(r["positive_images"] for r in records),

@@ -117,6 +117,11 @@ def operator_probes(torch, device):
     return results
 
 
+def frozen_encoder(model, detector):
+    """Return the frozen ResNet encoder: the detector backbone body or the classifier itself."""
+    return model.backbone.body if detector else model
+
+
 def state_digest(torch, state):
     """Canonical tensor bytes, excluding pickle/storage IDs and temp filenames."""
     digest = hashlib.sha256()
@@ -235,7 +240,7 @@ def run_worker(args, report):
     model.to(args.device)
     report['parameters'] = sum(p.numel() for p in model.parameters())
     optimizer = make_optimizer(model, detector=detector)
-    encoder = model.backbone.body if detector else model
+    encoder = frozen_encoder(model, detector)
     bn = {name: value.detach().clone() for name, value in encoder.named_buffers()
           if 'running_' in name or 'num_batches_tracked' in name}
     # Inspect every gradient before the production optimizer step. Retain one
@@ -270,7 +275,10 @@ def run_worker(args, report):
             report['batchnorm_training_modes_during_update'] = {
                 name: layer.training for name, layer in current.named_modules()
                 if isinstance(layer, torch.nn.BatchNorm2d)}
-        if any(layer.training for layer in encoder.modules() if isinstance(layer, torch.nn.BatchNorm2d)):
+        # Read the encoder from the hooked model, not the outer name, which is
+        # deleted before the checkpoint reload.
+        if any(layer.training for layer in frozen_encoder(current, detector).modules()
+               if isinstance(layer, torch.nn.BatchNorm2d)):
             raise RuntimeError('Encoder BatchNorm trained during update')
     hook = model.register_forward_pre_hook(observe_forward)
     times, losses = [], []

@@ -473,7 +473,9 @@ def create_demo(store: Store) -> dict:
     def frames():
         for n in range(24):
             buf = io.BytesIO()
-            _demo_frame(n).save(buf, format="PNG")
+            # Fast, lossless encoding for generated frames only. Imported
+            # images keep the default PNG settings in normalize_image.
+            _demo_frame(n).save(buf, format="PNG", compress_level=1)
             yield f"frame_{n:06d}.PNG", buf.getvalue()
     return import_sources(store, frames(), title="Test sequence", source="Generated software-test images",
                           synthetic=True)
