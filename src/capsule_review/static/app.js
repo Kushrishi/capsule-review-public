@@ -67,7 +67,13 @@ function announce(message, options = {}) { $('toast').textContent = message; $('
   clearTimeout(toastTimer); if (!options.sticky) toastTimer = setTimeout(() => {$('toast').hidden = true;}, 4000); }
 // The notice stays pinned to the top of the window (see .notice in style.css),
 // so an error is visible wherever the page is scrolled.
-function fail(error) { $('noticeText').textContent = error.message || String(error); $('notice').hidden = false; }
+// The native shell may replace the notice's whole text, so rebuild its parts.
+const noticeClose = $('noticeClose');
+function fail(error) {
+  const text = $('noticeText') || Object.assign(document.createElement('span'), {id: 'noticeText'});
+  if (text.parentElement !== $('notice') || noticeClose.parentElement !== $('notice')) $('notice').replaceChildren(text, noticeClose);
+  text.textContent = error.message || String(error); $('notice').hidden = false;
+}
 function clearError() { $('notice').hidden = true; }
 // Scroll an element to the top of the window unless its top edge is already
 // within the first 1/fraction of the window.
@@ -78,7 +84,7 @@ function revealElement(element, fraction) {
     element.scrollIntoView({block: 'start', behavior: smooth ? 'smooth' : 'auto'});
   }
 }
-$('noticeClose').addEventListener('click', clearError);
+noticeClose.addEventListener('click', clearError);
 function clearEvidenceAudit() { $('auditReport').textContent = ''; $('auditReport').hidden = true; }
 function textElement(tag, text, className) { const el = document.createElement(tag);
   el.textContent = text; if (className) el.className = className; return el; }

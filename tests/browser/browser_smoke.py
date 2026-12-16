@@ -311,14 +311,14 @@ with sync_playwright() as p:
     checks.append('Marked intervals persist across reopening and can be removed')
     page.locator('#jumpInput').fill('2')
     page.locator('#jumpInput').press('Tab')
-    wait_for_js(page, "document.getElementById('frameCounter').textContent.startsWith('Frame 2 /') && !document.getElementById('nextBtn').disabled")
+    wait_for_js(page, "document.getElementById('frameCounter').textContent.startsWith('Frame 2 /') && !state.busy && !document.getElementById('nextBtn').disabled")
     page.locator('#reviewNote').focus();before=page.locator('#jumpInput').input_value()
     page.keyboard.press('ArrowRight');assert page.locator('#jumpInput').input_value()==before
     checks.append('Frame shortcuts do not override text editing')
     # Explicitly focus the keyboard-navigable main panel. Clicking a non-focusable
     # text span does not reliably move focus away from an input across browsers.
     page.locator('#viewer').focus()
-    wait_for_js(page, "document.getElementById('jumpInput').value === '2' && !document.getElementById('nextBtn').disabled")
+    wait_for_js(page, "document.getElementById('jumpInput').value === '2' && !state.busy && !document.getElementById('nextBtn').disabled")
     # Keep a generated detection response pending after the frame number changes.
     # A further step pressed meanwhile is queued, not dropped, and applied only
     # after the pending frame has finished rendering.
@@ -368,6 +368,12 @@ with sync_playwright() as p:
     wait_for_js(page, "document.getElementById('jumpInput').value === '4' && !state.busy && state.queuedTarget === null")
     assert client.get(f'/api/studies/{current_study_id}').json()['last_position'] == 3
     checks.append('Steps during delayed rendering are queued; Home/End, Page Up/Down and quick repeated Next clicks all land')
+    # The desktop shell may overwrite the whole notice text; later errors must still show.
+    page.evaluate("document.getElementById('notice').textContent = 'Generated shell message'; fail(new Error('Generated later error'))")
+    assert page.locator('#noticeText').inner_text() == 'Generated later error'
+    page.get_by_role('button', name='Dismiss', exact=True).click()
+    assert page.locator('#notice').is_hidden()
+    checks.append('Errors still show and can be dismissed after the shell rewrites the notice')
     page.locator('a.research-link').focus(); page.keyboard.press('Space')
     assert page.evaluate('state.playing') is False
     page.keyboard.press('Enter')
