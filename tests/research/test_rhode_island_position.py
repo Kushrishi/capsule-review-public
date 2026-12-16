@@ -3,8 +3,9 @@ import io
 import zipfile
 from pathlib import Path
 
-import numpy as np
 import pytest
+
+np = pytest.importorskip("numpy")
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("rhode_island_position", ROOT / "scripts/rhode_island_position.py")
