@@ -29,7 +29,7 @@ The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only
 
 The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
 
-A separate model finds where the capsule leaves the stomach and enters the colon, which the viewer can suggest. In 20 test examinations it placed 92.9% of images correctly, with three large misses ([result](research/docs/GUT_POSITION_RESULTS.md)).
+A separate model finds where the capsule leaves the stomach and enters the colon, which the viewer can suggest. It placed **97.7%** of images correctly in 100 complete examinations from two US hospitals, with ten large misses ([result](research/docs/RHODE_ISLAND_POSITION_RESULTS.md)). In 20 Galar examinations it placed 92.9% ([result](research/docs/GUT_POSITION_RESULTS.md)).
 
 The first study was inconclusive (95% interval −11.5 to +9.0 points).
 
@@ -50,7 +50,7 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (no medical images or models are distributed). Compare review queues at the same image count and see what each leaves out. The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (no medical images or models are distributed). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 
 Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
 

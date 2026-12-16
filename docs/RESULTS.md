@@ -41,6 +41,18 @@ The gain of 20.2 points is shown by the rule fixed in advance (one-sided p = 0.0
 
 An automatic warning for such misses was tried on 1–60 and [did not work](../research/docs/GUT_POSITION_WARNING_RESULTS.md): a second model made the same misses. The same study did not show this model to be better than a simpler ResNet-18 (93.6% against 92.4% agreement).
 
+## The same gut position model at other hospitals
+
+Unchanged, it was tested once on 100 complete examinations from two hospitals in Rhode Island, USA ([plan](../research/docs/RHODE_ISLAND_POSITION_LOCK_20261216.md), [result](../research/docs/RHODE_ISLAND_POSITION_RESULTS.md)).
+
+| Measure | Model | Best fixed guess |
+| --- | ---: | ---: |
+| Images placed in the labelled part of the gut (mean) | **97.7%** (95% interval 96.5 to 98.7) | 84.4% |
+| Leaves the stomach: within 1% of the recording | 82 of 100 | |
+| Enters the colon: within 1% of the recording | 85 of 100 | |
+
+The gain is shown by the rule fixed in advance. Ten examinations still had a crossing more than 5% of the recording off, without any warning.
+
 ## How this compares with published work
 
 Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.
@@ -59,7 +71,7 @@ Neither model is the best published:
 
 - **SEE-AI bleeding.** The dataset's own [detector](https://doi.org/10.1002/deo2.258) found 88% of bleeding images at 99.0% specificity on 1,396 of its images. At that specificity the detector here finds 58%, on 18,357 images. Theirs was trained on that source and its threshold was the best one for its test images; the detector here had never seen the source.
 - **Crossing error.** A ResNet-18 with ordered decoding, tested on [60 examinations with Crohn's disease](https://doi.org/10.1055/a-2884-1351), had a median error of 2 images at the stomach exit and 118.5 at the colon. Here the medians are 65 and 7.5. The recordings differ, so these do not rank the methods.
-- **Other recordings.** A small network with ordered decoding reached [98.04% accuracy](https://arxiv.org/abs/2310.07895) on the Rhode Island collection. Here 94.8% of images are placed correctly, on different recordings.
+- **Other recordings.** A small network with ordered decoding reached [98.04% accuracy](https://arxiv.org/abs/2310.07895) on the Rhode Island collection. The model here placed 97.9% of images correctly on 100 examinations from that collection without being trained on it. The test examinations and sections differ, so this is not a ranking.
 
 Ordered decoding is an established method, not a new one. One closely related [2023 study](https://doi.org/10.1016/j.compmedimag.2023.102243) could not be opened, and others may have been missed.
 
