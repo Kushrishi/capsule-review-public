@@ -1396,8 +1396,13 @@ function renderAnatomy(report) {
     list.append(item);
   }
   holder.append(list);
+  if (report.suggested?.unsure) {
+    holder.append(textElement('p', 'The model is unsure about this examination. In testing, about 1 in 4 examinations ' +
+      'with this warning had a suggestion that was badly wrong.', 'error-text'));
+  }
   if (report.suggested) {
-    holder.append(textElement('p', 'Suggestions can be badly wrong. Look at the images on both sides, then mark the ' +
+    holder.append(textElement('p', 'Suggestions can be badly wrong' + (report.suggested.unsure === false ?
+      ', even when there is no warning' : '') + '. Look at the images on both sides, then mark the ' +
       'landmark yourself. Nothing is marked for you.', 'anatomy-fact'));
   }
   const facts = [];

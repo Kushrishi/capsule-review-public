@@ -33,6 +33,10 @@ SECTIONS = ("before Z-line", "stomach", "small bowel", "colon")
 REFERENCE_SECTIONS = ("esophagus", "stomach", "small intestine", "colon")
 # Score labels written by scripts/gut_position.py, in the order a capsule passes them.
 POSITION_LABELS = ("gut position: upper tract", "gut position: small intestine", "gut position: colon")
+# The doubt warning was tested for these weights only, with this window and cut-off fixed first:
+# research/docs/GUT_POSITION_WARNING_2_RESULTS.md
+TESTED_POSITION_WEIGHTS = "814a30e8c99c4a3afd60289760bc19552845bbeaf23385ebcb0822da9cf6feb3"
+DOUBT_WINDOW, DOUBT_CUTOFF = .05, 2.2
 
 
 def reviewer_landmarks(store: Store, study_id: str) -> tuple[dict, list[str]]:
@@ -75,6 +79,29 @@ def ordered_crossings(probabilities: list[tuple[float, float, float]]) -> tuple[
     return answer
 
 
+def crossing_certainty(probabilities: list[tuple[float, float, float]]) -> float:
+    """Log score lost, per image of one window, when a crossing must move by more than a window. Low is unsure."""
+    enter, leave = [0.0], [0.0]
+    for row in probabilities:
+        upper, small, colon = (math.log(max(p, 1e-6)) for p in row)
+        enter.append(enter[-1] + upper - small)
+        leave.append(leave[-1] + small - colon)
+    width = max(1, int(DOUBT_WINDOW * len(probabilities)))
+
+    def best(avoid: int | None = None, centre: int = 0) -> float:
+        top = answer = -math.inf
+        for position, (first, second) in enumerate(zip(enter, leave)):
+            near = abs(position - centre) <= width
+            if not (avoid == 0 and near):
+                top = max(top, first)
+            if not (avoid == 1 and near):
+                answer = max(answer, top + second)
+        return answer
+
+    found = ordered_crossings(probabilities)
+    return (best() - max(best(which, centre) for which, centre in enumerate(found))) / width
+
+
 def suggested_landmarks(store: Store, study_id: str) -> dict | None:
     """Crossings from the newest run that scores all three places on every image."""
     with store.connect() as db:
@@ -89,7 +116,8 @@ def suggested_landmarks(store: Store, study_id: str) -> dict | None:
         scores = {label: [r["score"] for r in db.execute(
             "SELECT score FROM predictions WHERE run_id=? AND label=? ORDER BY position",
             (run["id"], label))] for label in POSITION_LABELS}
-        pylorus, valve = ordered_crossings(list(zip(*(scores[label] for label in POSITION_LABELS))))
+        rows = list(zip(*(scores[label] for label in POSITION_LABELS)))
+        pylorus, valve = ordered_crossings(rows)
         index = {r["position"]: r["source_index"] for r in db.execute(
             "SELECT position,source_index FROM frames WHERE study_id=? AND position IN (?,?)",
             (study_id, pylorus, valve))}
@@ -97,7 +125,10 @@ def suggested_landmarks(store: Store, study_id: str) -> dict | None:
     # A crossing at either end of the examination is no crossing.
     found = {"pylorus": pylorus if 0 < pylorus < n else None,
              "ileocecal valve": valve if 0 < valve < n else None}
+    tested = model.get("weights_sha256") == TESTED_POSITION_WEIGHTS
     return {"run": run["id"], "model": model["name"], "version": model["version"],
+            # None: no tested warning exists for this model. False never means the suggestions are right.
+            "unsure": crossing_certainty(rows) < DOUBT_CUTOFF if tested else None,
             "suggestions": [{"landmark": key, "position": position, "source_index": index.get(position)}
                             for key, position in found.items()],
             "interpretation": "Model suggestions for where to look. They can be badly wrong. "
