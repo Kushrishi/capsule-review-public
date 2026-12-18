@@ -6,7 +6,7 @@
 
 **Can a model pick which capsule-camera images a reviewer should see first?**
 
-A capsule endoscope is a pill-sized camera that takes tens of thousands of images in the gut, which a clinician must review. Capsule Review is an offline viewer for that review: notes, bookmarks, intervals and landmarks, saved as a portable project. Its study asks whether **letting a model choose which images to review finds more bleeding than evenly spaced images**.
+A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, and a study of whether model-chosen images find more bleeding than evenly spaced ones.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
@@ -80,7 +80,7 @@ Development: `python -m pip install -e '.[dev]'`, then `python -m pytest -q`. Pr
 
 ## How I work
 
-I set the question for each project, fix the test plan and the held-out data in the repository before the main results are run, and decide what the results show, including when a method fails. I use AI coding assistants to help write and fix code, improve the documentation and suggest ideas; the commit history shows where, I decide which changes are kept, and I am responsible for every result. Reporting each measurement with its uncertainty is a habit from my training in geomatics.
+I set the question for each project, fix the test plan and the held-out data in the repository before the main results are run, and decide what the results show, including when a method fails. I use AI coding assistants to help write and fix code, tests and documentation, and to suggest ideas. I decide which changes are kept, and I am responsible for every result. Reporting each measurement with its uncertainty is a habit from my training in geomatics.
 
 ## Cite and license
 
