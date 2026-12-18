@@ -11,7 +11,8 @@ import zipfile
 
 from fastapi.testclient import TestClient
 
-from capsule_review.anatomy import (POSITION_LABELS, SECTIONS, _largest_gap, ordered_crossings, section_of,
+from capsule_review.anatomy import (POSITION_LABELS, SECTIONS, TESTED_POSITION_WEIGHTS, _largest_gap,
+                                    crossing_certainty, ordered_crossings, section_of,
                                     small_bowel_tertiles)
 from capsule_review.app import create_app
 from capsule_review.importer import import_sources
@@ -93,15 +94,15 @@ def test_duplicate_and_out_of_order_landmarks_are_reported(client, headers, app,
     assert 'out of anatomical order' in anatomy(client, study)['problems'][0]
 
 
-def import_position_run(client, headers, study, places, run_id='generated-position'):
+def import_position_run(client, headers, study, places, run_id='generated-position', score=.8, **model):
     """places: the generated place (0 upper, 1 small bowel, 2 colon) of every image."""
     frames = client.get(f"/api/studies/{study['id']}/manifest").json()['frames']
     return client.post(f"/api/studies/{study['id']}/predictions", headers=headers, json={
         'schema_version': 1, 'study_id': study['id'],
         'model': {'name': 'Generated position', 'version': '1', 'run_id': run_id,
-                  'description': 'Not a trained model.'},
+                  'description': 'Not a trained model.', **model},
         'predictions': [{'position': p, 'image_sha256': frames[p]['source_sha256'], 'label': label,
-                         'score': .8 if place == k else .1}
+                         'score': score if place == k else (1 - score) / 2}
                         for p, place in enumerate(places) for k, label in enumerate(POSITION_LABELS)]})
 
 
@@ -134,6 +135,30 @@ def test_a_place_the_capsule_never_reaches_has_no_suggestion(client, headers, ap
     study = make_study(app, image_bytes, n=6)
     import_position_run(client, headers, study, [1] * 6)
     assert [s['position'] for s in anatomy(client, study)['suggested']['suggestions']] == [None, None]
+
+
+def test_certainty_matches_every_possible_split():
+    rng = random.Random(5)
+    for _ in range(50):
+        rows = [tuple(rng.uniform(.01, 1) for _ in range(3)) for _ in range(rng.randrange(4, 9))]
+        value = {(a, b): sum(math.log(row[0 if i < a else 1 if i < b else 2]) for i, row in enumerate(rows))
+                 for a in range(len(rows) + 1) for b in range(a, len(rows) + 1)}
+        top = max(value, key=value.get)
+        moved = max(v for k, v in value.items() if any(abs(k[i] - top[i]) > 1 for i in (0, 1)))
+        assert abs(crossing_certainty(rows) - (value[top] - moved)) < 1e-9
+
+
+def test_only_the_tested_model_can_warn(client, headers, app, image_bytes):
+    study = make_study(app, image_bytes, n=12)
+    places = [0] * 4 + [1] * 4 + [2] * 4
+
+    def unsure(run_id, score, **model):
+        assert import_position_run(client, headers, study, places, run_id, score, **model).status_code == 201
+        return anatomy(client, study)['suggested']['unsure']
+
+    assert unsure('other-model', .4) is None
+    assert unsure('vague', .4, weights_sha256=TESTED_POSITION_WEIGHTS) is True
+    assert unsure('clear', .98, weights_sha256=TESTED_POSITION_WEIGHTS) is False
 
 
 def test_queue_placement_counts_every_selected_image(client, headers, app, image_bytes):
