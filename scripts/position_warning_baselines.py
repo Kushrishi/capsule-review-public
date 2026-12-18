@@ -5,7 +5,7 @@ Plan: research/docs/POSITION_WARNING_BASELINES_LOCK_20261218.md
 
     python scripts/position_warning_baselines.py score --bundles test2 --models runs/position --out PASSES
     python scripts/position_warning_baselines.py signals --passes PASSES --out signals.json
-    python scripts/position_warning_baselines.py compare --signals signals.json --sha256 HASH --out out.json
+    python scripts/position_warning_baselines.py compare --signals signals.json --sha256 HASH --out out.json --figure roc.png
 
 `score` and `signals` read no section label. Only `compare` reads which examinations were
 badly wrong, from the result of the warning test.
@@ -208,6 +208,38 @@ def compare(a) -> None:
     print(json.dumps({k: v for k, v in out.items() if k != "all"}, indent=1))
     for name, v in sorted(table.items(), key=lambda kv: -kv[1]["auroc"]):
         print(f"{name:28s} AUROC {v['auroc']:.3f}  caught {v['caught_at_same_flag_rate']}/{int(bad.sum())}")
+    if a.figure:
+        figure(a.figure, bad, doubt, table, k)
+
+
+LABEL = {"warning": "Warning (1 pass)", "entropy_near": "Entropy near a crossing (1 pass)",
+         "tta_spread": "Augmentation spread (4 passes)", "ensemble_spread": "Ensemble spread (7 models)"}
+
+
+def figure(path: Path, bad: np.ndarray, doubt: dict, table: dict, k: int) -> None:
+    """ROC curves of the warning and the three primary baselines, with the shared flag count marked."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans"})
+    fig, ax = plt.subplots(figsize=(3.4, 3.1), dpi=300)
+    colours = {"warning": "#1f4e79", "entropy_near": "#b0b0b0", "tta_spread": "#d08c2f", "ensemble_spread": "#5a9e6f"}
+    for name in LABEL:
+        order = np.argsort(-doubt[name], kind="stable")
+        tpr = np.r_[0, np.cumsum(bad[order]) / bad.sum()]
+        fpr = np.r_[0, np.cumsum(~bad[order]) / (~bad).sum()]
+        ax.plot(fpr, tpr, color=colours[name], lw=1.6 if name == "warning" else 1.1,
+                label=f"{LABEL[name]}: {table[name]['auroc']:.2f}")
+        ax.plot(fpr[k], tpr[k], "o", ms=3, color=colours[name])
+    ax.plot([0, 1], [0, 1], ":", color="#888", lw=.8)
+    ax.set_xlabel("Other examinations flagged")
+    ax.set_ylabel("Large misses caught")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.01)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(loc="lower right", frameon=False, fontsize=6.5, title="AUROC", title_fontsize=6.5)
+    fig.tight_layout()
+    fig.savefig(path)
 
 
 def main() -> None:
@@ -225,6 +257,7 @@ def main() -> None:
     c.add_argument("--signals", type=Path, required=True)
     c.add_argument("--sha256", required=True)
     c.add_argument("--out", type=Path, required=True)
+    c.add_argument("--figure", type=Path)
     a = ap.parse_args()
     {"score": score, "signals": signals, "compare": compare}[a.step](a)
 
