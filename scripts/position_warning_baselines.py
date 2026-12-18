@@ -243,10 +243,11 @@ def compare(a) -> None:
     low = table["ensemble_spread"]["interval_95"][0]
     out = {"schema_version": 1, "signals_sha256": a.sha256, "examinations": len(rows), "large_misses": int(bad.sum()),
            "flag_count": k, "certainty_largest_difference": drift, "primary": {n: table[n] for n in PRIMARY},
-           "ensemble_margin_0_05": "within" if low > -.05 else "not within", "all": table}
+           "ensemble_margin_0_05": "within" if low > -.05 else "not within", "all": table,
+           "risk_coverage": {n: np.round(risk_coverage(bad, doubt[n])[1], 5).tolist() for n in LABEL}}
     with open(a.out, "x") as f:
         f.write(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in out.items() if k != "all"}, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ("all", "risk_coverage")}, indent=1))
     for name, v in sorted(table.items(), key=lambda kv: -kv[1]["auroc"]):
         print(f"{name:28s} AUROC {v['auroc']:.3f}  caught {v['caught_at_same_flag_rate']}/{int(bad.sum())}")
     if a.figure:
