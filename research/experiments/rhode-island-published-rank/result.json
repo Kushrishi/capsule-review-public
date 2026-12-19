@@ -1,0 +1,3003 @@
+{
+ "schema_version": 1,
+ "examinations": 421,
+ "images": 5234009,
+ "esophagus_images": 13694,
+ "published": {
+  "charoen_2022": 0.971,
+  "werner_2023": 0.9804
+ },
+ "pooled_images": {
+  "conservative": {
+   "value": 0.9700143809458486,
+   "interval_95": [
+    0.9573422561899071,
+    0.979619486525481
+   ]
+  },
+  "merged_upper_tract": {
+   "value": 0.9726303489352044,
+   "interval_95": [
+    0.9599854075181637,
+    0.9822167712418666
+   ]
+  },
+  "rank": {
+   "charoen_2022": "no difference shown",
+   "werner_2023": "no difference shown"
+  }
+ },
+ "mean_over_examinations": {
+  "conservative": {
+   "value": 0.9715765393821884,
+   "interval_95": [
+    0.96339552111086,
+    0.9787587196221892
+   ]
+  },
+  "merged_upper_tract": {
+   "value": 0.9740860246123245,
+   "interval_95": [
+    0.9658813683564147,
+    0.9812731058849758
+   ]
+  },
+  "rank": {
+   "charoen_2022": "no difference shown",
+   "werner_2023": "no difference shown"
+  }
+ },
+ "decision": {
+  "charoen_2022": "no difference shown",
+  "werner_2023": "no difference shown"
+ },
+ "by_examination": [
+  {
+   "exam": "s101",
+   "images": 17892,
+   "esophagus": 12,
+   "correct_conservative": 17855,
+   "correct_merged": 17867
+  },
+  {
+   "exam": "s102",
+   "images": 13568,
+   "esophagus": 16,
+   "correct_conservative": 13478,
+   "correct_merged": 13494
+  },
+  {
+   "exam": "s103",
+   "images": 12079,
+   "esophagus": 22,
+   "correct_conservative": 11762,
+   "correct_merged": 11784
+  },
+  {
+   "exam": "s104",
+   "images": 13460,
+   "esophagus": 2,
+   "correct_conservative": 13443,
+   "correct_merged": 13445
+  },
+  {
+   "exam": "s105",
+   "images": 14378,
+   "esophagus": 5,
+   "correct_conservative": 14052,
+   "correct_merged": 14057
+  },
+  {
+   "exam": "s106",
+   "images": 14296,
+   "esophagus": 24,
+   "correct_conservative": 13912,
+   "correct_merged": 13936
+  },
+  {
+   "exam": "s107",
+   "images": 12953,
+   "esophagus": 12,
+   "correct_conservative": 12927,
+   "correct_merged": 12939
+  },
+  {
+   "exam": "s108",
+   "images": 4609,
+   "esophagus": 28,
+   "correct_conservative": 4579,
+   "correct_merged": 4607
+  },
+  {
+   "exam": "s109",
+   "images": 10933,
+   "esophagus": 5,
+   "correct_conservative": 8144,
+   "correct_merged": 8149
+  },
+  {
+   "exam": "s110",
+   "images": 12530,
+   "esophagus": 16,
+   "correct_conservative": 12151,
+   "correct_merged": 12167
+  },
+  {
+   "exam": "s111",
+   "images": 17501,
+   "esophagus": 107,
+   "correct_conservative": 16516,
+   "correct_merged": 16623
+  },
+  {
+   "exam": "s112",
+   "images": 17660,
+   "esophagus": 2,
+   "correct_conservative": 17642,
+   "correct_merged": 17644
+  },
+  {
+   "exam": "s113",
+   "images": 9180,
+   "esophagus": 27,
+   "correct_conservative": 9152,
+   "correct_merged": 9179
+  },
+  {
+   "exam": "s114",
+   "images": 5064,
+   "esophagus": 7,
+   "correct_conservative": 5050,
+   "correct_merged": 5057
+  },
+  {
+   "exam": "s115",
+   "images": 13591,
+   "esophagus": 14,
+   "correct_conservative": 13273,
+   "correct_merged": 13287
+  },
+  {
+   "exam": "s116",
+   "images": 11667,
+   "esophagus": 3,
+   "correct_conservative": 10520,
+   "correct_merged": 10523
+  },
+  {
+   "exam": "s117",
+   "images": 18875,
+   "esophagus": 3,
+   "correct_conservative": 18846,
+   "correct_merged": 18849
+  },
+  {
+   "exam": "s118",
+   "images": 6476,
+   "esophagus": 21,
+   "correct_conservative": 6450,
+   "correct_merged": 6471
+  },
+  {
+   "exam": "s119",
+   "images": 11746,
+   "esophagus": 16,
+   "correct_conservative": 11720,
+   "correct_merged": 11736
+  },
+  {
+   "exam": "s120",
+   "images": 7038,
+   "esophagus": 18,
+   "correct_conservative": 7020,
+   "correct_merged": 7038
+  },
+  {
+   "exam": "s121",
+   "images": 5227,
+   "esophagus": 18,
+   "correct_conservative": 5137,
+   "correct_merged": 5155
+  },
+  {
+   "exam": "s122",
+   "images": 18446,
+   "esophagus": 4,
+   "correct_conservative": 18424,
+   "correct_merged": 18428
+  },
+  {
+   "exam": "s123",
+   "images": 9527,
+   "esophagus": 5,
+   "correct_conservative": 9502,
+   "correct_merged": 9507
+  },
+  {
+   "exam": "s124",
+   "images": 7605,
+   "esophagus": 5,
+   "correct_conservative": 7468,
+   "correct_merged": 7473
+  },
+  {
+   "exam": "s125",
+   "images": 6299,
+   "esophagus": 9,
+   "correct_conservative": 6288,
+   "correct_merged": 6297
+  },
+  {
+   "exam": "s126",
+   "images": 11854,
+   "esophagus": 23,
+   "correct_conservative": 11806,
+   "correct_merged": 11829
+  },
+  {
+   "exam": "s127",
+   "images": 15359,
+   "esophagus": 7,
+   "correct_conservative": 15261,
+   "correct_merged": 15268
+  },
+  {
+   "exam": "s128",
+   "images": 8230,
+   "esophagus": 23,
+   "correct_conservative": 8203,
+   "correct_merged": 8226
+  },
+  {
+   "exam": "s129",
+   "images": 9067,
+   "esophagus": 6,
+   "correct_conservative": 9000,
+   "correct_merged": 9006
+  },
+  {
+   "exam": "s130",
+   "images": 8642,
+   "esophagus": 18,
+   "correct_conservative": 8352,
+   "correct_merged": 8370
+  },
+  {
+   "exam": "s131",
+   "images": 11337,
+   "esophagus": 3,
+   "correct_conservative": 10025,
+   "correct_merged": 10028
+  },
+  {
+   "exam": "s132",
+   "images": 8705,
+   "esophagus": 28,
+   "correct_conservative": 8667,
+   "correct_merged": 8695
+  },
+  {
+   "exam": "s133",
+   "images": 24996,
+   "esophagus": 7,
+   "correct_conservative": 24578,
+   "correct_merged": 24585
+  },
+  {
+   "exam": "s134",
+   "images": 26997,
+   "esophagus": 17,
+   "correct_conservative": 26959,
+   "correct_merged": 26976
+  },
+  {
+   "exam": "s135",
+   "images": 7438,
+   "esophagus": 6,
+   "correct_conservative": 7428,
+   "correct_merged": 7434
+  },
+  {
+   "exam": "s136",
+   "images": 7213,
+   "esophagus": 4,
+   "correct_conservative": 7026,
+   "correct_merged": 7030
+  },
+  {
+   "exam": "s137",
+   "images": 6134,
+   "esophagus": 17,
+   "correct_conservative": 6116,
+   "correct_merged": 6133
+  },
+  {
+   "exam": "s138",
+   "images": 7206,
+   "esophagus": 4,
+   "correct_conservative": 4951,
+   "correct_merged": 4955
+  },
+  {
+   "exam": "s139",
+   "images": 10582,
+   "esophagus": 23,
+   "correct_conservative": 10461,
+   "correct_merged": 10484
+  },
+  {
+   "exam": "s140",
+   "images": 10499,
+   "esophagus": 183,
+   "correct_conservative": 10316,
+   "correct_merged": 10499
+  },
+  {
+   "exam": "s141",
+   "images": 14931,
+   "esophagus": 10,
+   "correct_conservative": 14921,
+   "correct_merged": 14931
+  },
+  {
+   "exam": "s142",
+   "images": 11144,
+   "esophagus": 23,
+   "correct_conservative": 11113,
+   "correct_merged": 11136
+  },
+  {
+   "exam": "s143",
+   "images": 10459,
+   "esophagus": 7,
+   "correct_conservative": 10442,
+   "correct_merged": 10449
+  },
+  {
+   "exam": "s144",
+   "images": 8227,
+   "esophagus": 17,
+   "correct_conservative": 8206,
+   "correct_merged": 8223
+  },
+  {
+   "exam": "s145",
+   "images": 6665,
+   "esophagus": 11,
+   "correct_conservative": 6504,
+   "correct_merged": 6515
+  },
+  {
+   "exam": "s146",
+   "images": 12624,
+   "esophagus": 7,
+   "correct_conservative": 12513,
+   "correct_merged": 12520
+  },
+  {
+   "exam": "s147",
+   "images": 15454,
+   "esophagus": 3,
+   "correct_conservative": 15321,
+   "correct_merged": 15324
+  },
+  {
+   "exam": "s148",
+   "images": 9204,
+   "esophagus": 6,
+   "correct_conservative": 9176,
+   "correct_merged": 9182
+  },
+  {
+   "exam": "s149",
+   "images": 20613,
+   "esophagus": 9,
+   "correct_conservative": 20487,
+   "correct_merged": 20496
+  },
+  {
+   "exam": "s150",
+   "images": 10277,
+   "esophagus": 1,
+   "correct_conservative": 10254,
+   "correct_merged": 10255
+  },
+  {
+   "exam": "s326",
+   "images": 13131,
+   "esophagus": 14,
+   "correct_conservative": 8484,
+   "correct_merged": 8498
+  },
+  {
+   "exam": "s327",
+   "images": 7628,
+   "esophagus": 9,
+   "correct_conservative": 7613,
+   "correct_merged": 7622
+  },
+  {
+   "exam": "s328",
+   "images": 7665,
+   "esophagus": 1,
+   "correct_conservative": 7644,
+   "correct_merged": 7645
+  },
+  {
+   "exam": "s329",
+   "images": 6389,
+   "esophagus": 13,
+   "correct_conservative": 6375,
+   "correct_merged": 6388
+  },
+  {
+   "exam": "s330",
+   "images": 9788,
+   "esophagus": 9,
+   "correct_conservative": 9542,
+   "correct_merged": 9551
+  },
+  {
+   "exam": "s331",
+   "images": 8330,
+   "esophagus": 4,
+   "correct_conservative": 7677,
+   "correct_merged": 7681
+  },
+  {
+   "exam": "s332",
+   "images": 3999,
+   "esophagus": 59,
+   "correct_conservative": 3935,
+   "correct_merged": 3994
+  },
+  {
+   "exam": "s333",
+   "images": 13824,
+   "esophagus": 95,
+   "correct_conservative": 13655,
+   "correct_merged": 13750
+  },
+  {
+   "exam": "s334",
+   "images": 30358,
+   "esophagus": 25,
+   "correct_conservative": 30179,
+   "correct_merged": 30204
+  },
+  {
+   "exam": "s335",
+   "images": 10317,
+   "esophagus": 3,
+   "correct_conservative": 10303,
+   "correct_merged": 10306
+  },
+  {
+   "exam": "s336",
+   "images": 13117,
+   "esophagus": 1,
+   "correct_conservative": 12549,
+   "correct_merged": 12550
+  },
+  {
+   "exam": "s337",
+   "images": 7868,
+   "esophagus": 1,
+   "correct_conservative": 7854,
+   "correct_merged": 7855
+  },
+  {
+   "exam": "s338",
+   "images": 7215,
+   "esophagus": 28,
+   "correct_conservative": 6719,
+   "correct_merged": 6747
+  },
+  {
+   "exam": "s339",
+   "images": 6809,
+   "esophagus": 8,
+   "correct_conservative": 6774,
+   "correct_merged": 6782
+  },
+  {
+   "exam": "s340",
+   "images": 11037,
+   "esophagus": 27,
+   "correct_conservative": 10934,
+   "correct_merged": 10961
+  },
+  {
+   "exam": "s341",
+   "images": 9628,
+   "esophagus": 2,
+   "correct_conservative": 9583,
+   "correct_merged": 9585
+  },
+  {
+   "exam": "s342",
+   "images": 7586,
+   "esophagus": 17,
+   "correct_conservative": 7565,
+   "correct_merged": 7582
+  },
+  {
+   "exam": "s343",
+   "images": 10581,
+   "esophagus": 9,
+   "correct_conservative": 9796,
+   "correct_merged": 9805
+  },
+  {
+   "exam": "s344",
+   "images": 13896,
+   "esophagus": 9,
+   "correct_conservative": 13885,
+   "correct_merged": 13894
+  },
+  {
+   "exam": "s345",
+   "images": 16435,
+   "esophagus": 13,
+   "correct_conservative": 16040,
+   "correct_merged": 16053
+  },
+  {
+   "exam": "s346",
+   "images": 7351,
+   "esophagus": 5,
+   "correct_conservative": 6831,
+   "correct_merged": 6836
+  },
+  {
+   "exam": "s347",
+   "images": 18890,
+   "esophagus": 8,
+   "correct_conservative": 18744,
+   "correct_merged": 18752
+  },
+  {
+   "exam": "s348",
+   "images": 9902,
+   "esophagus": 21,
+   "correct_conservative": 9874,
+   "correct_merged": 9895
+  },
+  {
+   "exam": "s349",
+   "images": 6860,
+   "esophagus": 21,
+   "correct_conservative": 5931,
+   "correct_merged": 5952
+  },
+  {
+   "exam": "s350",
+   "images": 14437,
+   "esophagus": 11,
+   "correct_conservative": 14419,
+   "correct_merged": 14430
+  },
+  {
+   "exam": "s351",
+   "images": 8773,
+   "esophagus": 3,
+   "correct_conservative": 8672,
+   "correct_merged": 8675
+  },
+  {
+   "exam": "s352",
+   "images": 17315,
+   "esophagus": 40,
+   "correct_conservative": 17271,
+   "correct_merged": 17311
+  },
+  {
+   "exam": "s353",
+   "images": 31441,
+   "esophagus": 22,
+   "correct_conservative": 31388,
+   "correct_merged": 31410
+  },
+  {
+   "exam": "s354",
+   "images": 9084,
+   "esophagus": 1,
+   "correct_conservative": 8976,
+   "correct_merged": 8977
+  },
+  {
+   "exam": "s355",
+   "images": 6150,
+   "esophagus": 17,
+   "correct_conservative": 6132,
+   "correct_merged": 6149
+  },
+  {
+   "exam": "s356",
+   "images": 10811,
+   "esophagus": 6,
+   "correct_conservative": 10788,
+   "correct_merged": 10794
+  },
+  {
+   "exam": "s357",
+   "images": 17002,
+   "esophagus": 1,
+   "correct_conservative": 16993,
+   "correct_merged": 16994
+  },
+  {
+   "exam": "s358",
+   "images": 7212,
+   "esophagus": 20,
+   "correct_conservative": 7189,
+   "correct_merged": 7209
+  },
+  {
+   "exam": "s359",
+   "images": 4292,
+   "esophagus": 10,
+   "correct_conservative": 4273,
+   "correct_merged": 4283
+  },
+  {
+   "exam": "s360",
+   "images": 7064,
+   "esophagus": 12,
+   "correct_conservative": 7007,
+   "correct_merged": 7019
+  },
+  {
+   "exam": "s361",
+   "images": 5060,
+   "esophagus": 1,
+   "correct_conservative": 5059,
+   "correct_merged": 5060
+  },
+  {
+   "exam": "s362",
+   "images": 6566,
+   "esophagus": 1,
+   "correct_conservative": 6497,
+   "correct_merged": 6498
+  },
+  {
+   "exam": "s363",
+   "images": 8483,
+   "esophagus": 4,
+   "correct_conservative": 8452,
+   "correct_merged": 8456
+  },
+  {
+   "exam": "s364",
+   "images": 6488,
+   "esophagus": 14,
+   "correct_conservative": 6150,
+   "correct_merged": 6164
+  },
+  {
+   "exam": "s365",
+   "images": 8176,
+   "esophagus": 36,
+   "correct_conservative": 8137,
+   "correct_merged": 8173
+  },
+  {
+   "exam": "s366",
+   "images": 9753,
+   "esophagus": 66,
+   "correct_conservative": 9673,
+   "correct_merged": 9739
+  },
+  {
+   "exam": "s367",
+   "images": 6363,
+   "esophagus": 6,
+   "correct_conservative": 6272,
+   "correct_merged": 6278
+  },
+  {
+   "exam": "s368",
+   "images": 15743,
+   "esophagus": 23,
+   "correct_conservative": 14994,
+   "correct_merged": 15017
+  },
+  {
+   "exam": "s369",
+   "images": 15439,
+   "esophagus": 37,
+   "correct_conservative": 15331,
+   "correct_merged": 15368
+  },
+  {
+   "exam": "s370",
+   "images": 8792,
+   "esophagus": 3,
+   "correct_conservative": 8789,
+   "correct_merged": 8792
+  },
+  {
+   "exam": "s371",
+   "images": 21471,
+   "esophagus": 71,
+   "correct_conservative": 21279,
+   "correct_merged": 21350
+  },
+  {
+   "exam": "s372",
+   "images": 10537,
+   "esophagus": 4,
+   "correct_conservative": 10528,
+   "correct_merged": 10532
+  },
+  {
+   "exam": "s373",
+   "images": 8886,
+   "esophagus": 16,
+   "correct_conservative": 8822,
+   "correct_merged": 8838
+  },
+  {
+   "exam": "s374",
+   "images": 8513,
+   "esophagus": 7,
+   "correct_conservative": 8467,
+   "correct_merged": 8474
+  },
+  {
+   "exam": "s375",
+   "images": 7696,
+   "esophagus": 8,
+   "correct_conservative": 7279,
+   "correct_merged": 7287
+  },
+  {
+   "exam": "s001",
+   "images": 13494,
+   "esophagus": 9,
+   "correct_conservative": 13481,
+   "correct_merged": 13490
+  },
+  {
+   "exam": "s002",
+   "images": 8802,
+   "esophagus": 1,
+   "correct_conservative": 8800,
+   "correct_merged": 8801
+  },
+  {
+   "exam": "s003",
+   "images": 11245,
+   "esophagus": 1,
+   "correct_conservative": 10775,
+   "correct_merged": 10776
+  },
+  {
+   "exam": "s004",
+   "images": 13032,
+   "esophagus": 2,
+   "correct_conservative": 13008,
+   "correct_merged": 13010
+  },
+  {
+   "exam": "s005",
+   "images": 11132,
+   "esophagus": 17,
+   "correct_conservative": 11100,
+   "correct_merged": 11117
+  },
+  {
+   "exam": "s006",
+   "images": 7592,
+   "esophagus": 1,
+   "correct_conservative": 7590,
+   "correct_merged": 7591
+  },
+  {
+   "exam": "s007",
+   "images": 8877,
+   "esophagus": 12,
+   "correct_conservative": 8860,
+   "correct_merged": 8872
+  },
+  {
+   "exam": "s008",
+   "images": 9224,
+   "esophagus": 13,
+   "correct_conservative": 7264,
+   "correct_merged": 7277
+  },
+  {
+   "exam": "s009",
+   "images": 22813,
+   "esophagus": 21,
+   "correct_conservative": 22737,
+   "correct_merged": 22758
+  },
+  {
+   "exam": "s010",
+   "images": 13635,
+   "esophagus": 218,
+   "correct_conservative": 13304,
+   "correct_merged": 13522
+  },
+  {
+   "exam": "s011",
+   "images": 12777,
+   "esophagus": 11,
+   "correct_conservative": 12673,
+   "correct_merged": 12684
+  },
+  {
+   "exam": "s012",
+   "images": 12512,
+   "esophagus": 14,
+   "correct_conservative": 12497,
+   "correct_merged": 12511
+  },
+  {
+   "exam": "s013",
+   "images": 15261,
+   "esophagus": 30,
+   "correct_conservative": 12330,
+   "correct_merged": 12360
+  },
+  {
+   "exam": "s014",
+   "images": 9620,
+   "esophagus": 9,
+   "correct_conservative": 9608,
+   "correct_merged": 9617
+  },
+  {
+   "exam": "s015",
+   "images": 13874,
+   "esophagus": 12,
+   "correct_conservative": 13839,
+   "correct_merged": 13851
+  },
+  {
+   "exam": "s016",
+   "images": 6361,
+   "esophagus": 2,
+   "correct_conservative": 6272,
+   "correct_merged": 6274
+  },
+  {
+   "exam": "s017",
+   "images": 11207,
+   "esophagus": 7,
+   "correct_conservative": 11196,
+   "correct_merged": 11203
+  },
+  {
+   "exam": "s018",
+   "images": 12709,
+   "esophagus": 8,
+   "correct_conservative": 12666,
+   "correct_merged": 12674
+  },
+  {
+   "exam": "s019",
+   "images": 11787,
+   "esophagus": 23,
+   "correct_conservative": 11435,
+   "correct_merged": 11458
+  },
+  {
+   "exam": "s020",
+   "images": 16135,
+   "esophagus": 10,
+   "correct_conservative": 15594,
+   "correct_merged": 15604
+  },
+  {
+   "exam": "s021",
+   "images": 10491,
+   "esophagus": 15,
+   "correct_conservative": 6742,
+   "correct_merged": 6757
+  },
+  {
+   "exam": "s022",
+   "images": 11842,
+   "esophagus": 53,
+   "correct_conservative": 11789,
+   "correct_merged": 11842
+  },
+  {
+   "exam": "s023",
+   "images": 5559,
+   "esophagus": 14,
+   "correct_conservative": 3361,
+   "correct_merged": 3375
+  },
+  {
+   "exam": "s024",
+   "images": 18805,
+   "esophagus": 12,
+   "correct_conservative": 18649,
+   "correct_merged": 18661
+  },
+  {
+   "exam": "s025",
+   "images": 6188,
+   "esophagus": 1,
+   "correct_conservative": 5452,
+   "correct_merged": 5453
+  },
+  {
+   "exam": "s026",
+   "images": 26562,
+   "esophagus": 10,
+   "correct_conservative": 26551,
+   "correct_merged": 26561
+  },
+  {
+   "exam": "s027",
+   "images": 12845,
+   "esophagus": 9,
+   "correct_conservative": 12776,
+   "correct_merged": 12785
+  },
+  {
+   "exam": "s028",
+   "images": 11251,
+   "esophagus": 6,
+   "correct_conservative": 11185,
+   "correct_merged": 11191
+  },
+  {
+   "exam": "s029",
+   "images": 14088,
+   "esophagus": 11,
+   "correct_conservative": 14068,
+   "correct_merged": 14079
+  },
+  {
+   "exam": "s030",
+   "images": 7611,
+   "esophagus": 26,
+   "correct_conservative": 7583,
+   "correct_merged": 7609
+  },
+  {
+   "exam": "s031",
+   "images": 15623,
+   "esophagus": 9,
+   "correct_conservative": 15614,
+   "correct_merged": 15623
+  },
+  {
+   "exam": "s032",
+   "images": 11222,
+   "esophagus": 11,
+   "correct_conservative": 11105,
+   "correct_merged": 11116
+  },
+  {
+   "exam": "s033",
+   "images": 9642,
+   "esophagus": 1,
+   "correct_conservative": 9604,
+   "correct_merged": 9605
+  },
+  {
+   "exam": "s034",
+   "images": 12283,
+   "esophagus": 1,
+   "correct_conservative": 12269,
+   "correct_merged": 12270
+  },
+  {
+   "exam": "s035",
+   "images": 8420,
+   "esophagus": 9,
+   "correct_conservative": 7699,
+   "correct_merged": 7708
+  },
+  {
+   "exam": "s036",
+   "images": 12890,
+   "esophagus": 23,
+   "correct_conservative": 12674,
+   "correct_merged": 12697
+  },
+  {
+   "exam": "s037",
+   "images": 8468,
+   "esophagus": 93,
+   "correct_conservative": 8359,
+   "correct_merged": 8452
+  },
+  {
+   "exam": "s038",
+   "images": 13299,
+   "esophagus": 3,
+   "correct_conservative": 13233,
+   "correct_merged": 13236
+  },
+  {
+   "exam": "s039",
+   "images": 14864,
+   "esophagus": 37,
+   "correct_conservative": 14524,
+   "correct_merged": 14561
+  },
+  {
+   "exam": "s040",
+   "images": 21715,
+   "esophagus": 35,
+   "correct_conservative": 21618,
+   "correct_merged": 21653
+  },
+  {
+   "exam": "s041",
+   "images": 6326,
+   "esophagus": 21,
+   "correct_conservative": 6265,
+   "correct_merged": 6286
+  },
+  {
+   "exam": "s042",
+   "images": 14462,
+   "esophagus": 17,
+   "correct_conservative": 14431,
+   "correct_merged": 14448
+  },
+  {
+   "exam": "s043",
+   "images": 11474,
+   "esophagus": 7,
+   "correct_conservative": 11247,
+   "correct_merged": 11254
+  },
+  {
+   "exam": "s044",
+   "images": 12955,
+   "esophagus": 3,
+   "correct_conservative": 12846,
+   "correct_merged": 12849
+  },
+  {
+   "exam": "s045",
+   "images": 9440,
+   "esophagus": 2,
+   "correct_conservative": 9425,
+   "correct_merged": 9427
+  },
+  {
+   "exam": "s046",
+   "images": 17698,
+   "esophagus": 16,
+   "correct_conservative": 17677,
+   "correct_merged": 17693
+  },
+  {
+   "exam": "s047",
+   "images": 10800,
+   "esophagus": 40,
+   "correct_conservative": 10758,
+   "correct_merged": 10798
+  },
+  {
+   "exam": "s048",
+   "images": 24915,
+   "esophagus": 26,
+   "correct_conservative": 24887,
+   "correct_merged": 24913
+  },
+  {
+   "exam": "s049",
+   "images": 15011,
+   "esophagus": 14,
+   "correct_conservative": 10569,
+   "correct_merged": 10583
+  },
+  {
+   "exam": "s050",
+   "images": 8705,
+   "esophagus": 3,
+   "correct_conservative": 8700,
+   "correct_merged": 8703
+  },
+  {
+   "exam": "s051",
+   "images": 12717,
+   "esophagus": 65,
+   "correct_conservative": 12094,
+   "correct_merged": 12159
+  },
+  {
+   "exam": "s052",
+   "images": 16251,
+   "esophagus": 13,
+   "correct_conservative": 16032,
+   "correct_merged": 16045
+  },
+  {
+   "exam": "s053",
+   "images": 7584,
+   "esophagus": 93,
+   "correct_conservative": 7480,
+   "correct_merged": 7573
+  },
+  {
+   "exam": "s054",
+   "images": 14603,
+   "esophagus": 15,
+   "correct_conservative": 14480,
+   "correct_merged": 14495
+  },
+  {
+   "exam": "s055",
+   "images": 9001,
+   "esophagus": 19,
+   "correct_conservative": 8980,
+   "correct_merged": 8999
+  },
+  {
+   "exam": "s056",
+   "images": 7238,
+   "esophagus": 13,
+   "correct_conservative": 7094,
+   "correct_merged": 7107
+  },
+  {
+   "exam": "s057",
+   "images": 13806,
+   "esophagus": 1,
+   "correct_conservative": 13662,
+   "correct_merged": 13663
+  },
+  {
+   "exam": "s058",
+   "images": 8142,
+   "esophagus": 9,
+   "correct_conservative": 8069,
+   "correct_merged": 8078
+  },
+  {
+   "exam": "s059",
+   "images": 6866,
+   "esophagus": 24,
+   "correct_conservative": 6820,
+   "correct_merged": 6844
+  },
+  {
+   "exam": "s060",
+   "images": 9032,
+   "esophagus": 7,
+   "correct_conservative": 9022,
+   "correct_merged": 9029
+  },
+  {
+   "exam": "s061",
+   "images": 31271,
+   "esophagus": 39,
+   "correct_conservative": 30743,
+   "correct_merged": 30782
+  },
+  {
+   "exam": "s062",
+   "images": 16512,
+   "esophagus": 4,
+   "correct_conservative": 16506,
+   "correct_merged": 16510
+  },
+  {
+   "exam": "s063",
+   "images": 5234,
+   "esophagus": 19,
+   "correct_conservative": 5188,
+   "correct_merged": 5207
+  },
+  {
+   "exam": "s064",
+   "images": 12203,
+   "esophagus": 11,
+   "correct_conservative": 12189,
+   "correct_merged": 12200
+  },
+  {
+   "exam": "s065",
+   "images": 17548,
+   "esophagus": 27,
+   "correct_conservative": 17518,
+   "correct_merged": 17545
+  },
+  {
+   "exam": "s066",
+   "images": 14487,
+   "esophagus": 16,
+   "correct_conservative": 14218,
+   "correct_merged": 14234
+  },
+  {
+   "exam": "s067",
+   "images": 11366,
+   "esophagus": 106,
+   "correct_conservative": 11248,
+   "correct_merged": 11354
+  },
+  {
+   "exam": "s068",
+   "images": 8837,
+   "esophagus": 27,
+   "correct_conservative": 8769,
+   "correct_merged": 8796
+  },
+  {
+   "exam": "s069",
+   "images": 21566,
+   "esophagus": 19,
+   "correct_conservative": 21545,
+   "correct_merged": 21564
+  },
+  {
+   "exam": "s070",
+   "images": 18015,
+   "esophagus": 14,
+   "correct_conservative": 17998,
+   "correct_merged": 18012
+  },
+  {
+   "exam": "s071",
+   "images": 9139,
+   "esophagus": 30,
+   "correct_conservative": 9108,
+   "correct_merged": 9138
+  },
+  {
+   "exam": "s072",
+   "images": 8389,
+   "esophagus": 11,
+   "correct_conservative": 8374,
+   "correct_merged": 8385
+  },
+  {
+   "exam": "s073",
+   "images": 11512,
+   "esophagus": 20,
+   "correct_conservative": 11492,
+   "correct_merged": 11512
+  },
+  {
+   "exam": "s074",
+   "images": 14192,
+   "esophagus": 10,
+   "correct_conservative": 12791,
+   "correct_merged": 12801
+  },
+  {
+   "exam": "s075",
+   "images": 15521,
+   "esophagus": 27,
+   "correct_conservative": 15487,
+   "correct_merged": 15514
+  },
+  {
+   "exam": "s076",
+   "images": 24953,
+   "esophagus": 17,
+   "correct_conservative": 24492,
+   "correct_merged": 24509
+  },
+  {
+   "exam": "s077",
+   "images": 9935,
+   "esophagus": 12,
+   "correct_conservative": 9922,
+   "correct_merged": 9934
+  },
+  {
+   "exam": "s078",
+   "images": 20065,
+   "esophagus": 11,
+   "correct_conservative": 19978,
+   "correct_merged": 19989
+  },
+  {
+   "exam": "s079",
+   "images": 9076,
+   "esophagus": 4,
+   "correct_conservative": 9054,
+   "correct_merged": 9058
+  },
+  {
+   "exam": "s080",
+   "images": 8885,
+   "esophagus": 6,
+   "correct_conservative": 7893,
+   "correct_merged": 7899
+  },
+  {
+   "exam": "s081",
+   "images": 35334,
+   "esophagus": 99,
+   "correct_conservative": 33149,
+   "correct_merged": 33248
+  },
+  {
+   "exam": "s082",
+   "images": 7188,
+   "esophagus": 21,
+   "correct_conservative": 6953,
+   "correct_merged": 6974
+  },
+  {
+   "exam": "s083",
+   "images": 11125,
+   "esophagus": 18,
+   "correct_conservative": 11104,
+   "correct_merged": 11122
+  },
+  {
+   "exam": "s084",
+   "images": 14567,
+   "esophagus": 4,
+   "correct_conservative": 14525,
+   "correct_merged": 14529
+  },
+  {
+   "exam": "s085",
+   "images": 12894,
+   "esophagus": 14,
+   "correct_conservative": 12830,
+   "correct_merged": 12844
+  },
+  {
+   "exam": "s086",
+   "images": 14209,
+   "esophagus": 61,
+   "correct_conservative": 14109,
+   "correct_merged": 14170
+  },
+  {
+   "exam": "s087",
+   "images": 10092,
+   "esophagus": 14,
+   "correct_conservative": 10078,
+   "correct_merged": 10092
+  },
+  {
+   "exam": "s088",
+   "images": 14607,
+   "esophagus": 38,
+   "correct_conservative": 14536,
+   "correct_merged": 14574
+  },
+  {
+   "exam": "s089",
+   "images": 11726,
+   "esophagus": 8,
+   "correct_conservative": 11715,
+   "correct_merged": 11723
+  },
+  {
+   "exam": "s090",
+   "images": 11324,
+   "esophagus": 1,
+   "correct_conservative": 11318,
+   "correct_merged": 11319
+  },
+  {
+   "exam": "s091",
+   "images": 9600,
+   "esophagus": 11,
+   "correct_conservative": 9253,
+   "correct_merged": 9264
+  },
+  {
+   "exam": "s092",
+   "images": 9170,
+   "esophagus": 32,
+   "correct_conservative": 9123,
+   "correct_merged": 9155
+  },
+  {
+   "exam": "s093",
+   "images": 3870,
+   "esophagus": 19,
+   "correct_conservative": 3471,
+   "correct_merged": 3490
+  },
+  {
+   "exam": "s094",
+   "images": 13918,
+   "esophagus": 18,
+   "correct_conservative": 13843,
+   "correct_merged": 13861
+  },
+  {
+   "exam": "s095",
+   "images": 10940,
+   "esophagus": 24,
+   "correct_conservative": 10878,
+   "correct_merged": 10902
+  },
+  {
+   "exam": "s096",
+   "images": 22805,
+   "esophagus": 10,
+   "correct_conservative": 22737,
+   "correct_merged": 22747
+  },
+  {
+   "exam": "s097",
+   "images": 14168,
+   "esophagus": 12,
+   "correct_conservative": 13896,
+   "correct_merged": 13908
+  },
+  {
+   "exam": "s098",
+   "images": 11094,
+   "esophagus": 5,
+   "correct_conservative": 11065,
+   "correct_merged": 11070
+  },
+  {
+   "exam": "s099",
+   "images": 17287,
+   "esophagus": 13,
+   "correct_conservative": 17239,
+   "correct_merged": 17252
+  },
+  {
+   "exam": "s100",
+   "images": 29212,
+   "esophagus": 116,
+   "correct_conservative": 27393,
+   "correct_merged": 27509
+  },
+  {
+   "exam": "s151",
+   "images": 11847,
+   "esophagus": 4,
+   "correct_conservative": 11815,
+   "correct_merged": 11819
+  },
+  {
+   "exam": "s152",
+   "images": 8271,
+   "esophagus": 19,
+   "correct_conservative": 8228,
+   "correct_merged": 8247
+  },
+  {
+   "exam": "s153",
+   "images": 8664,
+   "esophagus": 16,
+   "correct_conservative": 8438,
+   "correct_merged": 8454
+  },
+  {
+   "exam": "s154",
+   "images": 12130,
+   "esophagus": 10,
+   "correct_conservative": 12118,
+   "correct_merged": 12128
+  },
+  {
+   "exam": "s155",
+   "images": 8573,
+   "esophagus": 16,
+   "correct_conservative": 8552,
+   "correct_merged": 8568
+  },
+  {
+   "exam": "s156",
+   "images": 8093,
+   "esophagus": 3,
+   "correct_conservative": 8082,
+   "correct_merged": 8085
+  },
+  {
+   "exam": "s157",
+   "images": 14284,
+   "esophagus": 6,
+   "correct_conservative": 14273,
+   "correct_merged": 14279
+  },
+  {
+   "exam": "s158",
+   "images": 7249,
+   "esophagus": 10,
+   "correct_conservative": 7231,
+   "correct_merged": 7241
+  },
+  {
+   "exam": "s159",
+   "images": 10679,
+   "esophagus": 3,
+   "correct_conservative": 10631,
+   "correct_merged": 10634
+  },
+  {
+   "exam": "s160",
+   "images": 7793,
+   "esophagus": 3,
+   "correct_conservative": 7700,
+   "correct_merged": 7703
+  },
+  {
+   "exam": "s161",
+   "images": 19335,
+   "esophagus": 2,
+   "correct_conservative": 19324,
+   "correct_merged": 19326
+  },
+  {
+   "exam": "s162",
+   "images": 15943,
+   "esophagus": 19,
+   "correct_conservative": 15089,
+   "correct_merged": 15108
+  },
+  {
+   "exam": "s163",
+   "images": 10672,
+   "esophagus": 4,
+   "correct_conservative": 10583,
+   "correct_merged": 10587
+  },
+  {
+   "exam": "s164",
+   "images": 15862,
+   "esophagus": 1,
+   "correct_conservative": 15828,
+   "correct_merged": 15829
+  },
+  {
+   "exam": "s165",
+   "images": 6421,
+   "esophagus": 1,
+   "correct_conservative": 6313,
+   "correct_merged": 6314
+  },
+  {
+   "exam": "s166",
+   "images": 3601,
+   "esophagus": 9,
+   "correct_conservative": 1199,
+   "correct_merged": 1208
+  },
+  {
+   "exam": "s167",
+   "images": 7502,
+   "esophagus": 10,
+   "correct_conservative": 7476,
+   "correct_merged": 7486
+  },
+  {
+   "exam": "s168",
+   "images": 9963,
+   "esophagus": 10,
+   "correct_conservative": 9941,
+   "correct_merged": 9951
+  },
+  {
+   "exam": "s169",
+   "images": 14182,
+   "esophagus": 6,
+   "correct_conservative": 14125,
+   "correct_merged": 14131
+  },
+  {
+   "exam": "s170",
+   "images": 24451,
+   "esophagus": 392,
+   "correct_conservative": 24047,
+   "correct_merged": 24439
+  },
+  {
+   "exam": "s171",
+   "images": 24822,
+   "esophagus": 113,
+   "correct_conservative": 24241,
+   "correct_merged": 24354
+  },
+  {
+   "exam": "s172",
+   "images": 7252,
+   "esophagus": 54,
+   "correct_conservative": 7177,
+   "correct_merged": 7231
+  },
+  {
+   "exam": "s173",
+   "images": 15667,
+   "esophagus": 11,
+   "correct_conservative": 15365,
+   "correct_merged": 15376
+  },
+  {
+   "exam": "s174",
+   "images": 13022,
+   "esophagus": 2,
+   "correct_conservative": 13006,
+   "correct_merged": 13008
+  },
+  {
+   "exam": "s175",
+   "images": 5438,
+   "esophagus": 21,
+   "correct_conservative": 5415,
+   "correct_merged": 5436
+  },
+  {
+   "exam": "s176",
+   "images": 15177,
+   "esophagus": 19,
+   "correct_conservative": 15044,
+   "correct_merged": 15063
+  },
+  {
+   "exam": "s177",
+   "images": 15665,
+   "esophagus": 1,
+   "correct_conservative": 15636,
+   "correct_merged": 15637
+  },
+  {
+   "exam": "s178",
+   "images": 7322,
+   "esophagus": 15,
+   "correct_conservative": 7273,
+   "correct_merged": 7288
+  },
+  {
+   "exam": "s179",
+   "images": 7359,
+   "esophagus": 13,
+   "correct_conservative": 7341,
+   "correct_merged": 7354
+  },
+  {
+   "exam": "s180",
+   "images": 13983,
+   "esophagus": 2,
+   "correct_conservative": 13919,
+   "correct_merged": 13921
+  },
+  {
+   "exam": "s181",
+   "images": 4508,
+   "esophagus": 7,
+   "correct_conservative": 4439,
+   "correct_merged": 4446
+  },
+  {
+   "exam": "s182",
+   "images": 11091,
+   "esophagus": 7,
+   "correct_conservative": 11070,
+   "correct_merged": 11077
+  },
+  {
+   "exam": "s183",
+   "images": 8360,
+   "esophagus": 14,
+   "correct_conservative": 8344,
+   "correct_merged": 8358
+  },
+  {
+   "exam": "s184",
+   "images": 22190,
+   "esophagus": 44,
+   "correct_conservative": 22052,
+   "correct_merged": 22096
+  },
+  {
+   "exam": "s185",
+   "images": 16386,
+   "esophagus": 15,
+   "correct_conservative": 16367,
+   "correct_merged": 16382
+  },
+  {
+   "exam": "s186",
+   "images": 11344,
+   "esophagus": 23,
+   "correct_conservative": 11277,
+   "correct_merged": 11300
+  },
+  {
+   "exam": "s187",
+   "images": 14291,
+   "esophagus": 13,
+   "correct_conservative": 14239,
+   "correct_merged": 14252
+  },
+  {
+   "exam": "s188",
+   "images": 4822,
+   "esophagus": 226,
+   "correct_conservative": 4445,
+   "correct_merged": 4671
+  },
+  {
+   "exam": "s189",
+   "images": 7144,
+   "esophagus": 71,
+   "correct_conservative": 7051,
+   "correct_merged": 7122
+  },
+  {
+   "exam": "s190",
+   "images": 24060,
+   "esophagus": 40,
+   "correct_conservative": 24013,
+   "correct_merged": 24053
+  },
+  {
+   "exam": "s191",
+   "images": 27996,
+   "esophagus": 16,
+   "correct_conservative": 14178,
+   "correct_merged": 14194
+  },
+  {
+   "exam": "s192",
+   "images": 8383,
+   "esophagus": 1,
+   "correct_conservative": 8369,
+   "correct_merged": 8370
+  },
+  {
+   "exam": "s193",
+   "images": 7148,
+   "esophagus": 5,
+   "correct_conservative": 423,
+   "correct_merged": 426
+  },
+  {
+   "exam": "s194",
+   "images": 13008,
+   "esophagus": 2,
+   "correct_conservative": 12919,
+   "correct_merged": 12921
+  },
+  {
+   "exam": "s195",
+   "images": 7863,
+   "esophagus": 29,
+   "correct_conservative": 7816,
+   "correct_merged": 7845
+  },
+  {
+   "exam": "s196",
+   "images": 14727,
+   "esophagus": 13,
+   "correct_conservative": 14714,
+   "correct_merged": 14727
+  },
+  {
+   "exam": "s197",
+   "images": 12575,
+   "esophagus": 2,
+   "correct_conservative": 12560,
+   "correct_merged": 12562
+  },
+  {
+   "exam": "s198",
+   "images": 23691,
+   "esophagus": 185,
+   "correct_conservative": 22877,
+   "correct_merged": 23062
+  },
+  {
+   "exam": "s199",
+   "images": 15746,
+   "esophagus": 21,
+   "correct_conservative": 15690,
+   "correct_merged": 15711
+  },
+  {
+   "exam": "s200",
+   "images": 11319,
+   "esophagus": 1,
+   "correct_conservative": 11278,
+   "correct_merged": 11279
+  },
+  {
+   "exam": "s201",
+   "images": 24317,
+   "esophagus": 11,
+   "correct_conservative": 24120,
+   "correct_merged": 24131
+  },
+  {
+   "exam": "s202",
+   "images": 22111,
+   "esophagus": 10,
+   "correct_conservative": 18816,
+   "correct_merged": 18826
+  },
+  {
+   "exam": "s203",
+   "images": 17253,
+   "esophagus": 16,
+   "correct_conservative": 17145,
+   "correct_merged": 17161
+  },
+  {
+   "exam": "s204",
+   "images": 21261,
+   "esophagus": 20,
+   "correct_conservative": 21241,
+   "correct_merged": 21261
+  },
+  {
+   "exam": "s205",
+   "images": 13186,
+   "esophagus": 16,
+   "correct_conservative": 13107,
+   "correct_merged": 13123
+  },
+  {
+   "exam": "s206",
+   "images": 11912,
+   "esophagus": 24,
+   "correct_conservative": 11681,
+   "correct_merged": 11705
+  },
+  {
+   "exam": "s207",
+   "images": 10144,
+   "esophagus": 15,
+   "correct_conservative": 10121,
+   "correct_merged": 10136
+  },
+  {
+   "exam": "s208",
+   "images": 14684,
+   "esophagus": 11,
+   "correct_conservative": 14636,
+   "correct_merged": 14647
+  },
+  {
+   "exam": "s209",
+   "images": 13898,
+   "esophagus": 13,
+   "correct_conservative": 13820,
+   "correct_merged": 13833
+  },
+  {
+   "exam": "s210",
+   "images": 17889,
+   "esophagus": 17,
+   "correct_conservative": 17791,
+   "correct_merged": 17808
+  },
+  {
+   "exam": "s211",
+   "images": 16638,
+   "esophagus": 2,
+   "correct_conservative": 16636,
+   "correct_merged": 16638
+  },
+  {
+   "exam": "s212",
+   "images": 9704,
+   "esophagus": 12,
+   "correct_conservative": 9672,
+   "correct_merged": 9684
+  },
+  {
+   "exam": "s213",
+   "images": 7918,
+   "esophagus": 5,
+   "correct_conservative": 7912,
+   "correct_merged": 7917
+  },
+  {
+   "exam": "s214",
+   "images": 9397,
+   "esophagus": 18,
+   "correct_conservative": 9363,
+   "correct_merged": 9381
+  },
+  {
+   "exam": "s215",
+   "images": 5586,
+   "esophagus": 17,
+   "correct_conservative": 5478,
+   "correct_merged": 5495
+  },
+  {
+   "exam": "s216",
+   "images": 10013,
+   "esophagus": 18,
+   "correct_conservative": 8986,
+   "correct_merged": 9004
+  },
+  {
+   "exam": "s217",
+   "images": 14357,
+   "esophagus": 32,
+   "correct_conservative": 14324,
+   "correct_merged": 14356
+  },
+  {
+   "exam": "s218",
+   "images": 17319,
+   "esophagus": 9,
+   "correct_conservative": 17203,
+   "correct_merged": 17212
+  },
+  {
+   "exam": "s219",
+   "images": 19754,
+   "esophagus": 16,
+   "correct_conservative": 19738,
+   "correct_merged": 19754
+  },
+  {
+   "exam": "s220",
+   "images": 9793,
+   "esophagus": 133,
+   "correct_conservative": 9440,
+   "correct_merged": 9573
+  },
+  {
+   "exam": "s221",
+   "images": 18376,
+   "esophagus": 3,
+   "correct_conservative": 17744,
+   "correct_merged": 17747
+  },
+  {
+   "exam": "s222",
+   "images": 20462,
+   "esophagus": 1,
+   "correct_conservative": 20408,
+   "correct_merged": 20409
+  },
+  {
+   "exam": "s223",
+   "images": 9338,
+   "esophagus": 3,
+   "correct_conservative": 9333,
+   "correct_merged": 9336
+  },
+  {
+   "exam": "s224",
+   "images": 10703,
+   "esophagus": 31,
+   "correct_conservative": 10644,
+   "correct_merged": 10675
+  },
+  {
+   "exam": "s225",
+   "images": 7910,
+   "esophagus": 11,
+   "correct_conservative": 7502,
+   "correct_merged": 7513
+  },
+  {
+   "exam": "s226",
+   "images": 13500,
+   "esophagus": 5,
+   "correct_conservative": 13387,
+   "correct_merged": 13392
+  },
+  {
+   "exam": "s227",
+   "images": 6022,
+   "esophagus": 13,
+   "correct_conservative": 5929,
+   "correct_merged": 5942
+  },
+  {
+   "exam": "s228",
+   "images": 11078,
+   "esophagus": 62,
+   "correct_conservative": 10887,
+   "correct_merged": 10949
+  },
+  {
+   "exam": "s229",
+   "images": 23942,
+   "esophagus": 5,
+   "correct_conservative": 23799,
+   "correct_merged": 23804
+  },
+  {
+   "exam": "s230",
+   "images": 7757,
+   "esophagus": 15,
+   "correct_conservative": 7741,
+   "correct_merged": 7756
+  },
+  {
+   "exam": "s231",
+   "images": 10440,
+   "esophagus": 10,
+   "correct_conservative": 10430,
+   "correct_merged": 10440
+  },
+  {
+   "exam": "s232",
+   "images": 9872,
+   "esophagus": 2,
+   "correct_conservative": 9811,
+   "correct_merged": 9813
+  },
+  {
+   "exam": "s233",
+   "images": 12319,
+   "esophagus": 3,
+   "correct_conservative": 12316,
+   "correct_merged": 12319
+  },
+  {
+   "exam": "s234",
+   "images": 26898,
+   "esophagus": 24,
+   "correct_conservative": 26872,
+   "correct_merged": 26896
+  },
+  {
+   "exam": "s235",
+   "images": 5923,
+   "esophagus": 14,
+   "correct_conservative": 5909,
+   "correct_merged": 5923
+  },
+  {
+   "exam": "s236",
+   "images": 7729,
+   "esophagus": 10,
+   "correct_conservative": 7700,
+   "correct_merged": 7710
+  },
+  {
+   "exam": "s237",
+   "images": 10381,
+   "esophagus": 5,
+   "correct_conservative": 10339,
+   "correct_merged": 10344
+  },
+  {
+   "exam": "s238",
+   "images": 8709,
+   "esophagus": 35,
+   "correct_conservative": 8639,
+   "correct_merged": 8674
+  },
+  {
+   "exam": "s239",
+   "images": 13414,
+   "esophagus": 7,
+   "correct_conservative": 13263,
+   "correct_merged": 13270
+  },
+  {
+   "exam": "s240",
+   "images": 11710,
+   "esophagus": 16,
+   "correct_conservative": 10965,
+   "correct_merged": 10981
+  },
+  {
+   "exam": "s241",
+   "images": 11161,
+   "esophagus": 18,
+   "correct_conservative": 11139,
+   "correct_merged": 11157
+  },
+  {
+   "exam": "s242",
+   "images": 11814,
+   "esophagus": 21,
+   "correct_conservative": 11770,
+   "correct_merged": 11791
+  },
+  {
+   "exam": "s243",
+   "images": 11458,
+   "esophagus": 9,
+   "correct_conservative": 11441,
+   "correct_merged": 11450
+  },
+  {
+   "exam": "s244",
+   "images": 15303,
+   "esophagus": 23,
+   "correct_conservative": 12420,
+   "correct_merged": 12443
+  },
+  {
+   "exam": "s245",
+   "images": 21674,
+   "esophagus": 10,
+   "correct_conservative": 21594,
+   "correct_merged": 21604
+  },
+  {
+   "exam": "s246",
+   "images": 7969,
+   "esophagus": 13,
+   "correct_conservative": 7890,
+   "correct_merged": 7903
+  },
+  {
+   "exam": "s247",
+   "images": 14842,
+   "esophagus": 5,
+   "correct_conservative": 14835,
+   "correct_merged": 14840
+  },
+  {
+   "exam": "s248",
+   "images": 37555,
+   "esophagus": 27,
+   "correct_conservative": 37518,
+   "correct_merged": 37545
+  },
+  {
+   "exam": "s249",
+   "images": 7585,
+   "esophagus": 3,
+   "correct_conservative": 7475,
+   "correct_merged": 7478
+  },
+  {
+   "exam": "s250",
+   "images": 14195,
+   "esophagus": 11,
+   "correct_conservative": 14177,
+   "correct_merged": 14188
+  },
+  {
+   "exam": "s251",
+   "images": 10342,
+   "esophagus": 18,
+   "correct_conservative": 10290,
+   "correct_merged": 10308
+  },
+  {
+   "exam": "s252",
+   "images": 13350,
+   "esophagus": 111,
+   "correct_conservative": 13193,
+   "correct_merged": 13304
+  },
+  {
+   "exam": "s253",
+   "images": 12915,
+   "esophagus": 19,
+   "correct_conservative": 12815,
+   "correct_merged": 12834
+  },
+  {
+   "exam": "s254",
+   "images": 5370,
+   "esophagus": 7,
+   "correct_conservative": 5363,
+   "correct_merged": 5370
+  },
+  {
+   "exam": "s255",
+   "images": 9655,
+   "esophagus": 7,
+   "correct_conservative": 9564,
+   "correct_merged": 9571
+  },
+  {
+   "exam": "s256",
+   "images": 12001,
+   "esophagus": 18,
+   "correct_conservative": 11983,
+   "correct_merged": 12001
+  },
+  {
+   "exam": "s257",
+   "images": 9990,
+   "esophagus": 25,
+   "correct_conservative": 9737,
+   "correct_merged": 9762
+  },
+  {
+   "exam": "s258",
+   "images": 10322,
+   "esophagus": 23,
+   "correct_conservative": 10253,
+   "correct_merged": 10276
+  },
+  {
+   "exam": "s259",
+   "images": 13866,
+   "esophagus": 6,
+   "correct_conservative": 12600,
+   "correct_merged": 12606
+  },
+  {
+   "exam": "s260",
+   "images": 5303,
+   "esophagus": 3,
+   "correct_conservative": 5101,
+   "correct_merged": 5104
+  },
+  {
+   "exam": "s261",
+   "images": 17166,
+   "esophagus": 4,
+   "correct_conservative": 16755,
+   "correct_merged": 16759
+  },
+  {
+   "exam": "s262",
+   "images": 7472,
+   "esophagus": 5,
+   "correct_conservative": 7273,
+   "correct_merged": 7278
+  },
+  {
+   "exam": "s263",
+   "images": 16624,
+   "esophagus": 9,
+   "correct_conservative": 16527,
+   "correct_merged": 16536
+  },
+  {
+   "exam": "s264",
+   "images": 9621,
+   "esophagus": 18,
+   "correct_conservative": 9513,
+   "correct_merged": 9531
+  },
+  {
+   "exam": "s265",
+   "images": 14209,
+   "esophagus": 33,
+   "correct_conservative": 14175,
+   "correct_merged": 14208
+  },
+  {
+   "exam": "s266",
+   "images": 19061,
+   "esophagus": 9,
+   "correct_conservative": 16631,
+   "correct_merged": 16640
+  },
+  {
+   "exam": "s267",
+   "images": 13620,
+   "esophagus": 15,
+   "correct_conservative": 13577,
+   "correct_merged": 13592
+  },
+  {
+   "exam": "s268",
+   "images": 21763,
+   "esophagus": 5,
+   "correct_conservative": 21301,
+   "correct_merged": 21306
+  },
+  {
+   "exam": "s269",
+   "images": 7249,
+   "esophagus": 7,
+   "correct_conservative": 6933,
+   "correct_merged": 6940
+  },
+  {
+   "exam": "s270",
+   "images": 6739,
+   "esophagus": 9,
+   "correct_conservative": 6574,
+   "correct_merged": 6583
+  },
+  {
+   "exam": "s271",
+   "images": 5216,
+   "esophagus": 1,
+   "correct_conservative": 3830,
+   "correct_merged": 3831
+  },
+  {
+   "exam": "s272",
+   "images": 7812,
+   "esophagus": 11,
+   "correct_conservative": 7779,
+   "correct_merged": 7790
+  },
+  {
+   "exam": "s273",
+   "images": 14269,
+   "esophagus": 8,
+   "correct_conservative": 14255,
+   "correct_merged": 14263
+  },
+  {
+   "exam": "s274",
+   "images": 4759,
+   "esophagus": 1,
+   "correct_conservative": 4753,
+   "correct_merged": 4754
+  },
+  {
+   "exam": "s275",
+   "images": 13938,
+   "esophagus": 26,
+   "correct_conservative": 13883,
+   "correct_merged": 13909
+  },
+  {
+   "exam": "s276",
+   "images": 9701,
+   "esophagus": 12,
+   "correct_conservative": 9661,
+   "correct_merged": 9673
+  },
+  {
+   "exam": "s277",
+   "images": 9411,
+   "esophagus": 7,
+   "correct_conservative": 9403,
+   "correct_merged": 9410
+  },
+  {
+   "exam": "s278",
+   "images": 7916,
+   "esophagus": 10,
+   "correct_conservative": 7905,
+   "correct_merged": 7915
+  },
+  {
+   "exam": "s279",
+   "images": 10746,
+   "esophagus": 2,
+   "correct_conservative": 10712,
+   "correct_merged": 10714
+  },
+  {
+   "exam": "s281",
+   "images": 10703,
+   "esophagus": 19,
+   "correct_conservative": 10299,
+   "correct_merged": 10318
+  },
+  {
+   "exam": "s282",
+   "images": 8734,
+   "esophagus": 4,
+   "correct_conservative": 8065,
+   "correct_merged": 8069
+  },
+  {
+   "exam": "s283",
+   "images": 8044,
+   "esophagus": 5,
+   "correct_conservative": 8017,
+   "correct_merged": 8022
+  },
+  {
+   "exam": "s285",
+   "images": 9069,
+   "esophagus": 41,
+   "correct_conservative": 9025,
+   "correct_merged": 9066
+  },
+  {
+   "exam": "s286",
+   "images": 8171,
+   "esophagus": 3,
+   "correct_conservative": 7536,
+   "correct_merged": 7539
+  },
+  {
+   "exam": "s287",
+   "images": 12377,
+   "esophagus": 1,
+   "correct_conservative": 12347,
+   "correct_merged": 12348
+  },
+  {
+   "exam": "s289",
+   "images": 9530,
+   "esophagus": 6,
+   "correct_conservative": 9523,
+   "correct_merged": 9529
+  },
+  {
+   "exam": "s290",
+   "images": 6695,
+   "esophagus": 12,
+   "correct_conservative": 6650,
+   "correct_merged": 6662
+  },
+  {
+   "exam": "s291",
+   "images": 12334,
+   "esophagus": 19,
+   "correct_conservative": 12233,
+   "correct_merged": 12252
+  },
+  {
+   "exam": "s292",
+   "images": 5751,
+   "esophagus": 9,
+   "correct_conservative": 5735,
+   "correct_merged": 5744
+  },
+  {
+   "exam": "s293",
+   "images": 25811,
+   "esophagus": 302,
+   "correct_conservative": 25458,
+   "correct_merged": 25760
+  },
+  {
+   "exam": "s294",
+   "images": 5507,
+   "esophagus": 82,
+   "correct_conservative": 5423,
+   "correct_merged": 5505
+  },
+  {
+   "exam": "s295",
+   "images": 29254,
+   "esophagus": 12,
+   "correct_conservative": 29222,
+   "correct_merged": 29234
+  },
+  {
+   "exam": "s296",
+   "images": 10132,
+   "esophagus": 17,
+   "correct_conservative": 10110,
+   "correct_merged": 10127
+  },
+  {
+   "exam": "s297",
+   "images": 10466,
+   "esophagus": 4,
+   "correct_conservative": 10249,
+   "correct_merged": 10253
+  },
+  {
+   "exam": "s298",
+   "images": 9824,
+   "esophagus": 5,
+   "correct_conservative": 9805,
+   "correct_merged": 9810
+  },
+  {
+   "exam": "s299",
+   "images": 12148,
+   "esophagus": 297,
+   "correct_conservative": 11845,
+   "correct_merged": 12142
+  },
+  {
+   "exam": "s300",
+   "images": 7820,
+   "esophagus": 14,
+   "correct_conservative": 7634,
+   "correct_merged": 7648
+  },
+  {
+   "exam": "s301",
+   "images": 11963,
+   "esophagus": 8,
+   "correct_conservative": 11679,
+   "correct_merged": 11687
+  },
+  {
+   "exam": "s302",
+   "images": 6608,
+   "esophagus": 20,
+   "correct_conservative": 6586,
+   "correct_merged": 6606
+  },
+  {
+   "exam": "s303",
+   "images": 10239,
+   "esophagus": 14,
+   "correct_conservative": 9597,
+   "correct_merged": 9611
+  },
+  {
+   "exam": "s304",
+   "images": 16827,
+   "esophagus": 1,
+   "correct_conservative": 16825,
+   "correct_merged": 16826
+  },
+  {
+   "exam": "s305",
+   "images": 3815,
+   "esophagus": 26,
+   "correct_conservative": 3776,
+   "correct_merged": 3802
+  },
+  {
+   "exam": "s306",
+   "images": 12652,
+   "esophagus": 6,
+   "correct_conservative": 12175,
+   "correct_merged": 12181
+  },
+  {
+   "exam": "s307",
+   "images": 11784,
+   "esophagus": 14,
+   "correct_conservative": 10895,
+   "correct_merged": 10909
+  },
+  {
+   "exam": "s308",
+   "images": 9930,
+   "esophagus": 667,
+   "correct_conservative": 9233,
+   "correct_merged": 9900
+  },
+  {
+   "exam": "s309",
+   "images": 9253,
+   "esophagus": 77,
+   "correct_conservative": 9054,
+   "correct_merged": 9131
+  },
+  {
+   "exam": "s310",
+   "images": 13736,
+   "esophagus": 13,
+   "correct_conservative": 13722,
+   "correct_merged": 13735
+  },
+  {
+   "exam": "s311",
+   "images": 5325,
+   "esophagus": 15,
+   "correct_conservative": 5255,
+   "correct_merged": 5270
+  },
+  {
+   "exam": "s312",
+   "images": 18422,
+   "esophagus": 17,
+   "correct_conservative": 18296,
+   "correct_merged": 18313
+  },
+  {
+   "exam": "s313",
+   "images": 16254,
+   "esophagus": 36,
+   "correct_conservative": 16196,
+   "correct_merged": 16232
+  },
+  {
+   "exam": "s314",
+   "images": 16161,
+   "esophagus": 9,
+   "correct_conservative": 16135,
+   "correct_merged": 16144
+  },
+  {
+   "exam": "s315",
+   "images": 19320,
+   "esophagus": 78,
+   "correct_conservative": 19232,
+   "correct_merged": 19310
+  },
+  {
+   "exam": "s316",
+   "images": 4889,
+   "esophagus": 3,
+   "correct_conservative": 4873,
+   "correct_merged": 4876
+  },
+  {
+   "exam": "s317",
+   "images": 14388,
+   "esophagus": 20,
+   "correct_conservative": 14338,
+   "correct_merged": 14358
+  },
+  {
+   "exam": "s318",
+   "images": 5305,
+   "esophagus": 15,
+   "correct_conservative": 5290,
+   "correct_merged": 5305
+  },
+  {
+   "exam": "s319",
+   "images": 16186,
+   "esophagus": 13,
+   "correct_conservative": 16158,
+   "correct_merged": 16171
+  },
+  {
+   "exam": "s320",
+   "images": 17302,
+   "esophagus": 7,
+   "correct_conservative": 17239,
+   "correct_merged": 17246
+  },
+  {
+   "exam": "s321",
+   "images": 6526,
+   "esophagus": 38,
+   "correct_conservative": 6463,
+   "correct_merged": 6501
+  },
+  {
+   "exam": "s322",
+   "images": 13632,
+   "esophagus": 27,
+   "correct_conservative": 13549,
+   "correct_merged": 13576
+  },
+  {
+   "exam": "s323",
+   "images": 12428,
+   "esophagus": 134,
+   "correct_conservative": 12275,
+   "correct_merged": 12409
+  },
+  {
+   "exam": "s324",
+   "images": 10181,
+   "esophagus": 44,
+   "correct_conservative": 9217,
+   "correct_merged": 9261
+  },
+  {
+   "exam": "s325",
+   "images": 12946,
+   "esophagus": 9,
+   "correct_conservative": 12193,
+   "correct_merged": 12202
+  },
+  {
+   "exam": "s376",
+   "images": 9225,
+   "esophagus": 6,
+   "correct_conservative": 9156,
+   "correct_merged": 9162
+  },
+  {
+   "exam": "s377",
+   "images": 23979,
+   "esophagus": 4,
+   "correct_conservative": 23967,
+   "correct_merged": 23971
+  },
+  {
+   "exam": "s378",
+   "images": 8555,
+   "esophagus": 17,
+   "correct_conservative": 8376,
+   "correct_merged": 8393
+  },
+  {
+   "exam": "s379",
+   "images": 5873,
+   "esophagus": 17,
+   "correct_conservative": 5347,
+   "correct_merged": 5364
+  },
+  {
+   "exam": "s380",
+   "images": 15205,
+   "esophagus": 36,
+   "correct_conservative": 15168,
+   "correct_merged": 15204
+  },
+  {
+   "exam": "s381",
+   "images": 7643,
+   "esophagus": 5,
+   "correct_conservative": 6914,
+   "correct_merged": 6919
+  },
+  {
+   "exam": "s382",
+   "images": 13520,
+   "esophagus": 46,
+   "correct_conservative": 12978,
+   "correct_merged": 13024
+  },
+  {
+   "exam": "s383",
+   "images": 10123,
+   "esophagus": 26,
+   "correct_conservative": 10086,
+   "correct_merged": 10112
+  },
+  {
+   "exam": "s384",
+   "images": 7877,
+   "esophagus": 6,
+   "correct_conservative": 7762,
+   "correct_merged": 7768
+  },
+  {
+   "exam": "s385",
+   "images": 11051,
+   "esophagus": 712,
+   "correct_conservative": 10226,
+   "correct_merged": 10938
+  },
+  {
+   "exam": "s386",
+   "images": 5480,
+   "esophagus": 16,
+   "correct_conservative": 4911,
+   "correct_merged": 4927
+  },
+  {
+   "exam": "s387",
+   "images": 18222,
+   "esophagus": 181,
+   "correct_conservative": 18033,
+   "correct_merged": 18214
+  },
+  {
+   "exam": "s388",
+   "images": 24838,
+   "esophagus": 32,
+   "correct_conservative": 21395,
+   "correct_merged": 21427
+  },
+  {
+   "exam": "s389",
+   "images": 9905,
+   "esophagus": 209,
+   "correct_conservative": 9696,
+   "correct_merged": 9905
+  },
+  {
+   "exam": "s390",
+   "images": 6541,
+   "esophagus": 7,
+   "correct_conservative": 6530,
+   "correct_merged": 6537
+  },
+  {
+   "exam": "s391",
+   "images": 31891,
+   "esophagus": 3152,
+   "correct_conservative": 28734,
+   "correct_merged": 31886
+  },
+  {
+   "exam": "s392",
+   "images": 10147,
+   "esophagus": 15,
+   "correct_conservative": 10095,
+   "correct_merged": 10110
+  },
+  {
+   "exam": "s393",
+   "images": 9482,
+   "esophagus": 25,
+   "correct_conservative": 9327,
+   "correct_merged": 9352
+  },
+  {
+   "exam": "s394",
+   "images": 16387,
+   "esophagus": 3,
+   "correct_conservative": 16298,
+   "correct_merged": 16301
+  },
+  {
+   "exam": "s395",
+   "images": 6599,
+   "esophagus": 1,
+   "correct_conservative": 6586,
+   "correct_merged": 6587
+  },
+  {
+   "exam": "s396",
+   "images": 17802,
+   "esophagus": 2,
+   "correct_conservative": 17778,
+   "correct_merged": 17780
+  },
+  {
+   "exam": "s397",
+   "images": 9659,
+   "esophagus": 16,
+   "correct_conservative": 9643,
+   "correct_merged": 9659
+  },
+  {
+   "exam": "s398",
+   "images": 9337,
+   "esophagus": 9,
+   "correct_conservative": 9311,
+   "correct_merged": 9320
+  },
+  {
+   "exam": "s399",
+   "images": 7447,
+   "esophagus": 1,
+   "correct_conservative": 7323,
+   "correct_merged": 7324
+  },
+  {
+   "exam": "s400",
+   "images": 18569,
+   "esophagus": 18,
+   "correct_conservative": 18530,
+   "correct_merged": 18548
+  },
+  {
+   "exam": "s401",
+   "images": 10451,
+   "esophagus": 1,
+   "correct_conservative": 10324,
+   "correct_merged": 10325
+  },
+  {
+   "exam": "s402",
+   "images": 29257,
+   "esophagus": 1,
+   "correct_conservative": 27781,
+   "correct_merged": 27782
+  },
+  {
+   "exam": "s403",
+   "images": 42949,
+   "esophagus": 2,
+   "correct_conservative": 17868,
+   "correct_merged": 17870
+  },
+  {
+   "exam": "s404",
+   "images": 13513,
+   "esophagus": 16,
+   "correct_conservative": 13432,
+   "correct_merged": 13448
+  },
+  {
+   "exam": "s405",
+   "images": 9731,
+   "esophagus": 3,
+   "correct_conservative": 9485,
+   "correct_merged": 9488
+  },
+  {
+   "exam": "s406",
+   "images": 8166,
+   "esophagus": 35,
+   "correct_conservative": 8063,
+   "correct_merged": 8098
+  },
+  {
+   "exam": "s407",
+   "images": 23932,
+   "esophagus": 10,
+   "correct_conservative": 23921,
+   "correct_merged": 23931
+  },
+  {
+   "exam": "s408",
+   "images": 7720,
+   "esophagus": 24,
+   "correct_conservative": 7693,
+   "correct_merged": 7717
+  },
+  {
+   "exam": "s409",
+   "images": 5664,
+   "esophagus": 18,
+   "correct_conservative": 5640,
+   "correct_merged": 5658
+  },
+  {
+   "exam": "s410",
+   "images": 18713,
+   "esophagus": 6,
+   "correct_conservative": 18690,
+   "correct_merged": 18696
+  },
+  {
+   "exam": "s411",
+   "images": 8329,
+   "esophagus": 6,
+   "correct_conservative": 8298,
+   "correct_merged": 8304
+  },
+  {
+   "exam": "s412",
+   "images": 12412,
+   "esophagus": 39,
+   "correct_conservative": 12255,
+   "correct_merged": 12294
+  },
+  {
+   "exam": "s413",
+   "images": 36800,
+   "esophagus": 20,
+   "correct_conservative": 36747,
+   "correct_merged": 36767
+  },
+  {
+   "exam": "s414",
+   "images": 10629,
+   "esophagus": 9,
+   "correct_conservative": 10567,
+   "correct_merged": 10576
+  },
+  {
+   "exam": "s415",
+   "images": 13048,
+   "esophagus": 8,
+   "correct_conservative": 11418,
+   "correct_merged": 11426
+  },
+  {
+   "exam": "s416",
+   "images": 17279,
+   "esophagus": 15,
+   "correct_conservative": 16700,
+   "correct_merged": 16715
+  },
+  {
+   "exam": "s417",
+   "images": 4539,
+   "esophagus": 14,
+   "correct_conservative": 4522,
+   "correct_merged": 4536
+  },
+  {
+   "exam": "s418",
+   "images": 9362,
+   "esophagus": 15,
+   "correct_conservative": 9281,
+   "correct_merged": 9296
+  },
+  {
+   "exam": "s419",
+   "images": 15637,
+   "esophagus": 19,
+   "correct_conservative": 15607,
+   "correct_merged": 15626
+  },
+  {
+   "exam": "s420",
+   "images": 21068,
+   "esophagus": 9,
+   "correct_conservative": 21051,
+   "correct_merged": 21060
+  },
+  {
+   "exam": "s421",
+   "images": 7418,
+   "esophagus": 7,
+   "correct_conservative": 7410,
+   "correct_merged": 7417
+  },
+  {
+   "exam": "s422",
+   "images": 8988,
+   "esophagus": 15,
+   "correct_conservative": 8971,
+   "correct_merged": 8986
+  },
+  {
+   "exam": "s423",
+   "images": 13602,
+   "esophagus": 4,
+   "correct_conservative": 13596,
+   "correct_merged": 13600
+  },
+  {
+   "exam": "s424",
+   "images": 12323,
+   "esophagus": 2,
+   "correct_conservative": 12300,
+   "correct_merged": 12302
+  }
+ ]
+}
