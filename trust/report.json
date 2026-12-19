@@ -184,6 +184,46 @@
       "details": "research/docs/GUT_POSITION_WARNING_2_RESULTS.md"
     },
     {
+      "id": "position-warning-baselines",
+      "question": "Is the position warning better than standard uncertainty methods?",
+      "status": "not shown",
+      "answer": "Only against one of three. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.",
+      "measure": "AUROC for a large miss, warning minus entropy near a crossing",
+      "unit": "",
+      "value": {
+        "from": "research/experiments/position-warning-baselines/result.json#/primary/entropy_near/warning_minus_this",
+        "shown": 0.009,
+        "digits": 3
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/position-warning-baselines/result.json#/primary/entropy_near/interval_95/0",
+          "shown": -0.038,
+          "digits": 3
+        },
+        "high": {
+          "from": "research/experiments/position-warning-baselines/result.json#/primary/entropy_near/interval_95/1",
+          "shown": 0.06,
+          "digits": 3
+        },
+        "method": "stratified bootstrap over 321 examinations"
+      },
+      "evidence": {
+        "level": 3,
+        "data": "The 321 Rhode Island examinations of the warning test, scored once more with four views and seven models; signals hashed before labels were compared",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Planned after the warning's result was known; the labels were already public",
+        "Same two hospitals and capsule model as the warning test",
+        "With 35 large misses only large differences can be shown",
+        "Ties in two baselines make their review-budget numbers depend on examination order"
+      ],
+      "details": "research/docs/POSITION_WARNING_BASELINES_RESULTS.md"
+    },
+    {
       "id": "gut-position",
       "question": "Can a model find which part of the gut each image comes from?",
       "status": "shown",

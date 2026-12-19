@@ -56,3 +56,31 @@ def test_plan_names_every_checkpoint_and_primary_signal():
         assert name in plan and start in plan
     for name in base.PRIMARY:
         assert f"`{name}`" in plan
+
+
+def test_posterior_matches_a_sum_over_every_split():
+    rng = np.random.default_rng(5)
+    logp = np.log(rng.dirichlet([1, 1, 1], 30))
+    width = 3
+    score = {(a, b): (logp[:a, 0].sum() + logp[a:b, 1].sum() + logp[b:, 2].sum()) / width
+             for a in range(31) for b in range(a, 31)}
+    top = max(score.values())
+    weight = {k: np.exp(v - top) for k, v in score.items()}
+    total = sum(weight.values())
+    at = (5, 20)
+    far = [sum(v for k, v in weight.items() if abs(k[i] - at[i]) > width) / total for i in (0, 1)]
+    assert base.posterior_far(logp, at, width) == pytest.approx(max(far))
+
+
+def test_risk_coverage_and_auprc():
+    bad = np.array([True, False, True, False, False])
+    doubt = np.array([5., 4., 3., 2., 1.])
+    cov, risk = base.risk_coverage(bad, doubt)
+    assert cov.tolist() == pytest.approx([1, .8, .6, .4, .2])
+    assert risk.tolist() == pytest.approx([.4, .25, 1 / 3, 0, 0])
+    assert base.auprc(bad, doubt) == pytest.approx((1 + 2 / 3) / 2)
+
+
+def test_every_signal_has_a_cost():
+    rows = base.exam_signals(np.stack([scores([0] * 50 + [1] * 100 + [2] * 50)] * len(base.PASSES)))
+    assert set(rows) - {"certainty_check"} | {"warning"} == set(base.COST)

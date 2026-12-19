@@ -2,6 +2,7 @@
 """Compare the position warning with standard uncertainty baselines on the same 321 examinations.
 
 Plan: research/docs/POSITION_WARNING_BASELINES_LOCK_20261218.md
+Amendment, before `signals` and `compare` were run: research/docs/POSITION_WARNING_BASELINES_AMENDMENT_20261218.md
 
     python scripts/position_warning_baselines.py score --bundles test2 --models runs/position --out PASSES
     python scripts/position_warning_baselines.py signals --passes PASSES --out signals.json
@@ -37,6 +38,11 @@ PASSES = [("final60.pt", v) for v in VIEWS] + [(m, "identity") for m in MODELS i
 TTA = [i for i, (m, _) in enumerate(PASSES) if m == "final60.pt"]
 ENSEMBLE = [0] + [i for i, (m, _) in enumerate(PASSES) if m != "final60.pt"]
 PRIMARY = ("entropy_near", "tta_spread", "ensemble_spread")
+# Amendment: forward passes of the image model and runs of the decoder per examination, for each signal.
+COST = {"warning": (1, 3), "entropy_near": (1, 1), "entropy_all": (1, 0), "max_probability_near": (1, 1),
+        "posterior_far": (1, 1), "tta_spread": (4, 4), "tta_information_near": (4, 1), "tta_entropy_near": (4, 1),
+        "tta_certainty": (4, 3), "ensemble_spread": (7, 7), "ensemble_information_near": (7, 1),
+        "ensemble_entropy_near": (7, 1), "ensemble_certainty": (7, 3)}
 
 
 def view(x, name: str):
@@ -107,6 +113,20 @@ def spread(logp: np.ndarray) -> float:
     return float((at.max(0) - at.min(0)).max() / logp.shape[1])
 
 
+def posterior_far(logp: np.ndarray, at: tuple[int, int], width: int) -> float:
+    """Amendment: posterior mass of a crossing more than one window from the decoded one, larger of the two.
+    Every path a <= b is equally likely beforehand and image log scores are divided by `width`."""
+    total = np.vstack([np.zeros(3), np.cumsum(logp, axis=0)]) / width
+    f, g = total[:, 0] - total[:, 1], total[:, 1] - total[:, 2]
+    before = np.logaddexp.accumulate(f)                  # log sum over a <= b of exp f[a]
+    after = np.logaddexp.accumulate(g[::-1])[::-1]       # log sum over b >= a of exp g[b]
+    out = []
+    for mass, centre in ((f + after, at[0]), (g + before, at[1])):
+        p = np.exp(mass - np.logaddexp.reduce(mass))
+        out.append(float(p[np.abs(np.arange(len(p)) - centre) > width].sum()))
+    return max(out)
+
+
 def exam_signals(logp: np.ndarray) -> dict:
     """Higher is more doubt for every signal."""
     base, n = np.maximum(logp[0], FLOOR), logp.shape[1]
@@ -114,7 +134,8 @@ def exam_signals(logp: np.ndarray) -> dict:
     out = {"certainty_check": certainty(logp[0]),
            "entropy_near": near(entropy(base), at, width),
            "entropy_all": float(entropy(base).mean()),
-           "max_probability_near": near(1 - np.exp(base).max(1), at, width)}
+           "max_probability_near": near(1 - np.exp(base).max(1), at, width),
+           "posterior_far": posterior_far(base, at, width)}
     for name, idx in (("tta", TTA), ("ensemble", ENSEMBLE)):
         mean = mix(logp[idx])
         info = entropy(mean) - np.mean([entropy(p) for p in logp[idx]], 0)
@@ -157,6 +178,20 @@ def holm(p: list[float]) -> list[float]:
     return out
 
 
+def auprc(bad: np.ndarray, doubt: np.ndarray) -> float:
+    """Amendment: average precision, ties broken by examination order."""
+    hit = bad[np.argsort(-doubt, kind="stable")]
+    return float((np.cumsum(hit) / np.arange(1, len(hit) + 1))[hit].mean())
+
+
+def risk_coverage(bad: np.ndarray, doubt: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Amendment: send the most doubtful examinations for review first. Coverage is the share not sent;
+    risk is the large-miss rate among them."""
+    left = bad[np.argsort(-doubt, kind="stable")][::-1].cumsum()[::-1]
+    kept = len(bad) - np.arange(len(bad))
+    return kept / len(bad), left / kept
+
+
 def top(doubt: np.ndarray, k: int) -> np.ndarray:
     flagged = np.zeros(len(doubt), bool)
     flagged[np.argsort(-doubt, kind="stable")[:k]] = True
@@ -192,6 +227,12 @@ def compare(a) -> None:
         diff = [auroc(bad[i], doubt["warning"][i]) - auroc(bad[i], v[i]) for i in draws] if name != "warning" else [0.]
         d, p = delong(bad, doubt["warning"], v) if name != "warning" else (0., 1.)
         table[name] = {"auroc": auroc(bad, v), "warning_minus_this": d, "interval_95": np.percentile(diff, [2.5, 97.5]).tolist(),
+                       "auroc_interval_95": np.percentile([auroc(bad[i], v[i]) for i in draws], [2.5, 97.5]).tolist(),
+                       "auprc": auprc(bad, v), "aurc": float(risk_coverage(bad, v)[1].mean()),
+                       "aurc_interval_95": np.percentile([risk_coverage(bad[i], v[i])[1].mean() for i in draws],
+                                                         [2.5, 97.5]).tolist(),
+                       "risk_after_same_flag_count": float(risk_coverage(bad, v)[1][k]),
+                       "forward_passes": COST[name][0], "decodes": COST[name][1],
                        "p_delong": p, "caught_at_same_flag_rate": int((flagged[name] & bad).sum()),
                        "mcnemar_p_vs_warning": mcnemar(flagged["warning"][bad], flagged[name][bad])}
     adjusted = holm([table[n]["p_delong"] for n in PRIMARY])
@@ -202,10 +243,11 @@ def compare(a) -> None:
     low = table["ensemble_spread"]["interval_95"][0]
     out = {"schema_version": 1, "signals_sha256": a.sha256, "examinations": len(rows), "large_misses": int(bad.sum()),
            "flag_count": k, "certainty_largest_difference": drift, "primary": {n: table[n] for n in PRIMARY},
-           "ensemble_margin_0_05": "within" if low > -.05 else "not within", "all": table}
+           "ensemble_margin_0_05": "within" if low > -.05 else "not within", "all": table,
+           "risk_coverage": {n: np.round(risk_coverage(bad, doubt[n])[1], 5).tolist() for n in LABEL}}
     with open(a.out, "x") as f:
         f.write(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in out.items() if k != "all"}, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ("all", "risk_coverage")}, indent=1))
     for name, v in sorted(table.items(), key=lambda kv: -kv[1]["auroc"]):
         print(f"{name:28s} AUROC {v['auroc']:.3f}  caught {v['caught_at_same_flag_rate']}/{int(bad.sum())}")
     if a.figure:
@@ -217,27 +259,31 @@ LABEL = {"warning": "Warning (1 pass)", "entropy_near": "Entropy near a crossing
 
 
 def figure(path: Path, bad: np.ndarray, doubt: dict, table: dict, k: int) -> None:
-    """ROC curves of the warning and the three primary baselines, with the shared flag count marked."""
+    """(a) ROC curves; (b) risk-coverage curves (amendment). The shared flag count is marked."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans"})
-    fig, ax = plt.subplots(figsize=(3.4, 3.1), dpi=300)
-    colours = {"warning": "#1f4e79", "entropy_near": "#b0b0b0", "tta_spread": "#d08c2f", "ensemble_spread": "#5a9e6f"}
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.8, 2.7), dpi=300)
+    colours = {"warning": "#1f4e79", "entropy_near": "#9a9a9a", "tta_spread": "#d08c2f", "ensemble_spread": "#5a9e6f"}
     for name in LABEL:
         order = np.argsort(-doubt[name], kind="stable")
         tpr = np.r_[0, np.cumsum(bad[order]) / bad.sum()]
         fpr = np.r_[0, np.cumsum(~bad[order]) / (~bad).sum()]
-        ax.plot(fpr, tpr, color=colours[name], lw=1.6 if name == "warning" else 1.1,
-                label=f"{LABEL[name]}: {table[name]['auroc']:.2f}")
+        w = 1.6 if name == "warning" else 1.1
+        ax.plot(fpr, tpr, color=colours[name], lw=w, label=f"{LABEL[name]}: {table[name]['auroc']:.2f} / {100 * table[name]['aurc']:.1f}%")
         ax.plot(fpr[k], tpr[k], "o", ms=3, color=colours[name])
+        cov, risk = risk_coverage(bad, doubt[name])
+        bx.plot(cov, 100 * risk, color=colours[name], lw=w)
+        bx.plot(cov[k], 100 * risk[k], "o", ms=3, color=colours[name])
     ax.plot([0, 1], [0, 1], ":", color="#888", lw=.8)
-    ax.set_xlabel("Other examinations flagged")
-    ax.set_ylabel("Large misses caught")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1.01)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(loc="lower right", frameon=False, fontsize=6.5, title="AUROC", title_fontsize=6.5)
+    ax.set(xlabel="Other examinations flagged", ylabel="Large misses caught", xlim=(0, 1), ylim=(0, 1.01))
+    bx.set(xlabel="Share of examinations not sent for review", ylabel="Large misses among them (%)", xlim=(0, 1.0),
+           ylim=(0, None))
+    ax.legend(loc="lower right", frameon=False, fontsize=6, title="AUROC / AURC", title_fontsize=6)
+    for a, letter in ((ax, "a"), (bx, "b")):
+        a.spines[["top", "right"]].set_visible(False)
+        a.set_title(letter, loc="left", fontweight="bold")
     fig.tight_layout()
     fig.savefig(path)
 
