@@ -1,0 +1,10 @@
+{
+ "schema_version": 1,
+ "plan": "research/docs/POSITION_WARNING_BASELINES_LOCK_20261218.md",
+ "amendment": "research/docs/POSITION_WARNING_BASELINES_AMENDMENT_20261218.md",
+ "code_commit": "f110feb4b92f15948c7be5872a7ee62d04812bc4",
+ "signals_sha256": "2bef0904b9255110485835502de63debb5118f4517d9b2a0c94a997ed45397b0",
+ "examinations": 321,
+ "failed_examinations": 0,
+ "compare_run": false
+}
