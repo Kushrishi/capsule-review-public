@@ -31,8 +31,11 @@ def test_names_and_links_are_replaced_in_text():
     )
     out = rb.redact(text, pattern)
     assert not pattern.search(out)
-    assert b"https://anonymised.link" in out
-    assert b"Copyright (c) 2026 Anonymous" in out
+    assert out.splitlines() == [
+        b"Copyright (c) 2026 Anonymous",
+        b"See https://anonymised.link and https://anonymised.link.",
+        b"Mail Anonymous+Anonymous@users.noreply.github.com",
+    ]
 
 
 def test_binary_files_are_left_alone_and_caught_by_the_scan():

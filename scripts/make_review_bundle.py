@@ -48,7 +48,10 @@ DROP_FILES = {
 }
 
 REPLACEMENT = "Anonymous"
-LINK_PATTERN = rb"https?://(?:www\.)?(?:github\.com/kushrishi|kushrishi\.com)[^\s)\"'>\]]*"
+LINK_PATTERN = (
+    rb"https?://(?:www\.)?(?:github\.com/kushrishi|kushrishi\.com)"
+    rb"(?:[^\s)\"'>\]]*[^\s)\"'>\].,;:])?"
+)
 LINK_REPLACEMENT = b"https://anonymised.link"
 
 
