@@ -29,7 +29,7 @@ The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only
 
 The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
 
-A separate model suggests where the capsule leaves the stomach and enters the colon. It placed **97.7%** of images correctly in 100 examinations from two US hospitals ([result](research/docs/RHODE_ISLAND_POSITION_RESULTS.md)). In 321 more, a warning caught 27 of 35 large misses, flagging 26% of others ([result](research/docs/GUT_POSITION_WARNING_2_RESULTS.md)).
+A separate model suggests where the capsule leaves the stomach and enters the colon. It placed **97.7%** of images correctly, averaged over 100 examinations from two US hospitals ([result](research/docs/RHODE_ISLAND_POSITION_RESULTS.md)). In 321 more, a warning caught 27 of 35 large misses, flagging 26% of others ([result](research/docs/GUT_POSITION_WARNING_2_RESULTS.md)), but it was not shown to beat a simpler entropy score ([comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md)).
 
 The first study was inconclusive (95% interval −11.5 to +9.0 points).
 

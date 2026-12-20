@@ -63,11 +63,13 @@ The first attempt failed. A second one uses the model's own uncertainty about ea
 | Other examinations flagged | 26% (74 of 286; 21 to 31) | at most 33% |
 | Badly wrong without a warning | 3.6% (8 of 220) | |
 
-It passed. The model placed 97.3% of images correctly on these examinations. The hospitals are the same two as in part of the development data, so this does not show that the warning works elsewhere.
+It passed. The model placed 97.3% of images correctly on these examinations (mean over examinations, esophagus counted with stomach). The hospitals are the same two as in part of the development data, so this does not show that the warning works elsewhere.
 
-## How this compares with published work
+## Same-data comparisons
 
-Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.
+**Warning against standard uncertainty methods** (same 321 examinations, every method run here; [result](../research/docs/POSITION_WARNING_BASELINES_RESULTS.md)). The warning (AUROC 0.846) beat the spread over four flipped and rotated views (0.635). No difference was shown from softmax entropy near the decoded crossings (0.837), which needs the same single pass, or from a seven-model ensemble (0.827).
+
+**Position against the dataset authors' baseline** (same test examinations, their published numbers). Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.
 
 | Galar 61–80, all images pooled | Authors' ResNet-50 | This project |
 | --- | ---: | ---: |
@@ -79,11 +81,13 @@ Checked on 15 December 2026, after the locked tests, so this table is descriptiv
 
 The match is close but not exact. The authors separate five sections where this model has three, average the models from their cross-validation folds, and published before the December 2025 label update. The position scores here use every fifth image.
 
-Neither model is the best published:
+## Cross-study context (not a ranking)
+
+These use other examinations or other test sets, so they place the results beside published work but do not rank them. Neither model here is the best published:
 
 - **SEE-AI bleeding.** The dataset's own [detector](https://doi.org/10.1002/deo2.258) found 88% of bleeding images at 99.0% specificity on 1,396 of its images. At that specificity the detector here finds 58%, on 18,357 images. Theirs was trained on that source and its threshold was the best one for its test images; the detector here had never seen the source.
 - **Crossing error.** A ResNet-18 with ordered decoding, tested on [60 examinations with Crohn's disease](https://doi.org/10.1055/a-2884-1351), had a median error of 2 images at the stomach exit and 118.5 at the colon. Here the medians are 65 and 7.5. The recordings differ, so these do not rank the methods.
-- **Other recordings.** A small network with ordered decoding reached [98.04% accuracy](https://arxiv.org/abs/2310.07895) on the Rhode Island collection. The model here placed 97.9% of images correctly on 100 examinations from that collection without being trained on it. The test examinations and sections differ, so this is not a ranking.
+- **Rhode Island.** Two models trained on that collection reached [98.04%](https://arxiv.org/abs/2310.07895) and [97.1%](https://doi.org/10.1038/s41597-022-01726-3) accuracy on 85 test examinations each, not named. Over 421 examinations of the same collection, with every esophagus image counted wrong and all images pooled, the model here placed 97.0% correctly (95% interval 95.7 to 98.0) without being trained on it. Under a rule fixed beforehand no difference was shown from either ([result](../research/docs/RHODE_ISLAND_PUBLISHED_RANK_RESULTS.md)); its point value is below 98.04%.
 
 Ordered decoding is an established method, not a new one. One closely related [2023 study](https://doi.org/10.1016/j.compmedimag.2023.102243) could not be opened, and others may have been missed.
 
