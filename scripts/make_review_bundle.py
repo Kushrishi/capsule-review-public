@@ -5,7 +5,8 @@ Usage::
     python scripts/make_review_bundle.py --ref HEAD --out capsule_review.zip
 
 The bundle is the tracked files at ``--ref`` (no git history, no data), with
-the issue-template folder, CITATION.cff and SECURITY.md left out, and author names and links in text files replaced. The project name is
+the issue-template folder, CITATION.cff, SECURITY.md and this script with its
+test left out, and author names and links in text files replaced. The project name is
 kept by default: renaming it changes hash-pinned files (``--rename``). Every
 file in the finished zip, text or binary, is then scanned for the identifying
 patterns, and the script fails if any remain, so a bundle that is written is
@@ -38,7 +39,13 @@ PATTERNS = [
 ]
 
 DROP_PREFIXES = (".github/ISSUE_TEMPLATE/",)
-DROP_FILES = {"CITATION.cff", "SECURITY.md"}
+DROP_FILES = {
+    "CITATION.cff",
+    "SECURITY.md",
+    # both list the identifiers, so they would fail the scan once anonymised
+    "scripts/make_review_bundle.py",
+    "tests/research/test_review_bundle.py",
+}
 
 REPLACEMENT = "Anonymous"
 LINK_PATTERN = rb"https?://(?:www\.)?(?:github\.com/kushrishi|kushrishi\.com)[^\s)\"'>\]]*"
