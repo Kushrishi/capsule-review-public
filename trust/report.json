@@ -1,7 +1,7 @@
 {
   "format": "trust-report/1",
   "project": "Capsule Review",
-  "question": "Can a model tell where a capsule is in the gut, and warn when it is badly wrong?",
+  "question": "Can a model locate a capsule in the gut and warn when it's badly wrong?",
   "next_check": "The position model and warning on complete examinations from a third site and capsule maker; a reader study only with a clinician.",
   "runs": {
     "paired": {

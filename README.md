@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Can a model tell where a capsule is in the gut, and warn when it is badly wrong?**
+**Can a model locate a capsule in the gut and warn when it's badly wrong?**
 
 A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that suggestion may be far off. Each claim was tested once, under a plan published before the answers were opened. Research software, not for clinical use.
 
