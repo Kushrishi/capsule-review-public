@@ -35,7 +35,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 ## Is the position warning better than standard uncertainty methods?
 
-**Criterion not met.** Only against one of three. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.
+**Criterion not met.** Only against one of three, in a follow-up planned after the warning result. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.
 
 | | |
 | --- | --- |

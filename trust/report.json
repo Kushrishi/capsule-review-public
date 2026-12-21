@@ -65,7 +65,7 @@
       "id": "position-warning-baselines",
       "question": "Is the position warning better than standard uncertainty methods?",
       "status": "not shown",
-      "answer": "Only against one of three. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.",
+      "answer": "Only against one of three, in a follow-up planned after the warning result. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.",
       "measure": "AUROC for a large miss, warning minus entropy near a crossing",
       "unit": "",
       "value": {
