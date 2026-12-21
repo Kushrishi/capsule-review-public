@@ -19,28 +19,15 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 | Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
 | Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
 
-A large miss is a crossing more than 5% of the recording from the labels; 35 of the 321 had one. These examinations come from the same two hospitals and capsule model (PillCam SB3) as 100 used to develop the warning, the esophagus is counted with the stomach, and the labels mark the first image of each organ. The interval for misses caught reaches below the two-thirds bar, eight large misses had no warning, and on the German development data the warning caught 8 of 15. Examinations are not verified as distinct patients. Nothing here is clinical validation.
+A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. Not clinical validation.
 
 Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
 
 ## Earlier question: does model-guided review find more bleeding? Not shown
 
-Two studies, each planned before opening the answers, reviewed 10% of every examination.
+Two studies, each planned before the answers were opened, reviewed 10% of every examination with model-chosen images against evenly spaced ones. The first was inconclusive (−1.27 points, 95% interval −11.5 to +9.0). The second gained 9.9 points (4 of 6 examinations better, 2 tied) but missed its bar: p = 0.0625, and the plan required p < 0.05. A run is a stretch of positive dataset labels, not a confirmed lesion, and nothing here measures reading time. This is **not a clinical decision-support device**.
 
-![Two paired dot charts, six examinations each, joining bleeding runs reached by evenly spaced and by model-chosen images. First test: two rise, two fall, two flat. Locked test: four rise, two flat.](docs/images/results-overview.png)
-
-| Share of bleeding runs reached (mean) | First detector, exams 11–20 | Second detector, exams 61–80 |
-| --- | ---: | ---: |
-| Model score, best image per time bin | 49.4% | 77.2% |
-| Evenly spaced images | 50.6% | 67.3% |
-| Difference | −1.27 points | **+9.9 points** |
-| Better / tied / worse | 2 / 2 / 2 | 4 / 2 / 0 |
-
-The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p possible. The first study was inconclusive (95% interval −11.5 to +9.0 points). The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
-
-A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
-
-Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md).
+Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [outside detector check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md).
 
 ## Try it
 
