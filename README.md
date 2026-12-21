@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Can a model tell where a capsule camera is in the gut, and warn when it is badly wrong?**
+**Can a model locate a capsule camera in the gut and flag large errors?**
 
 A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, with a model that marks where the capsule leaves the stomach and enters the colon and warns when an exam's estimate may be badly off. Research software, not for clinical use.
 
