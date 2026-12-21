@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Can a model pick which capsule-camera images a reviewer should see first?**
+**Can a model tell where a capsule camera is in the gut, and warn when it is badly wrong?**
 
-A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, and a study of whether model-chosen images find more bleeding than evenly spaced ones. Research software, not for clinical use.
+A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, with a model that marks where the capsule leaves the stomach and enters the colon and warns when an exam's estimate may be badly off. Research software, not for clinical use.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
