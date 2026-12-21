@@ -9,7 +9,7 @@ The authors' reserved examinations were scored once, on 15 December 2026, with a
 | At the 10% budget, six examinations with blood | Result |
 | --- | --- |
 | **Primary:** `score_bin` vs `uniform` | Mean run recall **77.2%** vs **67.3%**; difference **+9.9 points** |
-| Pre-registered test | One-sided p = **0.0625**; the bar was 0.05 |
+| Pre-specified test | One-sided p = **0.0625**; the bar was 0.05 |
 | **Decision** | **Not shown** to be better than even spacing |
 | By examination | Better in 4, tied in 2, worse in 0 |
 | Detector on single images | Mean AUROC 0.864 (0.786 to 0.952), mean average precision 0.213 |
