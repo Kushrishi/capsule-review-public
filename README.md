@@ -4,19 +4,30 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Can a model pick which capsule-camera images a reviewer should see first?**
+**Can a model tell where a capsule is in the gut, and warn when it is badly wrong?**
 
-A capsule endoscope takes tens of thousands of gut images that a clinician must review. Capsule Review is an offline viewer for that review, and a study of whether model-chosen images find more bleeding than evenly spaced ones. Research software, not for clinical use.
+A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that suggestion may be far off. Each claim was tested once, under a plan published before the answers were opened. Research software, not for clinical use.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
-![Two paired dot charts, six examinations each, joining bleeding runs reached by evenly spaced and by model-chosen images. First test: two rise, two fall, two flat. Locked test: four rise, two flat.](docs/images/results-overview.png)
+## Results
 
-*First study, six examinations.*
+| Test | Result |
+| --- | --- |
+| Position: share of images placed in the labelled part of the gut, 321 examinations from two US hospitals | **97.3%**, mean over examinations (95% interval 96.3 to 98.2) |
+| Warning: large misses caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
+| Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
+| Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
 
-## Result: not shown
+A large miss is a crossing more than 5% of the recording from the labels; 35 of the 321 had one. These examinations come from the same two hospitals and capsule model (PillCam SB3) as 100 used to develop the warning, the esophagus is counted with the stomach, and the labels mark the first image of each organ. The interval for misses caught reaches below the two-thirds bar, eight large misses had no warning, and on the German development data the warning caught 8 of 15. Examinations are not verified as distinct patients. Nothing here is clinical validation.
+
+Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
+
+## Earlier question: does model-guided review find more bleeding? Not shown
 
 Two studies, each planned before opening the answers, reviewed 10% of every examination.
+
+![Two paired dot charts, six examinations each, joining bleeding runs reached by evenly spaced and by model-chosen images. First test: two rise, two fall, two flat. Locked test: four rise, two flat.](docs/images/results-overview.png)
 
 | Share of bleeding runs reached (mean) | First detector, exams 11–20 | Second detector, exams 61–80 |
 | --- | ---: | ---: |
@@ -25,17 +36,11 @@ Two studies, each planned before opening the answers, reviewed 10% of every exam
 | Difference | −1.27 points | **+9.9 points** |
 | Better / tied / worse | 2 / 2 / 2 | 4 / 2 / 0 |
 
-The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p possible.
+The second test missed its bar: p = 0.0625, and the plan required p < 0.05. Only six of the twenty examinations had blood labels, and with two ties that is the smallest p possible. The first study was inconclusive (95% interval −11.5 to +9.0 points). The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
 
-The detector did carry over: AUROC 0.97 on selected stills from a Japanese hospital ([outside check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md)). That does not test the review method.
+A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
 
-A separate model suggests where the capsule leaves the stomach and enters the colon. It placed **97.7%** of images correctly, averaged over 100 examinations from two US hospitals ([result](research/docs/RHODE_ISLAND_POSITION_RESULTS.md)). In 321 more, a warning caught 27 of 35 large misses, flagging 26% of others ([result](research/docs/GUT_POSITION_WARNING_2_RESULTS.md)), but it was not shown to beat a simpler entropy score ([comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md)).
-
-The first study was inconclusive (95% interval −11.5 to +9.0 points).
-
-A run is a stretch of positive dataset labels, not a confirmed lesion. Nothing here measures diagnostic accuracy or reading time. Examination IDs are not verified as distinct patients. No model from this work is recommended for clinical use. This is **not a clinical decision-support device**.
-
-Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [all results](docs/RESULTS.md).
+Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md).
 
 ## Try it
 

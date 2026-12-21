@@ -1,8 +1,8 @@
 {
   "format": "trust-report/1",
   "project": "Capsule Review",
-  "question": "Can a model pick which capsule-camera images a reviewer should see first?",
-  "next_check": "A reader study with clinicians, and a test of the review method on complete examinations from another hospital.",
+  "question": "Can a model tell where a capsule is in the gut, and warn when it is badly wrong?",
+  "next_check": "The position model and warning on complete examinations from a third site and capsule maker; a reader study only with a clinician.",
   "runs": {
     "paired": {
       "command": [
@@ -18,128 +18,6 @@
     }
   },
   "claims": [
-    {
-      "id": "stronger-detector",
-      "question": "With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?",
-      "status": "not shown",
-      "answer": "Not by the rule fixed in advance. The model method was better in 4 examinations, tied in 2 and worse in none, but p was 0.0625 and the plan required less than 0.05.",
-      "measure": "mean difference in the share of annotated bleeding runs reached, model score per time bin minus evenly spaced",
-      "unit": "points",
-      "value": {
-        "from": "research/experiments/galar-61-80/aggregate.json#/primary/mean_score_bin_minus_uniform_run_recall",
-        "shown": 9.9,
-        "digits": 1,
-        "scale": 100
-      },
-      "range": {
-        "kind": "confidence interval",
-        "level": 0.95,
-        "low": {
-          "from": "run:paired80/stdout.json#/t95_interval_pp/0",
-          "shown": -0.3,
-          "digits": 1
-        },
-        "high": {
-          "from": "run:paired80/stdout.json#/t95_interval_pp/1",
-          "shown": 20.0,
-          "digits": 1
-        },
-        "method": "paired t interval over 6 examinations, added after the plan"
-      },
-      "evidence": {
-        "level": 3,
-        "data": "Galar examinations 61 to 80 (234,555 images), reserved by the dataset's authors and scored once; six had blood-positive annotation runs",
-        "plan_fixed_first": true
-      },
-      "limits": [
-        "An annotation run is a stretch of positive dataset labels, not a confirmed lesion",
-        "Nothing here measures diagnostic accuracy or reading time",
-        "Examination IDs are not verified as distinct patients",
-        "Only six examinations had blood labels, and with two ties 0.0625 is the smallest p the test could give"
-      ],
-      "details": "research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md"
-    },
-    {
-      "id": "outside-detector",
-      "question": "Does the second detector still pick out bleeding images at another hospital?",
-      "status": "shown",
-      "answer": "Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.",
-      "measure": "AUROC, the chance that a bleeding image scores above another image (0.5 is guessing)",
-      "value": {
-        "from": "research/experiments/outside-detector-check/see_ai.json#/primary/auroc",
-        "shown": 0.968,
-        "digits": 3
-      },
-      "range": {
-        "kind": "confidence interval",
-        "level": 0.95,
-        "low": {
-          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/0",
-          "shown": 0.962,
-          "digits": 3
-        },
-        "high": {
-          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/1",
-          "shown": 0.973,
-          "digits": 3
-        },
-        "method": "bootstrap over images; too narrow, because images from one procedure are not identified"
-      },
-      "evidence": {
-        "level": 4,
-        "data": "SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding",
-        "plan_fixed_first": true
-      },
-      "limits": [
-        "Selected still images are usually easier than complete video",
-        "It does not test the review method",
-        "Not clinical validation"
-      ],
-      "details": "research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md"
-    },
-    {
-      "id": "outside-position",
-      "question": "Does the gut position model work at other hospitals?",
-      "status": "shown",
-      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.",
-      "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
-      "unit": "%",
-      "value": {
-        "from": "research/experiments/rhode-island-position/result.json#/mean_agreement/model",
-        "shown": 97.7,
-        "digits": 1,
-        "scale": 100
-      },
-      "range": {
-        "kind": "confidence interval",
-        "level": 0.95,
-        "low": {
-          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/0",
-          "shown": 96.5,
-          "digits": 1,
-          "scale": 100
-        },
-        "high": {
-          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/1",
-          "shown": 98.7,
-          "digits": 1,
-          "scale": 100
-        },
-        "method": "bootstrap over 100 examinations"
-      },
-      "evidence": {
-        "level": 4,
-        "data": "100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once",
-        "plan_fixed_first": true
-      },
-      "limits": [
-        "One capsule model and two hospitals in one region, and some patients may appear more than once",
-        "The worst examination reached only 65% agreement",
-        "No lesions are labelled, so it says nothing about finding disease or bleeding",
-        "Not clinical validation"
-      ],
-      "details": "research/docs/RHODE_ISLAND_POSITION_RESULTS.md"
-    },
     {
       "id": "position-warning",
       "question": "Can the gut position model warn when it is badly wrong?",
@@ -264,6 +142,128 @@
         "Not clinical validation"
       ],
       "details": "research/docs/GUT_POSITION_RESULTS.md"
+    },
+    {
+      "id": "outside-position",
+      "question": "Does the gut position model work at other hospitals?",
+      "status": "shown",
+      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.",
+      "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
+      "unit": "%",
+      "value": {
+        "from": "research/experiments/rhode-island-position/result.json#/mean_agreement/model",
+        "shown": 97.7,
+        "digits": 1,
+        "scale": 100
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/0",
+          "shown": 96.5,
+          "digits": 1,
+          "scale": 100
+        },
+        "high": {
+          "from": "research/experiments/rhode-island-position/result.json#/model_agreement_interval_95/1",
+          "shown": 98.7,
+          "digits": 1,
+          "scale": 100
+        },
+        "method": "bootstrap over 100 examinations"
+      },
+      "evidence": {
+        "level": 4,
+        "data": "100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "One capsule model and two hospitals in one region, and some patients may appear more than once",
+        "The worst examination reached only 65% agreement",
+        "No lesions are labelled, so it says nothing about finding disease or bleeding",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/RHODE_ISLAND_POSITION_RESULTS.md"
+    },
+    {
+      "id": "stronger-detector",
+      "question": "With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?",
+      "status": "not shown",
+      "answer": "Not by the rule fixed in advance. The model method was better in 4 examinations, tied in 2 and worse in none, but p was 0.0625 and the plan required less than 0.05.",
+      "measure": "mean difference in the share of annotated bleeding runs reached, model score per time bin minus evenly spaced",
+      "unit": "points",
+      "value": {
+        "from": "research/experiments/galar-61-80/aggregate.json#/primary/mean_score_bin_minus_uniform_run_recall",
+        "shown": 9.9,
+        "digits": 1,
+        "scale": 100
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "run:paired80/stdout.json#/t95_interval_pp/0",
+          "shown": -0.3,
+          "digits": 1
+        },
+        "high": {
+          "from": "run:paired80/stdout.json#/t95_interval_pp/1",
+          "shown": 20.0,
+          "digits": 1
+        },
+        "method": "paired t interval over 6 examinations, added after the plan"
+      },
+      "evidence": {
+        "level": 3,
+        "data": "Galar examinations 61 to 80 (234,555 images), reserved by the dataset's authors and scored once; six had blood-positive annotation runs",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "An annotation run is a stretch of positive dataset labels, not a confirmed lesion",
+        "Nothing here measures diagnostic accuracy or reading time",
+        "Examination IDs are not verified as distinct patients",
+        "Only six examinations had blood labels, and with two ties 0.0625 is the smallest p the test could give"
+      ],
+      "details": "research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md"
+    },
+    {
+      "id": "outside-detector",
+      "question": "Does the second detector still pick out bleeding images at another hospital?",
+      "status": "shown",
+      "answer": "Yes, on selected still images. Unchanged, it ranked bleeding images from a Japanese hospital well above the others. This does not test whether model-guided review beats even spacing.",
+      "measure": "AUROC, the chance that a bleeding image scores above another image (0.5 is guessing)",
+      "value": {
+        "from": "research/experiments/outside-detector-check/see_ai.json#/primary/auroc",
+        "shown": 0.968,
+        "digits": 3
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/0",
+          "shown": 0.962,
+          "digits": 3
+        },
+        "high": {
+          "from": "research/experiments/outside-detector-check/see_ai.json#/primary/interval_95/1",
+          "shown": 0.973,
+          "digits": 3
+        },
+        "method": "bootstrap over images; too narrow, because images from one procedure are not identified"
+      },
+      "evidence": {
+        "level": 4,
+        "data": "SEE-AI, 18,357 labelled images from Kyushu University, Japan, 788 with bleeding",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Selected still images are usually easier than complete video",
+        "It does not test the review method",
+        "Not clinical validation"
+      ],
+      "details": "research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md"
     },
     {
       "id": "primary-comparison",
