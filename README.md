@@ -19,7 +19,7 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 | Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
 | Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
 
-A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. Not clinical validation.
+A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. No model from this work is recommended for clinical use.
 
 Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
 
