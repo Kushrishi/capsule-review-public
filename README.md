@@ -6,7 +6,7 @@
 
 **Can a model locate a capsule in the gut and warn when it's badly wrong?**
 
-A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that suggestion may be far off. Each claim was tested once, under a plan published before the answers were opened. Research software, not for clinical use.
+A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
 
 [Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
