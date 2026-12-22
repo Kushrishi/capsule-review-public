@@ -62,3 +62,14 @@ def test_signals_on_fake_passes_use_four_views():
     s = rerun.exam_signals(logp)
     assert set(s) == {"certainty_check", *rerun.SIGNALS}
     assert 0 <= s["tta_spread"] <= 1
+
+
+def test_pilot_gate_on_a_subset():
+    fixed, locked, _ = fake()
+    some = dict(list(fixed.items())[:5])
+    assert rerun.partial(some, locked)["passed"]
+    first = next(iter(some))
+    some[first] = dict(some[first], certainty_check=some[first]["certainty_check"] + 5e-4)
+    assert not rerun.partial(some, locked)["passed"]
+    assert not rerun.partial({"s999": {"certainty_check": 3.0}}, locked)["passed"]
+    assert not rerun.partial({}, locked)["passed"]

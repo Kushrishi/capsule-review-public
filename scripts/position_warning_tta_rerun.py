@@ -15,9 +15,19 @@ rerun. Its gate:
 3. Every final60-only signal's AUROC equal, to three decimals, to the frozen comparison.
 4. Exactly 91 examinations tied in augmentation spread, as found in the frozen signals.
 
+The tolerance is fixed here, before any rerun, and is not loosened afterwards. The locked certainties are
+stored to 6 decimals. An earlier rerun on the same machine agreed to within 1e-6. A different GPU in full
+float32 is expected to differ by well under 1e-4, because each certainty averages many images. A pass is a rescoring that met this tolerance, not an exact reproduction: the frozen
+signals' hash cannot be matched on other hardware. The timm version used for the locked scoring was not
+recorded; the gate is what shows whether the version on the new machine gives the same model.
+
+Pilot first: score one archive, then `verify --partial`, which checks only rules 1-2 for the exams present
+and stops everything if any of them fail.
+
     python scripts/position_warning_tta_rerun.py score --bundles BUNDLES --model final60.pt --out PASSES
     python scripts/position_warning_tta_rerun.py signals --passes PASSES --out signals_final60.json
     python scripts/position_warning_tta_rerun.py verify --signals signals_final60.json --out verify.json
+    (pilot: score one archive, signals, then verify --signals pilot.json --partial)
     python scripts/position_warning_tta_rerun.py ties --signals signals_final60.json --verify verify.json --out ties.json
 """
 from __future__ import annotations
@@ -61,6 +71,9 @@ def score(a) -> None:
     net = timm.create_model(ck["arch"], num_classes=3)
     net.load_state_dict(ck["state"])
     dev = device()
+    # Full float32 on CUDA: TF32 would change logits by about 1e-3 and could not meet the tolerance.
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     net = net.to(dev).eval().to(memory_format=torch.channels_last)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, data in studies(a.bundles):
@@ -134,8 +147,26 @@ def check(fixed: dict, locked: list[dict], frozen: dict) -> dict:
     return out
 
 
+def partial(fixed: dict, locked: list[dict]) -> dict:
+    """Pilot gate on a subset: every scored exam is in the locked test, within tolerance, same warning."""
+    by = {r["exam"]: r for r in locked}
+    drift = {e: abs(v["certainty_check"] - by[e]["certainty"]) for e, v in fixed.items() if e in by}
+    out = {"exams": len(fixed), "all_in_locked_test": len(drift) == len(fixed),
+           "largest_certainty_difference": max(drift.values(), default=None),
+           "warnings_identical": all((fixed[e]["certainty_check"] < CUTOFF) == by[e]["warned"] for e in drift)}
+    out["passed"] = bool(fixed and out["all_in_locked_test"] and out["warnings_identical"]
+                         and out["largest_certainty_difference"] <= CERTAINTY_TOLERANCE)
+    return out
+
+
 def verify(a) -> None:
     fixed = json.loads(a.signals.read_text())["by_examination"]
+    if a.partial:
+        result = partial(fixed, json.loads(RESULT.read_text())["by_examination"])
+        print("PILOT PASSED" if result["passed"] else "PILOT FAILED: stop", json.dumps(result, indent=1))
+        sys.exit(0 if result["passed"] else 1)
+    if a.out is None:
+        raise SystemExit("--out is required for the full check.")
     result = check(fixed, json.loads(RESULT.read_text())["by_examination"], json.loads(FROZEN.read_text())["all"])
     result["signals_sha256"] = hashlib.sha256(a.signals.read_bytes()).hexdigest()
     with open(a.out, "x") as f:
@@ -185,7 +216,8 @@ def main() -> None:
     g.add_argument("--out", type=Path, required=True)
     v = sub.add_parser("verify")
     v.add_argument("--signals", type=Path, required=True)
-    v.add_argument("--out", type=Path, required=True)
+    v.add_argument("--out", type=Path)
+    v.add_argument("--partial", action="store_true", help="pilot on a few exams; checks rules 1-2 only")
     t = sub.add_parser("ties")
     t.add_argument("--signals", type=Path, required=True)
     t.add_argument("--verify", type=Path, required=True)
