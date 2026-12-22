@@ -3,9 +3,10 @@ message: "If you use this software, please cite it as below, with the commit you
 type: software
 title: "Capsule Review"
 abstract: >-
-  A local viewer for reviewing capsule-endoscopy image sequences, with a
-  pre-specified comparison of model-guided and evenly spaced frame selection
-  at a fixed image budget.
+  An offline viewer for capsule-endoscopy image sequences, with a model that
+  suggests where the capsule leaves the stomach and enters the colon and warns
+  when that may be far off. The warning's main test was fixed in advance.
+  Research software, not for clinical use.
 authors:
   - family-names: Rishi
     given-names: Kush
@@ -15,7 +16,8 @@ license: MIT
 repository-code: "https://github.com/Kushrishi/capsule-review-public"
 keywords:
   - capsule endoscopy
-  - frame selection
+  - gut position
+  - uncertainty
   - image review
   - research software
 url: "https://kushrishi.com"
