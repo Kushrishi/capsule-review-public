@@ -70,7 +70,7 @@ def score(a) -> None:
     ck = torch.load(a.model, map_location="cpu")
     net = timm.create_model(ck["arch"], num_classes=3)
     net.load_state_dict(ck["state"])
-    dev = device()
+    dev = torch.device("cuda") if torch.cuda.is_available() else device()   # the shared helper knows only MPS/CPU
     # Full float32 on CUDA: TF32 would change logits by about 1e-3 and could not meet the tolerance.
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
