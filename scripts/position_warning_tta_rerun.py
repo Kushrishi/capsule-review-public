@@ -75,9 +75,11 @@ def score(a) -> None:
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     net = net.to(dev).eval().to(memory_format=torch.channels_last)
+    torch.set_num_threads(a.threads)
+    wanted = {r["exam"] for r in json.loads(RESULT.read_text())["by_examination"]}   # the 321 locked exams only
     a.out.mkdir(parents=True, exist_ok=True)
     for name, data in studies(a.bundles):
-        if name in USED or (a.out / f"{name}.npz").exists():
+        if name in USED or name not in wanted or (a.out / f"{name}.npz").exists():
             continue
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             rows = images(archive)
@@ -211,6 +213,7 @@ def main() -> None:
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--workers", type=int, default=0)
     s.add_argument("--batch", type=int, default=128)
+    s.add_argument("--threads", type=int, default=4)
     g = sub.add_parser("signals")
     g.add_argument("--passes", type=Path, required=True)
     g.add_argument("--out", type=Path, required=True)
