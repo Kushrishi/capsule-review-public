@@ -1,0 +1,15 @@
+{"schema_version": 1,
+"signals_sha256": "c27f24500d582c17ce5242c1315a43959550b0d5a669a812501dead1ad7c852e",
+"status": "exploratory and post hoc: tie-aware recount after an amended rule 4 (the original verification failed); ensemble signals not included",
+"examinations": 321, "large_misses": 35, "flag_count": 101,
+"all": {
+"warning": {"examinations_in_ties": 0, "auprc": 0.4765997217058372, "aurc": 0.027610343290822233, "aurc_interval_95": [0.018057676665415037, 0.03875697343869814], "caught_at_same_flag_count": 27.0},
+"entropy_near": {"examinations_in_ties": 0, "auprc": 0.42530840148800886, "aurc": 0.029864055065707686, "aurc_interval_95": [0.018876516748269807, 0.04442522219311861], "caught_at_same_flag_count": 28.0},
+"entropy_all": {"examinations_in_ties": 2, "auprc": 0.34680790788691895, "aurc": 0.03345066422957435, "aurc_interval_95": [0.023643063469478923, 0.045040448219889104], "caught_at_same_flag_count": 22.0},
+"max_probability_near": {"examinations_in_ties": 0, "auprc": 0.44907427281099144, "aurc": 0.029715754560270334, "aurc_interval_95": [0.01915023365414998, 0.04311125261156141], "caught_at_same_flag_count": 27.0},
+"posterior_far": {"examinations_in_ties": 4, "auprc": 0.5049258229015002, "aurc": 0.026734152687380802, "aurc_interval_95": [0.016732854669126728, 0.03862859356358955], "caught_at_same_flag_count": 29.0},
+"tta_spread": {"examinations_in_ties": 138, "auprc": 0.24952129357347896, "aurc": 0.08181347891912122, "aurc_interval_95": [0.05404368094943837, 0.11173117249508198], "caught_at_same_flag_count": 17.0},
+"tta_information_near": {"examinations_in_ties": 4, "auprc": 0.38622754734580705, "aurc": 0.031323667728445616, "aurc_interval_95": [0.021509313754180297, 0.04257494848272545], "caught_at_same_flag_count": 25.0},
+"tta_entropy_near": {"examinations_in_ties": 4, "auprc": 0.4365394445197411, "aurc": 0.029343416136972878, "aurc_interval_95": [0.018330840930714215, 0.0441948017147313], "caught_at_same_flag_count": 29.0},
+"tta_certainty": {"examinations_in_ties": 0, "auprc": 0.4649940800740871, "aurc": 0.02721318639056227, "aurc_interval_95": [0.01788264960536617, 0.038214829267511734], "caught_at_same_flag_count": 28.0}
+}}
