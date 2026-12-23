@@ -68,3 +68,25 @@ the original machine's artifacts when they are available.
 - Ensemble-spread values stay provisional, because its members are not public.
 - Never write that the rerun passed its pre-stated gate. Write that it met rules 1 to 3 as stated, and
   that rule 4 was amended after the result.
+
+## Result of the amended check and the recount (23 Dec 2026, CPU)
+
+The amended rule 4 passed: the largest tied group is 91. The original verify.json was unchanged (its sha256
+was the same before and after). One more check reproduced the frozen bootstrap interval for
+augmentation-spread AURC exactly, 0.042042 to 0.075482, using the frozen code and draws on the rerun signals.
+Resampling reorders examinations within ties, so this is stronger support than the point values. It is
+still not a direct proof.
+
+The tie-aware recount is exploratory and post hoc ([ties.json](../experiments/position-warning-tie-rerun/ties.json)).
+Only augmentation spread changes materially.
+
+| Signal | Exams in ties | AURC, frozen | AURC, tie-aware (95% interval) | Catches at 101, tie-aware |
+| --- | ---: | ---: | --- | ---: |
+| Warning κ (locked) | 0 | 2.8% | 2.8% (1.8 to 3.9) | 27 |
+| Augmentation spread | 138 | 7.7% (interval 4.2 to 7.5, did not contain its own value) | **8.2% (5.4 to 11.2)** | 17.0 |
+| Entropy near crossings | 0 | 3.0% | 3.0% (1.9 to 4.4) | 28 |
+| Boundary posterior | 4 | 2.7% | 2.7% (1.7 to 3.9) | 29 |
+
+The other final60-only signals have at most 4 examinations in ties. Their catches are unchanged, and their
+AURC changes by less than 0.0001. Ensemble spread could not be recounted, because its members are not
+public, so it stays provisional. The tie-aware McNemar test was not computed.

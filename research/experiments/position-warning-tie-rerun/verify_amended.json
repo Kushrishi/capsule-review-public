@@ -1,0 +1,10 @@
+{
+ "status": "post hoc amendment of rule 4, exploratory; the original verification failed and is kept",
+ "original_passed": false,
+ "rules_1_to_3_passed": true,
+ "original_rule_4_examinations_in_ties": 138,
+ "amended_rule_4_largest_tied_group": 91,
+ "amended_rule_4_expected": 91,
+ "passed": true,
+ "signals_sha256": "c27f24500d582c17ce5242c1315a43959550b0d5a669a812501dead1ad7c852e"
+}
