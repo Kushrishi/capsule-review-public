@@ -29,6 +29,14 @@ and stops everything if any of them fail.
     python scripts/position_warning_tta_rerun.py verify --signals signals_final60.json --out verify.json
     (pilot: score one archive, signals, then verify --signals pilot.json --partial)
     python scripts/position_warning_tta_rerun.py ties --signals signals_final60.json --verify verify.json --out ties.json
+
+Post hoc amendment (23 Dec 2026, after the rerun's verify FAILED on rule 4 only; see
+research/docs/POSITION_WARNING_TIE_RERUN_AMENDMENT_20261223.md). Rule 4 counted every exam sharing a value
+(`ties()`), while the frozen record's "91" describes one value shared by 91 exams. The original failed
+verify.json is kept unchanged. `verify-amended` re-checks rule 4 as the largest tied group and is exploratory:
+
+    python scripts/position_warning_tta_rerun.py verify-amended --signals signals_final60.json --verify verify.json --out verify_amended.json
+    python scripts/position_warning_tta_rerun.py ties --signals signals_final60.json --verify verify_amended.json --out ties.json
 """
 from __future__ import annotations
 
@@ -177,6 +185,37 @@ def verify(a) -> None:
     sys.exit(0 if result["passed"] else 1)
 
 
+def largest_group(doubt: np.ndarray) -> int:
+    return int(np.unique(doubt, return_counts=True)[1].max())
+
+
+def amended(original: dict, fixed: dict, locked: list[dict]) -> dict:
+    """Post hoc rule 4: the largest tied group in augmentation spread is 91. Rules 1-3 must already have passed."""
+    rules_1_3 = bool(original.get("same_examinations") and original.get("certainty_within_tolerance")
+                     and original.get("warnings_identical") and all(v["match_3dp"] for v in original["auroc"].values()))
+    rows = sorted(locked, key=lambda r: r["exam"])
+    group = largest_group(np.array([fixed[r["exam"]]["tta_spread"] for r in rows]))
+    return {"status": "post hoc amendment of rule 4, exploratory; the original verification failed and is kept",
+            "original_passed": bool(original.get("passed")), "rules_1_to_3_passed": rules_1_3,
+            "original_rule_4_examinations_in_ties": original.get("tta_spread_ties"),
+            "amended_rule_4_largest_tied_group": group, "amended_rule_4_expected": TTA_TIES,
+            "passed": rules_1_3 and group == TTA_TIES}
+
+
+def verify_amended(a) -> None:
+    original = json.loads(a.verify.read_text())
+    sha = hashlib.sha256(a.signals.read_bytes()).hexdigest()
+    if original.get("signals_sha256") != sha:
+        raise SystemExit("The original verification was for other signals.")
+    result = amended(original, json.loads(a.signals.read_text())["by_examination"],
+                     json.loads(RESULT.read_text())["by_examination"])
+    result["signals_sha256"] = sha
+    with open(a.out, "x") as f:
+        f.write(json.dumps(result, indent=1) + "\n")
+    print(json.dumps(result, indent=1))
+    sys.exit(0 if result["passed"] else 1)
+
+
 def tie_aware(a) -> None:
     import position_warning_ties as t
     gate = json.loads(a.verify.read_text())
@@ -195,8 +234,10 @@ def tie_aware(a) -> None:
     table = {name: {"examinations_in_ties": t.ties(v), "auprc": t.auprc(bad, v), "aurc": t.aurc(bad, v),
                     "aurc_interval_95": np.percentile([t.aurc(bad[i], v[i]) for i in draws], [2.5, 97.5]).tolist(),
                     "caught_at_same_flag_count": t.caught(bad, v, k)} for name, v in doubt.items()}
-    out = {"schema_version": 1, "signals_sha256": sha,
-           "status": "exploratory: tie-aware recount on a verified rerun of final60; ensemble signals not included",
+    status = ("exploratory and post hoc: tie-aware recount after an amended rule 4 (the original verification failed)"
+              if "amended_rule_4_largest_tied_group" in gate else
+              "exploratory: tie-aware recount on a verified rerun of final60")
+    out = {"schema_version": 1, "signals_sha256": sha, "status": status + "; ensemble signals not included",
            "examinations": len(rows), "large_misses": int(bad.sum()), "flag_count": k, "all": table}
     with open(a.out, "x") as f:
         f.write(json.dumps(out, indent=1) + "\n")
@@ -225,8 +266,13 @@ def main() -> None:
     t.add_argument("--signals", type=Path, required=True)
     t.add_argument("--verify", type=Path, required=True)
     t.add_argument("--out", type=Path, required=True)
+    m = sub.add_parser("verify-amended")
+    m.add_argument("--signals", type=Path, required=True)
+    m.add_argument("--verify", type=Path, required=True, help="the original verify.json, unchanged")
+    m.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    {"score": score, "signals": signals, "verify": verify, "ties": tie_aware}[a.step](a)
+    {"score": score, "signals": signals, "verify": verify, "verify-amended": verify_amended,
+     "ties": tie_aware}[a.step](a)
 
 
 if __name__ == "__main__":

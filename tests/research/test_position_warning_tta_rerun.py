@@ -73,3 +73,19 @@ def test_pilot_gate_on_a_subset():
     assert not rerun.partial(some, locked)["passed"]
     assert not rerun.partial({"s999": {"certainty_check": 3.0}}, locked)["passed"]
     assert not rerun.partial({}, locked)["passed"]
+
+
+def test_amended_rule_4_uses_the_largest_group_and_needs_rules_1_to_3(monkeypatch):
+    fixed, locked, _ = fake()
+    for i, e in enumerate(sorted(fixed)):
+        fixed[e]["tta_spread"] = 0.0 if i < 10 else (0.5 if i < 14 else float(i))
+    rows = sorted(locked, key=lambda r: r["exam"])
+    bad = np.array([max(r["error_pct"]) > 5 for r in rows])
+    frozen = {s: {"auroc": rerun.auroc(bad, np.array([fixed[r["exam"]][s] for r in rows]))} for s in rerun.SIGNALS}
+    monkeypatch.setattr(rerun, "TTA_TIES", 10)
+    original = rerun.check(fixed, locked, frozen)
+    assert original["tta_spread_ties"] == 14 and not original["passed"]
+    out = rerun.amended(original, fixed, locked)
+    assert out["passed"] and out["amended_rule_4_largest_tied_group"] == 10 and not out["original_passed"]
+    original["warnings_identical"] = False
+    assert not rerun.amended(original, fixed, locked)["passed"]
