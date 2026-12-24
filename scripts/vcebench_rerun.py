@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Exploratory: our training of VCEBench's Swin-Tiny TCN on Galar 1-60, a fidelity gate on the 100 Rhode Island
-development exams (already used), then one scoring of the 321 Rhode Island test exams, read by the locked warning.
-Galar 61-80 section labels stay unused (AGENTS.md).
+"""Exploratory: our training of VCEBench's Swin-Tiny TCN on Galar 1-60, an implementation stop gate on those same
+(in-sample) exams, a reported run on the 100 Rhode Island development exams, then one scoring of the 321 Rhode
+Island test exams, read by the locked warning. Galar 61-80 section labels stay unused (AGENTS.md).
 
 Plan: research/docs/VCEBENCH_SECOND_NETWORK_PLAN_20261224.md (frozen with this file).
 Method code is VCEBench's own (github.com/Lottie-641/VCEBench, MIT, commit 7f55c35), imported unchanged
@@ -10,9 +10,10 @@ from --vcebench. Only the training loop, resume, inference cache and analysis ar
     python scripts/vcebench_rerun.py split --vcebench VCE --out split.csv
     python scripts/vcebench_rerun.py train --vcebench VCE --anchors A --context C --out RUN
     python scripts/vcebench_rerun.py check-cache --vcebench VCE --anchors A_TRAIN --context C --ckpt RUN/final.pt --out cache.json
-    python scripts/vcebench_rerun.py score-ri --set dev --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out DEVPROBS
-    python scripts/vcebench_rerun.py gate --probs DEVPROBS --bundles DIR --out gate.json
-    python scripts/vcebench_rerun.py score-ri --set test --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out PROBS
+    python scripts/vcebench_rerun.py gate --vcebench VCE --manifest GALARPACK/metadata/train_frame_manifest.csv --root GALARPACK --ckpt RUN/final.pt --out gate.json
+    python scripts/vcebench_rerun.py score-ri --set dev --gate gate.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out DEVPROBS
+    python scripts/vcebench_rerun.py dev-report --probs DEVPROBS --bundles DIR --out dev.json
+    python scripts/vcebench_rerun.py score-ri --set test --gate gate.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out PROBS
     (then position_warning.py warn / evaluate on PROBS, unchanged)
     python scripts/vcebench_rerun.py analyse --probs PROBS --evaluated out.json --ours LOCKED_RESULT --out analysis.json
 
@@ -49,7 +50,7 @@ CONFIG = {
 }
 ACCUM = CONFIG["effective_batch"] // CONFIG["micro_batch"]
 UPPER = 3                         # mouth, esophagus, stomach -> upper; then small intestine, colon
-GATE_PASS = 0.90                  # 100 RI dev exams: fixed guess 0.844, our model 0.977
+GATE_PASS = 0.90                  # in-sample Galar 1-60; Galar fixed guess was 0.683-0.727 (GUT_POSITION docs)
 DEV_RESULT = Path(__file__).resolve().parents[1] / "research/experiments/rhode-island-position/result.json"
 FLOOR = np.log(1e-6)              # the locked floor (position_warning.FLOOR)
 
@@ -331,8 +332,8 @@ def score_ri(a) -> None:
     model, dev = load_final(a)
     source = RESULT if a.set == "test" else DEV_RESULT
     wanted = {r["exam"] for r in json.loads(source.read_text())["by_examination"]}
-    if a.set == "test" and not json.loads(a.gate.read_text())["passed"]:
-        raise SystemExit("The fidelity gate did not pass: Rhode Island test exams are not scored.")
+    if not json.loads(a.gate.read_text())["passed"]:
+        raise SystemExit("The implementation gate did not pass: Rhode Island is not scored.")
     a.out.mkdir(parents=True, exist_ok=True)
     for name, data in studies(a.bundles):
         if name in USED or name not in wanted or (a.out / f"{name}.json").exists():
@@ -348,27 +349,84 @@ def score_ri(a) -> None:
         print(f"{name}: {len(rows)}", flush=True)
 
 
+def regions(logp: np.ndarray) -> np.ndarray:
+    """Decoded 3-class region of every image (locked ordered decoder)."""
+    from position_warning import best
+    a, b, _ = best(np.maximum(logp, FLOOR))
+    n = np.arange(len(logp))
+    return (n >= a).astype(int) + (n >= b)
+
+
+def fixed_guess_agreement(labels: dict) -> dict:
+    """Agreement of the strongest fixed guess: both crossings at the median share over these exams
+    (as rhode_island_position.evaluate)."""
+    def split_of(y):
+        y = np.asarray(y)
+        return [int(np.argmax(y >= 1)) / len(y) if (y >= 1).any() else 1.0,
+                int(np.argmax(y >= 2)) / len(y) if (y >= 2).any() else 1.0]
+    g = np.median([split_of(y) for y in labels.values()], axis=0)
+    out = {}
+    for k, y in labels.items():
+        n = np.arange(len(y))
+        place = (n >= round(g[0] * len(y))).astype(int) + (n >= round(g[1] * len(y)))
+        out[k] = float((place == np.asarray(y)).mean())
+    return out
+
+
+def gate_result(logps: dict, labels: dict) -> dict:
+    model = {k: float((regions(np.asarray(logps[k])) == np.asarray(labels[k])).mean()) for k in labels}
+    guess = fixed_guess_agreement(labels)
+    m, f = float(np.mean(list(model.values()))), float(np.mean(list(guess.values())))
+    return {"exams": len(model), "mean_agreement": m, "fixed_guess": f, "pass_mark": GATE_PASS,
+            "passed": m >= GATE_PASS and m > f, "by_exam": model,
+            "note": "in-sample (training exams): checks the implementation, says nothing about new exams"}
+
+
 def gate(a) -> None:
-    """Fidelity gate on the 100 RI development exams, through the unchanged rhode_island_position evaluate.
-    Pass: mean decoded agreement >= 0.90 and above the fixed guess. Else the test exams are not scored."""
+    """Stop gate for implementation defects: final checkpoint, eval mode, full scoring path, Galar 1-60."""
+    import tarfile
+    import pandas as pd
+    import torch
+    from PIL import Image
+    model, dev = load_final(a)
+    man = pd.read_csv(a.manifest)
+    if not set(man["video_id"].astype(int)) <= set(CONFIG["train_videos"]):
+        raise SystemExit("The gate runs on Galar 1-60 only.")
+    m, s_ = torch.tensor(CONFIG["mean"])[:, None, None], torch.tensor(CONFIG["std"])[:, None, None]
+    logps, labels = {}, {}
+    for vid, rows in man.sort_values(["video_id", "video_pos"]).groupby("video_id"):
+        got = {}
+        for tar, part in rows.groupby("tar_path", sort=False):
+            with tarfile.open(a.root / tar) as t:
+                for key in part["sample_key"]:
+                    img = Image.open(io.BytesIO(t.extractfile(f"{key}.jpg").read())).convert("RGB")
+                    got[key] = ((torch.from_numpy(np.asarray(img, np.float32) / 255).permute(2, 0, 1)) - m) / s_
+        x = torch.stack([got[k] for k in rows["sample_key"]]).to(dev)   # rows are in video_pos order
+        with torch.no_grad():
+            logps[str(vid)] = to_three(logits_cached(model, x).float().cpu().numpy())
+        sec = rows["section_id"].to_numpy()
+        labels[str(vid)] = np.where(sec <= 2, 0, sec - 2).tolist()      # mouth/esophagus/stomach -> upper
+    out = gate_result(logps, labels)
+    a.out.write_text(json.dumps(out, indent=1) + "\n")
+    print({k: out[k] for k in ("exams", "mean_agreement", "fixed_guess", "passed")})
+
+
+def dev_report(a) -> None:
+    """The 100 RI development exams: always reported, never a pass mark (unchanged rhode_island_position evaluate)."""
     import subprocess
     merged = {}
     for p in sorted(a.probs.glob("*.json")):
         merged |= json.loads(p.read_text())
     if set(merged) != {r["exam"] for r in json.loads(DEV_RESULT.read_text())["by_examination"]}:
-        raise SystemExit("The gate needs exactly the 100 development exams.")
+        raise SystemExit("The development report needs exactly the 100 development exams.")
     one = a.out.with_suffix(".probs.json")
     one.write_text(json.dumps(merged))
     sha = hashlib.sha256(one.read_bytes()).hexdigest()
-    ev = a.out.with_suffix(".evaluate.json")
     subprocess.run([sys.executable, str(Path(__file__).with_name("rhode_island_position.py")), "evaluate",
-                    "--bundles", str(a.bundles), "--probs", str(one), "--sha256", sha, "--out", str(ev)], check=True)
-    m = json.loads(ev.read_text())["mean_agreement"]
-    out = {"exams": len(merged), "mean_agreement": m["model"], "fixed_guess": m["fixed_guess"],
-           "pass_mark": GATE_PASS, "passed": m["model"] >= GATE_PASS and m["model"] > m["fixed_guess"],
-           "probs_sha256": sha}
-    a.out.write_text(json.dumps(out, indent=1) + "\n")
-    print(out)
+                    "--bundles", str(a.bundles), "--probs", str(one), "--sha256", sha, "--out", str(a.out)], check=True)
+    m = json.loads(a.out.read_text())["mean_agreement"]
+    if m["model"] <= m["fixed_guess"]:
+        print("Not above the fixed guess: look for a named defect in the RI input path before scoring the 321.")
 
 
 # ---------- analysis (after position_warning.py evaluate) ----------
@@ -503,15 +561,19 @@ def main() -> None:
     for k in ("--vcebench", "--bundles", "--ckpt", "--out"):
         r.add_argument(k, type=Path, required=True)
     r.add_argument("--batch", type=int, default=256); r.add_argument("--full-clips", action="store_true")
-    r.add_argument("--set", choices=("dev", "test"), required=True); r.add_argument("--gate", type=Path)
+    r.add_argument("--set", choices=("dev", "test"), required=True); r.add_argument("--gate", type=Path, required=True)
     g = sub.add_parser("gate")
-    for k in ("--probs", "--bundles", "--out"):
+    for k in ("--vcebench", "--manifest", "--root", "--ckpt", "--out"):
         g.add_argument(k, type=Path, required=True)
+    d = sub.add_parser("dev-report")
+    for k in ("--probs", "--bundles", "--out"):
+        d.add_argument(k, type=Path, required=True)
     n = sub.add_parser("analyse")
     for k in ("--probs", "--evaluated", "--ours", "--out"):
         n.add_argument(k, type=Path, required=True)
     a = p.parse_args()
     {"split": split, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
+     "dev-report": dev_report,
      "analyse": analyse}[a.cmd](a)
 
 

@@ -142,3 +142,25 @@ def test_class_weights_are_theirs():
     n = 3000
     expect = [min(max(n / (5 * max(c, 1)), .1), 20.) for c in (10, 0, 500, 2000, 490)]
     assert w == pytest.approx(expect)
+
+
+def test_gate_needs_more_than_the_fixed_guess():
+    rng = np.random.default_rng(2)
+    labels, good, bad = {}, {}, {}
+    for k in range(10):
+        n = 400
+        a, b = int(rng.integers(30, 80)), int(rng.integers(250, 350))
+        y = np.r_[np.zeros(a, int), np.ones(b - a, int), 2 * np.ones(n - b, int)]
+        labels[str(k)] = y.tolist()
+        lp = np.full((n, 3), np.log(0.05)); lp[np.arange(n), y] = np.log(0.9)
+        good[str(k)] = lp
+        bad[str(k)] = np.full((n, 3), np.log(1 / 3)) + np.r_[[0., 0., 1e-3]]   # always colon
+    g = v.gate_result(good, labels)
+    assert g["passed"] and g["mean_agreement"] == pytest.approx(1.0)
+    assert not v.gate_result(bad, labels)["passed"]
+    assert g["fixed_guess"] < g["mean_agreement"]
+
+
+def test_regions_follow_the_decoder():
+    lp = np.log(np.array([[.9, .05, .05]] * 5 + [[.05, .9, .05]] * 10 + [[.05, .05, .9]] * 5))
+    assert v.regions(lp).tolist() == [0] * 5 + [1] * 10 + [2] * 5
