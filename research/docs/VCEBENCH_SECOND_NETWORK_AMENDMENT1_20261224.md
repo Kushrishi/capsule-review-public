@@ -80,3 +80,6 @@ The internal re-check at 821a30d cleared the sandbox for the `test` mode. It fou
 
 ## Which Galar labels (decided 24 Dec 2026, before any label file was opened)
 Figshare v2 holds the original labels (Galar_labels_and_metadata.7z, Labels/1.csv-80.csv) and a later 20251215_Labels_Updated.zip. VCEBench's README builds from `source_labels/Labels`. Rule, fixed now: use the label set whose per-exam frame counts for exams 1-60 equal those in their split file (splits/galar_split_64_16.csv, 3,278,984 in total). The shards step now checks every exam, not only the total. Check the original set first. If it matches, it is used and the updated set is not opened. If it doesn't, the updated set's exam 1-60 files are tried, and the outcome is recorded here. Only Labels/1.csv-60.csv are ever extracted. The 61-80 files stay inside the archive.
+
+## Sandbox test rerun (24 Dec 2026, desktop, repo fb2f6e3, Kush's "Rerun once")
+23 passed, 0 failed, 1 skipped (the outside-sandbox guard test, by design), in 6.8 s. Both earlier failures pass: cached features equal full clips in FP32, and our learning-rate schedule matches theirs. The VCEBench files still match the pinned list, and the tests left nothing in the work folder.
