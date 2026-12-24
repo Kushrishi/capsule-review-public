@@ -67,3 +67,9 @@ The internal re-check at 821a30d cleared the sandbox for the `test` mode. It fou
 - vcebench_extract.sh closes inherited file descriptors, as the sandbox script does.
 - peak_rss_gb() misses running data workers. It is a lower bound and is not cited as evidence for the 4 GB target.
 - The shards step is now one function (build_pack) with the exam list and frame count as inputs. A sandbox-only test runs it end to end on a tiny synthetic Galar (2 exams, 40 frames each). The test then passes one clip through their dataset and draws batches from their sampler, all before any real data.
+
+## First sandbox test run (24 Dec 2026, desktop, repo a0057eb, after Kush's yes in the thread)
+21 passed, 2 failed, 1 skipped (the outside-sandbox guard test, by design).
+- Both failures had one cause in our sandbox. torchvision imports torch._dynamo, which calls getpass.getuser(). The sandbox has no /etc/passwd and set no USER, so the call failed with `KeyError: getpwuid(): uid not found: 1000`. The second failure (`Artifact of type=precompile already registered`) is a knock-on: the torch module was left half-imported in the same process.
+- The fix is in the bwrap line: `--setenv USER sandbox --setenv LOGNAME sandbox`. getpass reads these before it reads passwd. No other change.
+- No VCEBench code was edited. Afterwards, the work folder held only the copied weights, and the source files still matched the pinned list.

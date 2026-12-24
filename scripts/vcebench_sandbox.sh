@@ -62,7 +62,7 @@ exec env -i PATH=/usr/bin:/bin LANG=C.UTF-8 bwrap \
   --proc /proc --dev /dev "${GPU[@]}" \
   --tmpfs /tmp --tmpfs /home --dir /home/sandbox \
   --ro-bind "$VENV" /venv --ro-bind "$VCE" /vce --ro-bind "$REPO" /repo --bind "$WORK" /work \
-  --setenv HOME /home/sandbox --setenv TORCH_HOME /work/torch-cache \
+  --setenv HOME /home/sandbox --setenv USER sandbox --setenv LOGNAME sandbox --setenv TORCH_HOME /work/torch-cache \
   --setenv PYTHONNOUSERSITE 1 --setenv PYTHONDONTWRITEBYTECODE 1 \
   --setenv OMP_NUM_THREADS 4 --setenv MKL_NUM_THREADS 4 --chdir /work \
   "${RUN[@]}" </dev/null
