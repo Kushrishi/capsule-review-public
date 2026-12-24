@@ -89,7 +89,7 @@ The sealed runner accepts only `roster_status: "provisional"`; an approved exter
 
 ## Data and limits
 
-- [Galar](https://doi.org/10.1038/s41597-025-05112-7) (CC BY 4.0, [data](https://doi.org/10.25452/figshare.plus.25304616.v2)): 80 examinations. Examinations 11–20 are now inspected. Examinations 61–80 were used once, for a [pre-specified](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md) blood test ([result](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md)). An earlier file-integrity check had decompressed their label bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)).
+- [Galar](https://doi.org/10.1038/s41597-025-05112-7) (CC BY 4.0, [data](https://doi.org/10.25452/figshare.plus.25304616.v2)): 80 examinations. [VCEBench](https://arxiv.org/abs/2612.21658) (Luo et al., AAAI-27) benchmarks 18 visual models on Galar for anomaly recognition and anatomical section classification under its own split, so its numbers are not comparable to those here. Examinations 11–20 are now inspected. Examinations 61–80 were used once, for a [pre-specified](../research/docs/GALAR_61_80_SHORT_EVENT_LOCK_20261215.md) blood test ([result](../research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md)). An earlier file-integrity check had decompressed their label bytes ([disclosure](../research/docs/GALAR_RUN_COVERAGE_RESULTS.md#technical-integrity-check-correction-disclosed)).
 - Examination IDs are not authenticated unique patients. A `blood=1` label is not a diagnosis, and unknown labels stay unknown.
 - Images, labels, scores and weights stay outside public Git and CI ([public release safety](PUBLIC_RELEASE_SAFETY.md)).
 
