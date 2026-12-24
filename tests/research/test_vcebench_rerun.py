@@ -272,3 +272,10 @@ def test_checkpoints_load_with_weights_only_and_keep_the_previous(tmp_path):
     assert got["step"] == 2 and torch.load(path.with_suffix(".prev"), weights_only=True)["step"] == 1
     back = np.random.RandomState(); back.set_state(v.np_state_from_lists(got["np_rng"]))
     assert back.rand() == rng.rand()
+
+
+@needs_vce
+def test_their_import_loads_no_timm_or_mm_packages():
+    v.their(Path(VCE))
+    loaded = {m.split(".")[0] for m in sys.modules}
+    assert "timm" not in loaded and not any(m.startswith("mm") for m in loaded)
