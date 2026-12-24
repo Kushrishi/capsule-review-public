@@ -49,3 +49,16 @@ Verdict: proportionate risk for running the listed modules in an isolated, netwo
   - Peak is about 2 x 203 GB, plus roughly 0.45 x the earlier archives as small PNGs: about 440 GB of 813 GB free.
   - The shard build (~66 GB) then runs, and the small PNGs are deleted. RI is fetched only after training.
   - Stop if free disk falls below 100 GB.
+
+## Corrections (Amendment 1, 24 Dec 2026)
+An internal read-only check of this review found the errors below. The text above is kept as it was written. See research/docs/VCEBENCH_SECOND_NETWORK_AMENDMENT1_20261224.md for the fixes.
+- **"What we execute" was incomplete.** Importing the four entry points runs 23 VCEBench modules at import time (a static import-graph count, re-checked). The list above misses:
+  - vcebench/datasets/mmpretrain_galar_transforms, galar_2d, galar_base, galar_tasks and pathology_coarse_anchor;
+  - every vcebench/metrics module (galar_binary_metrics, galar_multilabel_metrics, galar_video_metrics, io);
+  - every vcebench/utils module (galar_schema, galar_tar_io, runtime_data, train_common).
+  At module level these hold constants, loggers, optional try-imports and guarded registry decorators, apart from the side effect below.
+- **"No side effects beyond sys.path inserts" was wrong.** vcebench/utils/galar_tar_io.py:16 sets `ImageFile.LOAD_TRUNCATED_IMAGES = True` for the whole process, so a damaged image would decode silently. Our code now sets it back to False after the import.
+- **Environment reads were under-reported.** train_galar_2d.py also reads os.environ for checkpoint-path variables (lines 128, 165, 188, 197, 259) and for WORLD_SIZE/LOCAL_RANK (1101, 1142, 3092, 3857-3858). All of these are in functions we don't call. No credential variable is read. The sandbox now starts from an empty environment (`env -i`), so there is nothing to read anyway.
+- **The .7z extraction step was not covered.** 7z handles untrusted archives. It now runs in its own sandbox (scripts/vcebench_extract.sh) after an MD5 check, and links are refused.
+- **The isolation described in the plan had defects.** Code inside the writable folder, host environment visible at /proc/1/environ, added files passing the hash check, no guard against importing outside the sandbox, and SIGTERM not reaching Python. All are fixed in Amendment 1.
+- **Our checkpoint loads used weights_only=False.** They now use weights_only=True.

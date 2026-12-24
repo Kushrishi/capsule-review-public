@@ -4,16 +4,21 @@
 Island test exams, read by the locked warning. Galar 61-80 section labels stay unused (AGENTS.md).
 
 Plan: research/docs/VCEBENCH_SECOND_NETWORK_PLAN_20261224.md (frozen with this file).
+Amendment 1 (24 Dec 2026, before any download, training or scoring): research/docs/VCEBENCH_SECOND_NETWORK_AMENDMENT1_20261224.md.
 Method code is VCEBench's own (github.com/Lottie-641/VCEBench, MIT, commit 7f55c35), imported unchanged
 from --vcebench. Only the training loop, resume, inference cache and analysis are ours.
 
+Every step that imports their code runs only inside scripts/vcebench_sandbox.sh (their() refuses otherwise).
+The only safe pause is `touch RUN/PAUSE` (train only); a signal to the sandbox kills the run without a checkpoint.
+
     python scripts/vcebench_rerun.py split --vcebench VCE --out split.csv
+    python scripts/vcebench_rerun.py shards --vcebench VCE --labels LABELS_1_60 --frames PREPARED --out GALARPACK
     python scripts/vcebench_rerun.py train --vcebench VCE --anchors A --context C --out RUN
     python scripts/vcebench_rerun.py check-cache --vcebench VCE --anchors A_TRAIN --context C --ckpt RUN/final.pt --out cache.json
     python scripts/vcebench_rerun.py gate --vcebench VCE --manifest GALARPACK/metadata/train_frame_manifest.csv --root GALARPACK --ckpt RUN/final.pt --out gate.json
-    python scripts/vcebench_rerun.py score-ri --set dev --gate gate.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out DEVPROBS
+    python scripts/vcebench_rerun.py score-ri --set dev --gate gate.json --cache-check cache.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out DEVPROBS
     python scripts/vcebench_rerun.py dev-report --probs DEVPROBS --bundles DIR --out dev.json
-    python scripts/vcebench_rerun.py score-ri --set test --gate gate.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out PROBS
+    python scripts/vcebench_rerun.py score-ri --set test --gate gate.json --cache-check cache.json --dev-report dev.json --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out PROBS
     (then position_warning.py warn / evaluate on PROBS, unchanged)
     python scripts/vcebench_rerun.py analyse --probs PROBS --evaluated out.json --ours LOCKED_RESULT --out analysis.json
 
@@ -53,10 +58,21 @@ UPPER = 3                         # mouth, esophagus, stomach -> upper; then sma
 GATE_PASS = 0.90                  # in-sample Galar 1-60; Galar fixed guess was 0.683-0.727 (GUT_POSITION docs)
 DEV_RESULT = Path(__file__).resolve().parents[1] / "research/experiments/rhode-island-position/result.json"
 FLOOR = np.log(1e-6)              # the locked floor (position_warning.FLOOR)
+GALAR_1_60_FRAMES = 3_278_984     # annotated frames of Galar 1-60 (their split file)
+GPU_LIMIT_GB = 14.0               # desktop limit, shared with gaming and TrueMargin
+MAX_OPEN_ARCHIVES = 700           # their scripts/common.sh value; speed only, no effect on results
+
+
+def in_sandbox() -> bool:
+    """True only inside scripts/vcebench_sandbox.sh: /vce mounted, tmpfs home, no /mnt (Windows drives), no /run."""
+    return (Path("/vce").is_dir() and Path("/home/sandbox").is_dir()
+            and not Path("/mnt").exists() and not Path("/run").exists())
 
 
 def their(vce: Path):
-    """Put VCEBench on the path and return the pieces used unchanged."""
+    """Put VCEBench on the path and return the pieces used unchanged. Refuses outside the sandbox."""
+    if Path(vce) != Path("/vce") or not in_sandbox():
+        raise SystemExit("VCEBench code is imported only inside scripts/vcebench_sandbox.sh.")
     for p in (vce, vce / "tools" / "pipeline"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
@@ -64,7 +80,32 @@ def their(vce: Path):
     from vcebench.datasets.galar_context_block import GalarContextBlockDataset
     from vcebench.datasets.pathology_samplers import PathologyShuffledNoReplacementBatchSampler
     import train_galar_2d
+    from PIL import ImageFile
+    ImageFile.LOAD_TRUNCATED_IMAGES = False      # their galar_tar_io.py sets True at import: damaged images must fail
     return SwinTinyTCN, GalarContextBlockDataset, PathologyShuffledNoReplacementBatchSampler, train_galar_2d
+
+
+def cap_gpu(dev) -> None:
+    """Keep this process under the 14 GB GPU limit (an out-of-memory error, not a slowdown, if exceeded)."""
+    import torch
+    if dev.type == "cuda":
+        total = torch.cuda.get_device_properties(dev).total_memory / 1e9
+        torch.cuda.set_per_process_memory_fraction(min(1.0, GPU_LIMIT_GB / total), dev)
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def peak_rss_gb() -> float:
+    """Peak resident memory of this process and its finished children (data workers), for the 4 GB target."""
+    import resource
+    kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss + resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return kb / 1e6
 
 
 # ---------- schedule, batches, resume (pure; tested on synthetic data) ----------
@@ -178,6 +219,39 @@ def logits_full(model, images, batch: int = 32):
     return torch.cat(out)
 
 
+def logits_stream(model, dev, tensors, batch: int = 256):
+    """logits_cached for an exam given as an iterator of (3, 224, 224) CPU tensors in image order. Only the
+    768-value features are kept, so memory does not grow with images (Amendment 1, item 7). Same arithmetic."""
+    import torch
+    feats, buf = [], []
+    for x in tensors:
+        buf.append(x)
+        if len(buf) == batch:
+            feats.append(model.backbone(torch.stack(buf).to(dev))); buf = []
+    if buf:
+        feats.append(model.backbone(torch.stack(buf).to(dev)))
+    feats = torch.cat(feats)
+    idx = torch.as_tensor(clip_index(len(feats)), device=feats.device)
+    return torch.cat([head_from_features(model, feats[idx[i:i + batch]]) for i in range(0, len(idx), batch)])
+
+
+def logits_full_stream(model, dev, tensors, n: int, batch: int = 32):
+    """logits_full for an iterator of n images, holding only the images the current clips need."""
+    import torch
+    offs = CONFIG["offsets"]
+    back, ahead = -min(offs), max(offs)
+    idx, it, buf, loaded, out = clip_index(n), iter(tensors), {}, 0, []
+    for s in range(0, n, batch):
+        e = min(n, s + batch)
+        while loaded <= min(n - 1, e - 1 + ahead):
+            buf[loaded] = next(it); loaded += 1
+        for k in [k for k in buf if k < s - back]:
+            del buf[k]
+        clips = torch.stack([torch.stack([buf[int(j)] for j in row]) for row in idx[s:e]])   # B, T, C, H, W
+        out.append(model(clips.permute(0, 2, 1, 3, 4).to(dev)))
+    return torch.cat(out)
+
+
 def ri_transform(png: bytes):
     """RI image -> 224 Lanczos -> JPEG q90 4:2:0 -> normalised tensor, as their builder stores Galar."""
     import torch
@@ -206,6 +280,7 @@ def downscale(src: Path, dst: Path) -> None:
     (galar_wds_builder.py:365), so its JPEG output equals building from the original frame."""
     from PIL import Image
     with Image.open(src) as im:
+        im.load()                                 # a truncated frame fails here (LOAD_TRUNCATED_IMAGES is False)
         rgb = im.convert("RGB")
         if rgb.size != (CONFIG["image_size"],) * 2:
             rgb = rgb.resize((CONFIG["image_size"],) * 2, resample=Image.Resampling.LANCZOS)
@@ -233,6 +308,49 @@ def prepare(a) -> None:
         print(f"{vid}: {len(frames)} frames", flush=True)
 
 
+def label_files_1_60(labels: Path) -> list[Path]:
+    """The label folder must hold exactly Galar 1.csv-60.csv: their loader reads every <number>.csv it finds,
+    and the 61-80 section labels stay unread (AGENTS.md)."""
+    numeric = sorted((p for p in labels.glob("*.csv") if p.stem.isdigit()), key=lambda p: int(p.stem))
+    if [int(p.stem) for p in numeric] != CONFIG["train_videos"]:
+        raise SystemExit("The label folder must hold exactly 1.csv to 60.csv (no 61-80).")
+    return numeric
+
+
+def missing_frames(index, frames: Path) -> list[str]:
+    """Every indexed frame must exist under frames/<video_id>/ (their own check samples 3 per exam)."""
+    out = []
+    for vid, group in index.groupby("video_id", sort=True):
+        have = {p.name for p in (frames / str(int(vid))).glob("*")}
+        out += [f"{int(vid)}/{m}" for m in group["source_member"] if m not in have]
+    return out
+
+
+def shards(a) -> None:
+    """Build their frame and context-block shards for Galar 1-60 with their builder, unchanged. Resumable:
+    the builder skips finished shards. Pass OUT/metadata/train_target_manifest.csv as --anchors to train."""
+    their(a.vcebench)
+    label_files_1_60(a.labels)
+    sys.path.insert(0, str(a.vcebench / "tools" / "data"))
+    import galar_wds_builder as g
+    index, summary = g.load_source_index(a.labels, corrected_results_csv=None)
+    if set(index["video_id"].astype(int)) != set(CONFIG["train_videos"]) or len(index) != GALAR_1_60_FRAMES:
+        raise SystemExit(f"Labels must be exactly Galar 1-60 with {GALAR_1_60_FRAMES:,} frames, got {len(index):,}.")
+    gone = missing_frames(index, a.frames)
+    if gone:
+        raise SystemExit(f"{len(gone)} indexed frames are missing, e.g. {gone[:5]}")
+    bad = g.validate_source_frames(index, a.frames)
+    bad = bad[bad["status"] != "ok"]
+    if len(bad):
+        raise SystemExit(bad.head(10).to_string())
+    a.out.mkdir(parents=True, exist_ok=True)
+    g.build_frame_wds(index, raw_frames_root=a.frames, output_root=a.out, partition="train")
+    g.build_context_block_wds(index, raw_frames_root=a.frames, output_root=a.out, partition="train")
+    audit = g.audit_wds(a.out, partition="train")
+    (a.out / "shards_summary.json").write_text(json.dumps({"source": summary, "audit": audit}, indent=1, default=str) + "\n")
+    print(summary, audit)
+
+
 def build(model_cls, pretrained: bool = True):
     return model_cls(num_outputs=CONFIG["num_classes"], pretrained=pretrained,
                      hidden_dim=CONFIG["hidden_dim"], dropout=CONFIG["dropout"])
@@ -241,13 +359,15 @@ def build(model_cls, pretrained: bool = True):
 _SIGNALLED = False
 
 
-def _on_signal(signum, frame):            # SIGTERM / SIGINT: finish the current step, checkpoint, exit
+def _on_signal(signum, frame):            # SIGINT reaching Python directly (not through bwrap): finish the step
     global _SIGNALLED
     _SIGNALLED = True
 
 
 def stop_requested(out: Path) -> bool:
-    """A pause is asked for by a signal or by creating the file PAUSE in the run folder (e.g. before gaming)."""
+    """A pause is asked for by creating the file PAUSE in the run folder (`touch RUN/PAUSE`, e.g. before gaming).
+    That is the only safe pause: bwrap does not pass SIGTERM on, so killing the sandbox loses the work since
+    the last checkpoint (at most ceil(total/16) = 6,405 steps, about 1.2 h)."""
     if (out / "PAUSE").exists():
         (out / "PAUSE").unlink()
         return True
@@ -255,10 +375,30 @@ def stop_requested(out: Path) -> bool:
 
 
 def save(path: Path, **state) -> None:
+    """Write, fsync, keep the previous file as <name>.prev, then rename into place."""
+    import os
     import torch
     tmp = path.with_suffix(".partial")
-    torch.save(state, tmp)
-    tmp.rename(path)
+    with open(tmp, "wb") as f:
+        torch.save(state, f)
+        f.flush(); os.fsync(f.fileno())
+    if path.exists():
+        os.replace(path, path.with_suffix(".prev"))
+    os.replace(tmp, path)
+    d = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(d)
+    finally:
+        os.close(d)
+
+
+def np_state_to_lists(st) -> list:
+    """numpy's RNG state as plain values, so checkpoints load with weights_only=True."""
+    return [st[0], st[1].tolist(), int(st[2]), int(st[3]), float(st[4])]
+
+
+def np_state_from_lists(st) -> tuple:
+    return (st[0], np.asarray(st[1], dtype=np.uint32), st[2], st[3], st[4])
 
 
 def train(a) -> None:
@@ -270,14 +410,17 @@ def train(a) -> None:
     ds = Dataset(target_manifest_csv=a.anchors, context_block_root=a.context, mode="clip", split="train",
                  clip_len=CONFIG["clip_len"], temporal_stride=CONFIG["temporal_stride"],
                  input_already_image_size="auto", task_type="multiclass", class_column="section_id",
-                 target_columns=["mouth", "esophagus", "stomach", "small_intestine", "colon"])
+                 target_columns=["mouth", "esophagus", "stomach", "small_intestine", "colon"],
+                 max_open_archives=MAX_OPEN_ARCHIVES)
     if not set(ds.df["video_id"].astype(int)) <= set(CONFIG["train_videos"]):
         raise SystemExit("Training anchors include exams outside Galar 1-60.")
     total = total_steps(len(ds))
     weights = t2d._auto_multiclass_class_weight(ds, class_column="section_id", num_classes=CONFIG["num_classes"],
                                                 min_class_weight=CONFIG["min_class_weight"],
                                                 max_class_weight=CONFIG["max_class_weight"])
+    weights = [float(w) for w in weights]
     dev = torch.device("cuda")
+    cap_gpu(dev)
     model = build(SwinTinyTCN).to(dev)
     loss_fn = torch.nn.CrossEntropyLoss(weight=torch.tensor(weights, dtype=torch.float32, device=dev))
     opt = torch.optim.AdamW(model.parameters(), lr=CONFIG["lr"], weight_decay=CONFIG["weight_decay"],
@@ -287,10 +430,11 @@ def train(a) -> None:
     log, ck = a.out / "train_log.jsonl", a.out / "last.pt"
     start, hours = 0, 0.0
     if ck.exists():
-        st = torch.load(ck, map_location="cpu", weights_only=False)
+        st = torch.load(ck, map_location="cpu", weights_only=True)
         model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
         start, hours = st["step"], st["hours"]
-        torch.set_rng_state(st["torch_rng"]); torch.cuda.set_rng_state(st["cuda_rng"]); np.random.set_state(st["np_rng"])
+        torch.set_rng_state(st["torch_rng"]); torch.cuda.set_rng_state(st["cuda_rng"])
+        np.random.set_state(np_state_from_lists(st["np_rng"]))
         with open(log, "a") as f:
             f.write(json.dumps({"event": "restart", "step": start, "hours": hours, "time": time.time()}) + "\n")
     if hours > CONFIG["max_train_hours"]:
@@ -323,10 +467,11 @@ def train(a) -> None:
             spent = hours + (time.time() - t0) / 3600
             save(ck, model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), step=done,
                  hours=spent, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(),
-                 np_rng=np.random.get_state())
+                 np_rng=np_state_to_lists(np.random.get_state()))
             with open(log, "a") as f:
                 f.write(json.dumps({"event": "checkpoint", "step": done, "loss": run, "hours": spent,
-                                    "lr": sched.get_last_lr()[0]}) + "\n")
+                                    "lr": sched.get_last_lr()[0], "peak_rss_gb": round(peak_rss_gb(), 2),
+                                    "peak_gpu_gb": round(torch.cuda.max_memory_allocated(dev) / 1e9, 2)}) + "\n")
             if spent > CONFIG["max_train_hours"] and done < total:
                 raise SystemExit("Training passed 36 h: stop, and do not score Rhode Island.")
             if pause and done < total:
@@ -336,17 +481,18 @@ def train(a) -> None:
                 return
     save(a.out / "final.pt", model=model.state_dict(), config=CONFIG, class_weights=weights, total_steps=total,
          vcebench_commit=VCEBENCH_COMMIT)
-    print("final sha256", hashlib.sha256((a.out / "final.pt").read_bytes()).hexdigest())
+    print("final sha256", file_sha256(a.out / "final.pt"))
 
 
 def load_final(a):
     import torch
     SwinTinyTCN, *_ = their(a.vcebench)
     model = build(SwinTinyTCN, pretrained=False)
-    model.load_state_dict(torch.load(a.ckpt, map_location="cpu", weights_only=False)["model"])
+    model.load_state_dict(torch.load(a.ckpt, map_location="cpu", weights_only=True)["model"])
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+    cap_gpu(dev)
     return model.to(dev).eval(), dev
 
 
@@ -357,7 +503,8 @@ def check_cache(a) -> None:
     _, Dataset, _, _ = their(a.vcebench)
     ds = Dataset(target_manifest_csv=a.anchors, context_block_root=a.context, mode="clip", split="val",
                  clip_len=CONFIG["clip_len"], temporal_stride=CONFIG["temporal_stride"],
-                 input_already_image_size="auto", task_type="multiclass", class_column="section_id")
+                 input_already_image_size="auto", task_type="multiclass", class_column="section_id",
+                 max_open_archives=MAX_OPEN_ARCHIVES)
     pick = np.random.default_rng(20261224).choice(len(ds), size=min(a.n, len(ds)), replace=False)
     diffs, same = [], 0
     with torch.no_grad():
@@ -368,17 +515,31 @@ def check_cache(a) -> None:
             cached = head_from_features(model, feats)
             diffs.append(float((full - cached).abs().max())); same += int(full.argmax() == cached.argmax())
     out = {"n": len(pick), "max_abs_diff": max(diffs), "argmax_same": same,
-           "passed": max(diffs) < 1e-3 and same == len(pick)}
+           "passed": max(diffs) < 1e-3 and same == len(pick), "ckpt_sha256": file_sha256(a.ckpt)}
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     print(out)
 
 
-def score_images(model, dev, pngs: list[bytes], cached: bool, batch: int) -> np.ndarray:
+def score_images(model, dev, tensors, n: int, cached: bool, batch: int) -> np.ndarray:
+    """tensors: an iterator of n normalised images in image order (streamed, Amendment 1 item 7)."""
     import torch
-    x = torch.stack([ri_transform(p) for p in pngs]).to(dev)
     with torch.no_grad():
-        z = logits_cached(model, x, batch) if cached else logits_full(model, x, max(1, batch // 8))
+        z = logits_stream(model, dev, tensors, batch) if cached else logits_full_stream(model, dev, tensors, n, max(1, batch // 8))
     return to_three(z.float().cpu().numpy())
+
+
+def run_record(folder: Path) -> Path:
+    return folder.with_name(folder.name + ".run.json")
+
+
+def require_ckpt(path: Path, ckpt_sha: str, what: str) -> dict:
+    """Run order (Amendment 1): a later step needs the earlier step's record for this same checkpoint."""
+    if not path.exists():
+        raise SystemExit(f"{what} is missing: {path}")
+    rec = json.loads(path.read_text())
+    if rec.get("ckpt_sha256") != ckpt_sha:
+        raise SystemExit(f"{what} was made with another checkpoint ({rec.get('ckpt_sha256')} != {ckpt_sha}).")
+    return rec
 
 
 def score_ri(a) -> None:
@@ -386,19 +547,32 @@ def score_ri(a) -> None:
     import zipfile
     from rhode_island_position import images, studies
     from position_warning_tta_rerun import RESULT, USED
+    sha = file_sha256(a.ckpt)
+    if not require_ckpt(a.gate, sha, "The gate record")["passed"]:
+        raise SystemExit("The implementation gate did not pass: Rhode Island is not scored.")
+    if a.set == "test":
+        if a.dev_report is None:
+            raise SystemExit("Scoring the 321 test exams needs --dev-report (the development report comes first).")
+        require_ckpt(a.dev_report.with_suffix(".run.json"), sha, "The development report")
+    if not a.full_clips and not require_ckpt(a.cache_check, sha, "The cache check")["passed"]:
+        raise SystemExit("The cache check failed: score with --full-clips.")
     model, dev = load_final(a)
     source = RESULT if a.set == "test" else DEV_RESULT
     wanted = {r["exam"] for r in json.loads(source.read_text())["by_examination"]}
-    if not json.loads(a.gate.read_text())["passed"]:
-        raise SystemExit("The implementation gate did not pass: Rhode Island is not scored.")
     a.out.mkdir(parents=True, exist_ok=True)
+    run = run_record(a.out)                                        # beside PROBS, not in it (warn hashes PROBS/*.json)
+    if run.exists():
+        require_ckpt(run, sha, "This output folder")
+    else:
+        run.write_text(json.dumps({"ckpt_sha256": sha, "set": a.set, "gate_sha256": file_sha256(a.gate),
+                                   "cached": not a.full_clips}) + "\n")
     for name, data in studies(a.bundles):
         if name in USED or name not in wanted or (a.out / f"{name}.json").exists():
             continue                                               # resume: unfinished exams only
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             rows = images(archive)
-            pngs = [archive.read(member) for _, member, _ in rows]
-        logp = score_images(model, dev, pngs, not a.full_clips, a.batch)
+            logp = score_images(model, dev, (ri_transform(archive.read(m)) for _, m, _ in rows), len(rows),
+                                not a.full_clips, a.batch)
         tmp = a.out / f"{name}.partial"
         tmp.write_text(json.dumps({name: {"images": [n for n, _, _ in rows],
                                           "logp": [[round(float(v), 5) for v in r] for r in logp]}}))
@@ -450,20 +624,29 @@ def gate(a) -> None:
     if not set(man["video_id"].astype(int)) <= set(CONFIG["train_videos"]):
         raise SystemExit("The gate runs on Galar 1-60 only.")
     m, s_ = torch.tensor(CONFIG["mean"])[:, None, None], torch.tensor(CONFIG["std"])[:, None, None]
+
+    def frames(rows):                                             # one image at a time, in video_pos order
+        name, t = None, None
+        try:
+            for tar, key in zip(rows["tar_path"], rows["sample_key"]):
+                if tar != name:
+                    if t is not None:
+                        t.close()
+                    name, t = tar, tarfile.open(a.root / tar)
+                img = Image.open(io.BytesIO(t.extractfile(f"{key}.jpg").read())).convert("RGB")
+                yield ((torch.from_numpy(np.asarray(img, np.float32) / 255).permute(2, 0, 1)) - m) / s_
+        finally:
+            if t is not None:
+                t.close()
+
     logps, labels = {}, {}
     for vid, rows in man.sort_values(["video_id", "video_pos"]).groupby("video_id"):
-        got = {}
-        for tar, part in rows.groupby("tar_path", sort=False):
-            with tarfile.open(a.root / tar) as t:
-                for key in part["sample_key"]:
-                    img = Image.open(io.BytesIO(t.extractfile(f"{key}.jpg").read())).convert("RGB")
-                    got[key] = ((torch.from_numpy(np.asarray(img, np.float32) / 255).permute(2, 0, 1)) - m) / s_
-        x = torch.stack([got[k] for k in rows["sample_key"]]).to(dev)   # rows are in video_pos order
         with torch.no_grad():
-            logps[str(vid)] = to_three(logits_cached(model, x).float().cpu().numpy())
+            logps[str(vid)] = to_three(logits_stream(model, dev, frames(rows)).float().cpu().numpy())
         sec = rows["section_id"].to_numpy()
         labels[str(vid)] = np.where(sec <= 2, 0, sec - 2).tolist()      # mouth/esophagus/stomach -> upper
-    out = gate_result(logps, labels)
+        print(f"gate {vid}: {len(rows)}", flush=True)
+    out = gate_result(logps, labels) | {"ckpt_sha256": file_sha256(a.ckpt)}
     a.out.write_text(json.dumps(out, indent=1) + "\n")
     print({k: out[k] for k in ("exams", "mean_agreement", "fixed_guess", "passed")})
 
@@ -471,6 +654,9 @@ def gate(a) -> None:
 def dev_report(a) -> None:
     """The 100 RI development exams: always reported, never a pass mark (unchanged rhode_island_position evaluate)."""
     import subprocess
+    run = json.loads(run_record(a.probs).read_text())
+    if run["set"] != "dev":
+        raise SystemExit("The development report reads development-set scores only.")
     merged = {}
     for p in sorted(a.probs.glob("*.json")):
         merged |= json.loads(p.read_text())
@@ -482,6 +668,8 @@ def dev_report(a) -> None:
     subprocess.run([sys.executable, str(Path(__file__).with_name("rhode_island_position.py")), "evaluate",
                     "--bundles", str(a.bundles), "--probs", str(one), "--sha256", sha, "--out", str(a.out)], check=True)
     m = json.loads(a.out.read_text())["mean_agreement"]
+    a.out.with_suffix(".run.json").write_text(json.dumps({"ckpt_sha256": run["ckpt_sha256"], "probs_sha256": sha,
+                                                         "report_sha256": file_sha256(a.out)}) + "\n")
     if m["model"] <= m["fixed_guess"]:
         print("Not above the fixed guess: look for a named defect in the RI input path before scoring the 321.")
 
@@ -609,6 +797,9 @@ def main() -> None:
     q = sub.add_parser("prepare")
     q.add_argument("--extracted", type=Path, required=True); q.add_argument("--out", type=Path, required=True)
     q.add_argument("--videos", nargs="+", required=True)
+    h = sub.add_parser("shards")
+    for k in ("--vcebench", "--labels", "--frames", "--out"):
+        h.add_argument(k, type=Path, required=True)
     t = sub.add_parser("train")
     for k in ("--vcebench", "--anchors", "--context", "--out"):
         t.add_argument(k, type=Path, required=True)
@@ -622,6 +813,7 @@ def main() -> None:
         r.add_argument(k, type=Path, required=True)
     r.add_argument("--batch", type=int, default=256); r.add_argument("--full-clips", action="store_true")
     r.add_argument("--set", choices=("dev", "test"), required=True); r.add_argument("--gate", type=Path, required=True)
+    r.add_argument("--dev-report", type=Path); r.add_argument("--cache-check", type=Path, required=True)
     g = sub.add_parser("gate")
     for k in ("--vcebench", "--manifest", "--root", "--ckpt", "--out"):
         g.add_argument(k, type=Path, required=True)
@@ -632,7 +824,7 @@ def main() -> None:
     for k in ("--probs", "--evaluated", "--ours", "--out"):
         n.add_argument(k, type=Path, required=True)
     a = p.parse_args()
-    {"split": split, "prepare": prepare, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
+    {"split": split, "shards": shards, "prepare": prepare, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
      "dev-report": dev_report,
      "analyse": analyse}[a.cmd](a)
 

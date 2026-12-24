@@ -1,0 +1,47 @@
+# VCEBench second-network plan: Amendment 1 (24 Dec 2026)
+
+Amends [VCEBENCH_SECOND_NETWORK_PLAN_20261224.md](VCEBENCH_SECOND_NETWORK_PLAN_20261224.md) (frozen in af473945c38c381ea514f3de3aa289d04e878d60). The frozen plan is left as it was written.
+
+**When:** before any data download, before any VCEBench code was run, and before any training or scoring. Nothing had been downloaded and no result of any kind existed.
+
+**Why:** an internal check of the sandbox and our code, read-only, found the code and safety defects below. That check was AI-assisted. It is not an independent audit. Every item is a defect in our wrapper or scripts. No malicious behaviour was found in the VCEBench code that we use.
+
+**What does not change:** the questions, outcomes, readings, the 0.90 gate mark, the 2.2 cut-off, the bootstrap seeds and draws, the sampler, the clip offsets, the flip, the class weights, the optimiser, the learning-rate schedule, the step count, the checkpoint interval and the 36 h limit. Exploratory status stands. This is not independent patient validation or external replication.
+
+## Defects fixed
+
+| # | Kind | Defect | Fix |
+|---|---|---|---|
+| 1 | Safety | In the usage example, the code folders sat inside the writable work folder. Code, git hooks and the hash list could then be changed through /work. | The sandbox refuses any code folder inside the work folder, or a work folder inside a code folder. The example now keeps code beside the work folder. |
+| 2 | Safety | The host environment reached the sandbox: GH_TOKEN could be read at /proc/1/environ despite `--unsetenv`. Inherited file descriptors stayed open. | `env -i` before bwrap, with only PATH and LANG kept. File descriptors above 2 are closed. Added `--disable-userns`. |
+| 3 | Safety | `sha256sum -c` ignores added files, so a stray module such as `numpy.py` in /vce would load. | `--strict`, plus an exact comparison of the file list with the pinned list. |
+| 4 | Safety | `--vcebench` was always passed, but prepare, dev-report and analyse reject it, which invites running them outside the sandbox. | It is passed only to the steps that import VCEBench. |
+| 5 | Safety | Nothing stopped VCEBench code being imported outside the sandbox. There was no sandboxed way to run the three tests that need it. | `their()` refuses unless the path is /vce inside the sandbox (tmpfs home, no /mnt, no /run). New sandbox modes: `test` runs those tests inside it, and `probe` runs our own check of the sandbox (`scripts/vcebench_sandbox_probe.py`). The sandbox also refuses a code checkout with uncommitted files, and an interpreter that resolves outside /usr or the venv. |
+| 6 | Code | No committed code built the shards, checked the archive MD5s, extracted the archives or checked the frame counts. | New `shards` step. It uses their builder, unchanged: their source index, frame and context-block shards, and audit, with `corrected_results_csv=None`. The label folder must hold exactly 1.csv to 60.csv. The index must be exactly Galar 1-60 with 3,278,984 frames, and every indexed frame must exist. New `scripts/vcebench_extract.sh` checks each .7z against its published MD5. It then extracts the archive in a bwrap sandbox that sees only that archive (read-only) and a new, empty folder, with no network. It refuses any link or other non-regular entry afterwards. |
+| 7 | Code | The gate and RI scoring held whole exams in memory as float32: about 80 GB for the largest Galar exam and about 19 GB on the GPU for the largest RI exam. | Images are streamed one at a time, and only the 768-value features are kept, which is the same arithmetic. The full-clip fallback holds only the images the current clips need. A test checks that the streamed and whole-exam scores agree. |
+| 8 | Safety | bwrap does not pass SIGTERM on, so a signal kills training with no checkpoint. | `touch RUN/PAUSE` is the only pause, as documented in the scripts. A hard kill loses at most one checkpoint interval (6,405 steps, about 1.2 h). Checkpoints are now fsynced, and the previous one is kept as `last.prev`. RI scoring resumes per exam; gate and check-cache restart from the beginning. |
+| 9 | Code | Run order was not enforced. `score-ri --set test` did not need the development report, and `gate.json` did not record which checkpoint passed. | gate.json and the cache check record the checkpoint's sha256. Scoring needs a passed gate and a passed cache check (or `--full-clips`) for that same checkpoint. The 321 test exams also need the development report made with that checkpoint. Each scoring folder records its checkpoint beside it, not inside it, because warn hashes every file in the folder. |
+| 10 | Code | Their `galar_tar_io.py` sets `ImageFile.LOAD_TRUNCATED_IMAGES = True` for the whole process, so a damaged image decodes silently. | Set back to False after their modules load. `prepare` fully decodes every frame. |
+| 11 | Safety | Checkpoints were loaded with `weights_only=False`. | All loads use `weights_only=True`. The numpy RNG state is stored as plain values, and class weights as floats. |
+| 12 | Limit | Nothing enforced the 14 GB GPU limit. | A per-process GPU memory cap of 14 GB. The 4 GB RAM target is not enforced, because an address-space limit breaks CUDA. Peak RAM and GPU memory are logged at every checkpoint. |
+| 13 | Speed | Their dataset's default of 16 open archives is slow. | 700, their own `scripts/common.sh` value. This has no effect on results. |
+
+## Declared difference: clip edges
+In training, their dataset clamps clip positions at continuity-segment edges (gaps of more than the sampling step plus 5 frames; galar_context_block.py:347-357). In the gate and in RI scoring, clips are clamped only at the ends of the exam's image list. The frozen plan says "clamped at the ends" for both. RI has no timestamps, so it has no segments, and scoring keeps the ends-only rule. This difference is stated, not corrected, and the gate is the check that it does no harm on Galar.
+
+## Run order as enforced
+shards → train → (publish checkpoint sha256) → check-cache → gate → score-ri dev → dev-report → score-ri test → warn → (publish hashes) → evaluate → analyse.
+
+## Accepted residuals
+- AF_VSOCK sockets can still be created inside the sandbox. /dev/dxg exposes the GPU driver. Nothing in the reviewed code uses vsock.
+- torch, torchvision and the other installed packages were not reviewed.
+
+## Desktop checks (our code only, before any VCEBench code runs)
+Results are added below as they arrive, with dates.
+- A: bubblewrap version, and a minimal sandbox start.
+- B: where the venv's interpreter resolves to.
+- C: the probe inside the sandbox shows no /run, no /mnt, no WSL_INTEROP and no host secrets.
+- D: sklearn, pandas, PIL, torchvision and pytest import in the venv.
+- E: no mm* or timm packages in the venv (otherwise more code runs at import).
+- F: CUDA is available inside the sandbox.
+- G: a 7z extractor is present under /usr, and its version.

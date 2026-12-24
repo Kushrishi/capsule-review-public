@@ -1,5 +1,5 @@
-"""Synthetic-data tests for scripts/vcebench_rerun.py. Tests that need VCEBench's own code run only when
-VCEBENCH points at a checkout of commit 7f55c35 (they are skipped in CI)."""
+"""Synthetic-data tests for scripts/vcebench_rerun.py. Tests that need VCEBench's own code run only inside
+scripts/vcebench_sandbox.sh (`vcebench_sandbox.sh test`, which sets VCEBENCH=/vce); they are skipped elsewhere."""
 import os
 import sys
 from pathlib import Path
@@ -186,3 +186,89 @@ def test_downscale_is_224_lossless_and_idempotent(tmp_path):
     v.downscale(out, again)                       # already 224: no second resize
     with Image.open(out) as a, Image.open(again) as b:
         assert np.array_equal(np.asarray(a), np.asarray(b))
+
+
+# ---------- Amendment 1 ----------
+
+def test_their_code_is_refused_outside_the_sandbox(tmp_path):
+    if v.in_sandbox():
+        pytest.skip("inside the sandbox")
+    for path in (tmp_path, Path("/vce")):
+        with pytest.raises(SystemExit, match="only inside"):
+            v.their(path)
+
+
+def _toy_model():
+    torch = pytest.importorskip("torch")
+
+    class Toy(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.proj = torch.nn.Linear(3 * 4 * 4, 6)
+            self.tcn = torch.nn.Conv1d(6, 6, 3, padding=1)
+            self.head = torch.nn.Linear(6, 5)
+
+        def backbone(self, x):                       # (N, 3, 4, 4) -> (N, 6)
+            return self.proj(x.flatten(1))
+
+        def forward(self, clips):                    # (B, C, T, H, W), as SwinTinyTCN
+            b, c, t = clips.shape[:3]
+            f = self.backbone(clips.permute(0, 2, 1, 3, 4).reshape(b * t, c, *clips.shape[3:])).view(b, t, -1)
+            return v.head_from_features(self, f)
+    torch.manual_seed(0)
+    return Toy().eval(), torch
+
+
+def test_streamed_scoring_equals_whole_exam_scoring():
+    model, torch = _toy_model()
+    images = torch.randn(57, 3, 4, 4)
+    with torch.no_grad():
+        whole = v.logits_cached(model, images, 7)
+        streamed = v.logits_stream(model, torch.device("cpu"), iter(images), 7)
+        full = v.logits_full(model, images, 5)
+        full_streamed = v.logits_full_stream(model, torch.device("cpu"), iter(images), len(images), 5)
+    assert torch.allclose(whole, streamed, atol=1e-6)
+    assert torch.allclose(full, full_streamed, atol=1e-6)
+    assert torch.allclose(whole, full, atol=1e-5)           # the cache is the same arithmetic as full clips
+
+
+def test_run_order_needs_the_same_checkpoint(tmp_path):
+    rec = tmp_path / "gate.json"
+    with pytest.raises(SystemExit, match="missing"):
+        v.require_ckpt(rec, "abc", "The gate record")
+    rec.write_text('{"ckpt_sha256": "other", "passed": true}')
+    with pytest.raises(SystemExit, match="another checkpoint"):
+        v.require_ckpt(rec, "abc", "The gate record")
+    rec.write_text('{"ckpt_sha256": "abc", "passed": true}')
+    assert v.require_ckpt(rec, "abc", "The gate record")["passed"]
+    assert v.run_record(tmp_path / "PROBS") == tmp_path / "PROBS.run.json"   # beside the scores, not among them
+
+
+def test_label_folder_must_be_exactly_1_to_60(tmp_path):
+    for i in range(1, 61):
+        (tmp_path / f"{i}.csv").write_text("frame,section\n")
+    assert len(v.label_files_1_60(tmp_path)) == 60
+    (tmp_path / "61.csv").write_text("frame,section\n")
+    with pytest.raises(SystemExit):
+        v.label_files_1_60(tmp_path)
+
+
+def test_missing_frames_are_listed(tmp_path):
+    pd = pytest.importorskip("pandas")
+    (tmp_path / "1").mkdir()
+    (tmp_path / "1" / "frame_000005.PNG").write_bytes(b"")
+    index = pd.DataFrame({"video_id": [1, 1], "source_member": ["frame_000005.PNG", "frame_000010.PNG"]})
+    assert v.missing_frames(index, tmp_path) == ["1/frame_000010.PNG"]
+
+
+def test_checkpoints_load_with_weights_only_and_keep_the_previous(tmp_path):
+    torch = pytest.importorskip("torch")
+    rng = np.random.RandomState(3); rng.rand(5)
+    st = v.np_state_to_lists(rng.get_state())
+    path = tmp_path / "last.pt"
+    v.save(path, step=1, np_rng=st, model={"w": torch.ones(2)})
+    v.save(path, step=2, np_rng=st, model={"w": torch.ones(2)})
+    got = torch.load(path, weights_only=True)
+    assert got["step"] == 2 and torch.load(path.with_suffix(".prev"), weights_only=True)["step"] == 1
+    back = np.random.RandomState(); back.set_state(v.np_state_from_lists(got["np_rng"]))
+    assert back.rand() == rng.rand()
