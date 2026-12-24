@@ -102,7 +102,8 @@ def file_sha256(path: Path) -> str:
 
 
 def peak_rss_gb() -> float:
-    """Peak resident memory of this process and its finished children (data workers), for the 4 GB target."""
+    """Peak resident memory of this process plus its largest finished child. Running data workers are not
+    counted, so this is a lower bound and is not evidence for the 4 GB target."""
     import resource
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss + resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     return kb / 1e6
@@ -308,13 +309,17 @@ def prepare(a) -> None:
         print(f"{vid}: {len(frames)} frames", flush=True)
 
 
-def label_files_1_60(labels: Path) -> list[Path]:
-    """The label folder must hold exactly Galar 1.csv-60.csv: their loader reads every <number>.csv it finds,
-    and the 61-80 section labels stay unread (AGENTS.md)."""
+def label_files(labels: Path, videos: list[int]) -> list[Path]:
+    """The label folder must hold exactly <v>.csv for the given exams (Galar 1-60): their loader reads every
+    <number>.csv it finds, and the 61-80 section labels stay unread (AGENTS.md)."""
     numeric = sorted((p for p in labels.glob("*.csv") if p.stem.isdigit()), key=lambda p: int(p.stem))
-    if [int(p.stem) for p in numeric] != CONFIG["train_videos"]:
-        raise SystemExit("The label folder must hold exactly 1.csv to 60.csv (no 61-80).")
+    if [int(p.stem) for p in numeric] != list(videos):
+        raise SystemExit(f"The label folder must hold exactly {videos[0]}.csv to {videos[-1]}.csv (no 61-80).")
     return numeric
+
+
+def label_files_1_60(labels: Path) -> list[Path]:
+    return label_files(labels, CONFIG["train_videos"])
 
 
 def missing_frames(index, frames: Path) -> list[str]:
@@ -326,29 +331,37 @@ def missing_frames(index, frames: Path) -> list[str]:
     return out
 
 
-def shards(a) -> None:
-    """Build their frame and context-block shards for Galar 1-60 with their builder, unchanged. Resumable:
-    the builder skips finished shards. Pass OUT/metadata/train_target_manifest.csv as --anchors to train."""
-    their(a.vcebench)
-    label_files_1_60(a.labels)
-    sys.path.insert(0, str(a.vcebench / "tools" / "data"))
+def build_pack(vce: Path, labels: Path, frames: Path, out: Path, videos: list[int], n_frames: int | None) -> dict:
+    """Their builder, unchanged: source index, frame shards, context-block shards, audit. Resumable (the
+    builder skips finished shards). n_frames=None only in the synthetic test."""
+    their(vce)
+    label_files(labels, videos)
+    if str(vce / "tools" / "data") not in sys.path:
+        sys.path.insert(0, str(vce / "tools" / "data"))
     import galar_wds_builder as g
-    index, summary = g.load_source_index(a.labels, corrected_results_csv=None)
-    if set(index["video_id"].astype(int)) != set(CONFIG["train_videos"]) or len(index) != GALAR_1_60_FRAMES:
-        raise SystemExit(f"Labels must be exactly Galar 1-60 with {GALAR_1_60_FRAMES:,} frames, got {len(index):,}.")
-    gone = missing_frames(index, a.frames)
+    index, summary = g.load_source_index(labels, corrected_results_csv=None)
+    if set(index["video_id"].astype(int)) != set(videos) or (n_frames is not None and len(index) != n_frames):
+        raise SystemExit(f"Labels must be exactly exams {videos[0]}-{videos[-1]} with {n_frames} frames, got {len(index):,}.")
+    gone = missing_frames(index, frames)
     if gone:
         raise SystemExit(f"{len(gone)} indexed frames are missing, e.g. {gone[:5]}")
-    bad = g.validate_source_frames(index, a.frames)
+    bad = g.validate_source_frames(index, frames)
     bad = bad[bad["status"] != "ok"]
     if len(bad):
         raise SystemExit(bad.head(10).to_string())
-    a.out.mkdir(parents=True, exist_ok=True)
-    g.build_frame_wds(index, raw_frames_root=a.frames, output_root=a.out, partition="train")
-    g.build_context_block_wds(index, raw_frames_root=a.frames, output_root=a.out, partition="train")
-    audit = g.audit_wds(a.out, partition="train")
-    (a.out / "shards_summary.json").write_text(json.dumps({"source": summary, "audit": audit}, indent=1, default=str) + "\n")
-    print(summary, audit)
+    out.mkdir(parents=True, exist_ok=True)
+    g.build_frame_wds(index, raw_frames_root=frames, output_root=out, partition="train")
+    g.build_context_block_wds(index, raw_frames_root=frames, output_root=out, partition="train")
+    audit = g.audit_wds(out, partition="train")
+    record = {"source": summary, "audit": audit}
+    (out / "shards_summary.json").write_text(json.dumps(record, indent=1, default=str) + "\n")
+    return record
+
+
+def shards(a) -> None:
+    """Galar 1-60 shards. Pass OUT/metadata/train_target_manifest.csv as --anchors and OUT/context_block_wds
+    as --context to train."""
+    print(build_pack(a.vcebench, a.labels, a.frames, a.out, CONFIG["train_videos"], GALAR_1_60_FRAMES))
 
 
 def build(model_cls, pretrained: bool = True):
@@ -375,7 +388,8 @@ def stop_requested(out: Path) -> bool:
 
 
 def save(path: Path, **state) -> None:
-    """Write, fsync, keep the previous file as <name>.prev, then rename into place."""
+    """Write and fsync, hard-link the current file as <name>.prev, then rename into place. A crash at any point
+    leaves <name> in place (never only .prev), so a resume never silently restarts at step 0."""
     import os
     import torch
     tmp = path.with_suffix(".partial")
@@ -383,7 +397,9 @@ def save(path: Path, **state) -> None:
         torch.save(state, f)
         f.flush(); os.fsync(f.fileno())
     if path.exists():
-        os.replace(path, path.with_suffix(".prev"))
+        prev = path.with_suffix(".prev")
+        prev.unlink(missing_ok=True)
+        os.link(path, prev)
     os.replace(tmp, path)
     d = os.open(path.parent, os.O_RDONLY)
     try:
@@ -429,6 +445,8 @@ def train(a) -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     log, ck = a.out / "train_log.jsonl", a.out / "last.pt"
     start, hours = 0, 0.0
+    if not ck.exists() and (ck.with_suffix(".prev").exists() or log.exists()):
+        raise SystemExit("A run log or last.prev exists but last.pt does not: refusing to restart at step 0.")
     if ck.exists():
         st = torch.load(ck, map_location="cpu", weights_only=True)
         model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
@@ -562,7 +580,9 @@ def score_ri(a) -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     run = run_record(a.out)                                        # beside PROBS, not in it (warn hashes PROBS/*.json)
     if run.exists():
-        require_ckpt(run, sha, "This output folder")
+        rec = require_ckpt(run, sha, "This output folder")
+        if rec.get("set") != a.set or rec.get("cached") != (not a.full_clips):
+            raise SystemExit("This output folder was started with another set or cache setting: use a new folder.")
     else:
         run.write_text(json.dumps({"ckpt_sha256": sha, "set": a.set, "gate_sha256": file_sha256(a.gate),
                                    "cached": not a.full_clips}) + "\n")
@@ -621,8 +641,8 @@ def gate(a) -> None:
     from PIL import Image
     model, dev = load_final(a)
     man = pd.read_csv(a.manifest)
-    if not set(man["video_id"].astype(int)) <= set(CONFIG["train_videos"]):
-        raise SystemExit("The gate runs on Galar 1-60 only.")
+    if set(man["video_id"].astype(int)) != set(CONFIG["train_videos"]):
+        raise SystemExit("The gate runs on exactly Galar 1-60 (all 60 exams).")
     m, s_ = torch.tensor(CONFIG["mean"])[:, None, None], torch.tensor(CONFIG["std"])[:, None, None]
 
     def frames(rows):                                             # one image at a time, in video_pos order

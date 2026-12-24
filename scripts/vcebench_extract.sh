@@ -12,6 +12,7 @@ case "$SEVENZ" in /usr/*) ;; *) echo "refusing: no 7z/7zz under /usr (found '$SE
 echo "$MD5  $ARCHIVE" | md5sum -c --quiet
 mkdir "$OUT"                                   # fails if it exists: always a new, empty folder
 OUT=$(realpath -e "$OUT")
+for f in /proc/$$/fd/*; do n=${f##*/}; if [ "$n" -gt 2 ] && [ "$n" -ne 255 ]; then eval "exec $n>&-" 2>/dev/null || true; fi; done
 env -i PATH=/usr/bin:/bin LANG=C.UTF-8 bwrap \
   --unshare-all --unshare-user --disable-userns --die-with-parent --new-session \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \

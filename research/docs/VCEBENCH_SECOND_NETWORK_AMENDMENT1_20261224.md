@@ -51,8 +51,19 @@ Results are added below as they arrive, with dates.
 - B: the venv interpreter resolves to /usr/bin/python3.12, which is visible in the sandbox.
 - D: all five import (ok).
 - E: timm 1.0.22 is installed and no mm* package is. VCEBench imports timm only inside functions for other backbones (UniFormerV2B, pathology_temporal.py:278; ConvNeXt V2 and others, train_galar_2d.py:1299-1422), which we never call. The `test` mode checks that timm is not loaded after their modules are imported.
-- G: no 7z, 7zz or bsdtar. One install is needed before any archive is extracted (`sudo apt-get install -y 7zip`, which provides /usr/bin/7zz). It waits for Kush.
+- G: no 7z, 7zz or bsdtar. One install is needed before any archive is extracted: `sudo apt-get install -y 7zip`. Ubuntu 24.04's 7zip 23.01 package installs /usr/bin/7z, 7za and 7zr, not 7zz, as corrected after the re-check. The extract script accepts 7z or 7zz. The install waits for Kush.
 - Source archive: the pinned zip hash in the plan and SECURITY_REVIEW.md (67b54978...df9f7) is the branch download (codeload .../zip/refs/heads/main, top folder VCEBench-main), taken while main pointed at 7f55c35. The commit-URL download (archive/7f55c35....zip) packs the same files under another top folder name and hashes to d113cc25...bf153. Both hold the same 128 files, which match vcebench_files.sha256 exactly (checked on the desktop without extracting, and here). The per-file list is the check the sandbox enforces, so either zip is accepted. Use the commit-URL zip, because it cannot move.
 - Extracted source: the file check passes (128 files, none added).
 - C: the probe exits 0 with all 11 safety checks true: no /run, no /mnt, empty home, no host secrets in the environment or /proc/1/environ, network blocked, /vce, /repo and /venv read-only, /work writable, no inherited file descriptors. The environment holds only HOME, LANG, LD_LIBRARY_PATH, MKL/OMP threads, PATH, PWD, PYTHONDONTWRITEBYTECODE, PYTHONNOUSERSITE and TORCH_HOME.
 - F: CUDA is available inside the sandbox (torch 2.12.1+cu130, RTX 5080, a test matmul is finite).
+
+## Follow-up fixes after the sandbox re-check (24 Dec 2026, still before any download, training or scoring)
+The internal re-check at 821a30d cleared the sandbox for the `test` mode. It found these further defects, all now fixed:
+- M1: save() moved last.pt to last.prev before putting the new file in place. A crash between the two moves left no last.pt, and train would then restart at step 0 with the 36 h count at zero. The previous file is now hard-linked to last.prev and last.pt is replaced in one move. train also refuses to start from step 0 if a run log or last.prev exists without last.pt.
+- M2: the clean-checkout check passed when git itself failed. A git failure now refuses.
+- M3: the timm test's `startswith("mm")` also matched Python's mmap module. It now checks the exact package names.
+- The gate needs exactly the 60 exams of Galar 1-60, not a subset.
+- score-ri refuses an existing output folder that was started with another set or cache setting.
+- vcebench_extract.sh closes inherited file descriptors, as the sandbox script does.
+- peak_rss_gb() misses running data workers. It is a lower bound and is not cited as evidence for the 4 GB target.
+- The shards step is now one function (build_pack) with the exam list and frame count as inputs. A sandbox-only test runs it end to end on a tiny synthetic Galar (2 exams, 40 frames each). The test then passes one clip through their dataset and draws batches from their sampler, all before any real data.

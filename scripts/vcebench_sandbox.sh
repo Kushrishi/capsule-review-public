@@ -27,10 +27,10 @@ done
 PY=$(realpath -e "$VENV/bin/python")
 case "$PY" in /usr/*|"$VENV"/*) ;; *) echo "refusing: $VENV/bin/python resolves to $PY, not visible in the sandbox" >&2; exit 1;; esac
 # Our code must be a clean checkout (the record of what ran is its commit).
-if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=all)" ]; then
-  echo "refusing: $REPO has uncommitted or untracked files" >&2; exit 1
-fi
-echo "capsule-review-public $(git -C "$REPO" rev-parse HEAD)"
+ST=$(git -C "$REPO" status --porcelain --untracked-files=all) || { echo "refusing: $REPO is not a readable git checkout" >&2; exit 1; }
+if [ -n "$ST" ]; then echo "refusing: $REPO has uncommitted or untracked files" >&2; exit 1; fi
+HEAD=$(git -C "$REPO" rev-parse HEAD) || exit 1
+echo "capsule-review-public $HEAD"
 if [ "$MODE" != probe ]; then
   SWIN="$WORK/torch-cache/hub/checkpoints/swin_t-704ceda3.pth"
   echo "704ceda373461b0a224fcdddd75cd2a5e9f8064512ed47adbddef7f343fd147b  $SWIN" | sha256sum -c --quiet

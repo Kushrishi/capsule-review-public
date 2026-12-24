@@ -270,6 +270,8 @@ def test_checkpoints_load_with_weights_only_and_keep_the_previous(tmp_path):
     v.save(path, step=2, np_rng=st, model={"w": torch.ones(2)})
     got = torch.load(path, weights_only=True)
     assert got["step"] == 2 and torch.load(path.with_suffix(".prev"), weights_only=True)["step"] == 1
+    v.save(path, step=3, np_rng=st, model={"w": torch.ones(2)})       # .prev is replaced, last.pt never missing
+    assert torch.load(path.with_suffix(".prev"), weights_only=True)["step"] == 2
     back = np.random.RandomState(); back.set_state(v.np_state_from_lists(got["np_rng"]))
     assert back.rand() == rng.rand()
 
@@ -278,4 +280,35 @@ def test_checkpoints_load_with_weights_only_and_keep_the_previous(tmp_path):
 def test_their_import_loads_no_timm_or_mm_packages():
     v.their(Path(VCE))
     loaded = {m.split(".")[0] for m in sys.modules}
-    assert "timm" not in loaded and not any(m.startswith("mm") for m in loaded)
+    assert not loaded & {"timm", "mmengine", "mmcv", "mmaction", "mmpretrain"}
+
+
+@needs_vce
+def test_shards_and_their_dataset_on_a_tiny_synthetic_galar(tmp_path):
+    """The shards step end to end with their builder, then one training clip through their dataset."""
+    pd = pytest.importorskip("pandas")
+    from PIL import Image
+    labels, frames, out = tmp_path / "labels", tmp_path / "frames", tmp_path / "pack"
+    labels.mkdir()
+    rng = np.random.default_rng(0)
+    sections = ["mouth"] * 4 + ["esophagus"] * 4 + ["stomach"] * 10 + ["small_intestine"] * 12 + ["colon"] * 10
+    for vid in (1, 2):
+        idx = [5 * k for k in range(len(sections))]
+        pd.DataFrame({"frame": idx, "section": sections}).to_csv(labels / f"{vid}.csv", index=False)
+        (frames / str(vid)).mkdir(parents=True)
+        for i in idx:
+            Image.fromarray((rng.random((64, 64, 3)) * 255).astype("uint8")).save(frames / str(vid) / f"frame_{i:06d}.PNG")
+    rec = v.build_pack(Path(VCE), labels, frames, out, [1, 2], 80)
+    assert rec["source"]["num_frames"] == 80
+    with pytest.raises(SystemExit):
+        v.build_pack(Path(VCE), labels, frames, out, [1, 2], 81)          # a wrong count is refused
+    _, Dataset, Sampler, t2d = v.their(Path(VCE))
+    ds = Dataset(target_manifest_csv=out / "metadata" / "train_target_manifest.csv",
+                 context_block_root=out / "context_block_wds", mode="clip", split="train",
+                 clip_len=8, temporal_stride=4, input_already_image_size="auto", task_type="multiclass",
+                 class_column="section_id", max_open_archives=v.MAX_OPEN_ARCHIVES)
+    assert len(ds) == 80 and ds.input_already_image_size is True
+    item = ds[0]
+    assert tuple(item["inputs"].shape) == (3, 8, 224, 224)
+    sampler = Sampler(ds, batch_size=64, num_batches=3, seed=0)
+    assert [len(b) for b in sampler] == [64, 64, 64]
