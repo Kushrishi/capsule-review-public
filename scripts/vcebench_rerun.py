@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Exploratory: our training of VCEBench's Swin-Tiny TCN on Galar 1-60, a fidelity gate on the 100 Rhode Island
+development exams (already used), then one scoring of the 321 Rhode Island test exams, read by the locked warning.
+Galar 61-80 section labels stay unused (AGENTS.md).
+
+Plan: research/docs/VCEBENCH_SECOND_NETWORK_PLAN_20261224.md (frozen with this file).
+Method code is VCEBench's own (github.com/Lottie-641/VCEBench, MIT, commit 7f55c35), imported unchanged
+from --vcebench. Only the training loop, resume, inference cache and analysis are ours.
+
+    python scripts/vcebench_rerun.py split --vcebench VCE --out split.csv
+    python scripts/vcebench_rerun.py train --vcebench VCE --anchors A --context C --out RUN
+    python scripts/vcebench_rerun.py check-cache --vcebench VCE --anchors A_TRAIN --context C --ckpt RUN/final.pt --out cache.json
+    python scripts/vcebench_rerun.py score-ri --set dev --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out DEVPROBS
+    python scripts/vcebench_rerun.py gate --probs DEVPROBS --bundles DIR --out gate.json
+    python scripts/vcebench_rerun.py score-ri --set test --vcebench VCE --bundles DIR --ckpt RUN/final.pt --out PROBS
+    (then position_warning.py warn / evaluate on PROBS, unchanged)
+    python scripts/vcebench_rerun.py analyse --probs PROBS --evaluated out.json --ours LOCKED_RESULT --out analysis.json
+
+`score-ri` reads image order only, never the section folder names.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+VCEBENCH_COMMIT = "7f55c3518497076917efb88f1dac2e734af318e7"
+SWIN_T_SHA256 = "704ceda373461b0a224fcdddd75cd2a5e9f8064512ed47adbddef7f343fd147b"
+CONFIG = {
+    "train_videos": list(range(1, 61)),
+    "num_classes": 5, "clip_len": 8, "temporal_stride": 4,
+    "offsets": [-16, -12, -8, -4, 0, 4, 8, 12],
+    "effective_batch": 64, "micro_batch": 16, "passes": 2,
+    "warmup_steps": 4465, "lr": 1e-4, "weight_decay": 0.05, "betas": [0.9, 0.999],
+    "min_class_weight": 0.1, "max_class_weight": 20.0,
+    "hidden_dim": 512, "dropout": 0.2, "seed": 0, "checkpoints": 16,
+    "train_precision": "bf16-autocast", "inference_precision": "fp32-no-tf32",
+    "image_size": 224, "jpeg_quality": 90, "max_train_hours": 36.0,
+    "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225],
+}
+ACCUM = CONFIG["effective_batch"] // CONFIG["micro_batch"]
+UPPER = 3                         # mouth, esophagus, stomach -> upper; then small intestine, colon
+GATE_PASS = 0.90                  # 100 RI dev exams: fixed guess 0.844, our model 0.977
+DEV_RESULT = Path(__file__).resolve().parents[1] / "research/experiments/rhode-island-position/result.json"
+FLOOR = np.log(1e-6)              # the locked floor (position_warning.FLOOR)
+
+
+def their(vce: Path):
+    """Put VCEBench on the path and return the pieces used unchanged."""
+    for p in (vce, vce / "tools" / "pipeline"):
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+    from vcebench.models.pathology_temporal import SwinTinyTCN
+    from vcebench.datasets.galar_context_block import GalarContextBlockDataset
+    from vcebench.datasets.pathology_samplers import PathologyShuffledNoReplacementBatchSampler
+    import train_galar_2d
+    return SwinTinyTCN, GalarContextBlockDataset, PathologyShuffledNoReplacementBatchSampler, train_galar_2d
+
+
+# ---------- schedule, batches, resume (pure; tested on synthetic data) ----------
+
+def total_steps(n_anchors: int) -> int:
+    """Two passes over every training anchor at the effective batch (their NUM_PASSES=2 protocol)."""
+    return math.ceil(CONFIG["passes"] * n_anchors / CONFIG["effective_batch"])
+
+
+def lr_factor(step: int, total: int, warmup: int = CONFIG["warmup_steps"]) -> float:
+    """Their linear_warmup_cosine (train_galar_2d.py:2096-2101), copied as a formula and tested against it."""
+    if warmup > 0 and step < warmup:
+        return float(step + 1) / float(warmup)
+    progress = min(1.0, max(0.0, float(step - warmup) / float(max(1, total - warmup))))
+    return float(0.5 * (1.0 + math.cos(math.pi * progress)))
+
+
+def sample_seed(step: int, part: int, slot: int) -> int:
+    """Seed for one sample's random draws (the clip flip), fixed by position so a resumed run repeats it."""
+    return (CONFIG["seed"] * 1_000_003 + step * 64 + part * 16 + slot) % (2 ** 31 - 1)
+
+
+def micro_batches(batch: list[int], step: int) -> list[list[tuple[int, int]]]:
+    """Split one effective batch of 64 indices into 4 micro-batches of (index, seed)."""
+    if len(batch) != CONFIG["effective_batch"]:
+        raise ValueError("The sampler must yield batches of the effective size.")
+    m = CONFIG["micro_batch"]
+    return [[(i, sample_seed(step, p, k)) for k, i in enumerate(batch[p * m:(p + 1) * m])] for p in range(ACCUM)]
+
+
+def batches_from(sampler, start: int):
+    """Their sampler's batches from optimiser step `start` on. The sampler is deterministic in its seed and
+    restarts its permutation on each iteration, so skipping reproduces the uninterrupted order."""
+    for step, batch in enumerate(iter(sampler)):
+        if step >= start:
+            yield step, list(batch)
+
+
+class MicroBatches:
+    """Batch sampler for the DataLoader: their effective batches from `start`, as micro-batches of (index, seed)."""
+
+    def __init__(self, sampler, start: int):
+        self.sampler, self.start = sampler, start
+
+    def __iter__(self):
+        for step, batch in batches_from(self.sampler, self.start):
+            yield from micro_batches(batch, step)
+
+    def __len__(self):
+        return (self.sampler.num_batches - self.start) * ACCUM
+
+
+def collate(items):
+    import torch
+    return torch.stack([it["inputs"] for it in items]), torch.stack([it["labels"] for it in items])
+
+
+class Seeded:
+    """Wrap their dataset: set torch's seed per sample, then call it unchanged."""
+
+    def __init__(self, base):
+        self.base = base
+
+    def __len__(self):
+        return len(self.base)
+
+    def __getitem__(self, item):
+        import torch
+        index, seed = item
+        torch.manual_seed(seed)
+        return self.base[index]
+
+
+# ---------- class mapping and clips ----------
+
+def to_three(logits5) -> np.ndarray:
+    """Softmax over their five classes, sum the first three, log with the locked floor."""
+    z = np.asarray(logits5, dtype=np.float64)
+    p = np.exp(z - z.max(1, keepdims=True))
+    p /= p.sum(1, keepdims=True)
+    three = np.stack([p[:, :UPPER].sum(1), p[:, UPPER], p[:, UPPER + 1]], 1)
+    return np.maximum(np.log(np.maximum(three, 1e-300)), FLOOR)
+
+
+def clip_index(n: int) -> np.ndarray:
+    """For each of n images, the positions of its clip in the image list, clamped at the ends."""
+    return np.clip(np.arange(n)[:, None] + np.asarray(CONFIG["offsets"])[None, :], 0, n - 1)
+
+
+def head_from_features(model, feats):
+    """SwinTinyTCN.forward after the backbone: (N, T, 768) features -> logits."""
+    return model.head(model.tcn(feats.transpose(1, 2)).mean(dim=-1))
+
+
+def logits_cached(model, images, batch: int = 256):
+    """Backbone once per image, then the TCN over each clip's cached features. images: (n, 3, 224, 224)."""
+    import torch
+    feats = torch.cat([model.backbone(images[i:i + batch]) for i in range(0, len(images), batch)])
+    idx = torch.as_tensor(clip_index(len(images)))
+    return torch.cat([head_from_features(model, feats[idx[i:i + batch]]) for i in range(0, len(idx), batch)])
+
+
+def logits_full(model, images, batch: int = 32):
+    """Reference: the model's own forward on every full clip (N, C, T, H, W)."""
+    import torch
+    idx = torch.as_tensor(clip_index(len(images)))
+    out = []
+    for i in range(0, len(idx), batch):
+        clips = images[idx[i:i + batch]].permute(0, 2, 1, 3, 4)
+        out.append(model(clips))
+    return torch.cat(out)
+
+
+def ri_transform(png: bytes):
+    """RI image -> 224 Lanczos -> JPEG q90 4:2:0 -> normalised tensor, as their builder stores Galar."""
+    import torch
+    from PIL import Image
+    img = Image.open(io.BytesIO(png)).convert("RGB").resize((CONFIG["image_size"],) * 2, Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=CONFIG["jpeg_quality"], subsampling=2)
+    img = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
+    x = torch.from_numpy(np.asarray(img, dtype=np.float32) / 255.0).permute(2, 0, 1)
+    m, s = torch.tensor(CONFIG["mean"])[:, None, None], torch.tensor(CONFIG["std"])[:, None, None]
+    return (x - m) / s
+
+
+# ---------- commands ----------
+
+def split(a) -> None:
+    import pandas as pd
+    t = pd.read_csv(a.vcebench / "splits" / "galar_split_64_16.csv")
+    t = t[t["video_id"].isin(CONFIG["train_videos"])].assign(split="train")   # 61-80 are left out entirely
+    t.to_csv(a.out, index=False)
+    print(t.groupby("split")["num_frames"].sum().to_dict())
+
+
+def build(model_cls, pretrained: bool = True):
+    return model_cls(num_outputs=CONFIG["num_classes"], pretrained=pretrained,
+                     hidden_dim=CONFIG["hidden_dim"], dropout=CONFIG["dropout"])
+
+
+def save(path: Path, **state) -> None:
+    import torch
+    tmp = path.with_suffix(".partial")
+    torch.save(state, tmp)
+    tmp.rename(path)
+
+
+def train(a) -> None:
+    import torch
+    SwinTinyTCN, Dataset, Sampler, t2d = their(a.vcebench)
+    torch.manual_seed(CONFIG["seed"])
+    np.random.seed(CONFIG["seed"])
+    torch.set_num_threads(a.threads)
+    ds = Dataset(target_manifest_csv=a.anchors, context_block_root=a.context, mode="clip", split="train",
+                 clip_len=CONFIG["clip_len"], temporal_stride=CONFIG["temporal_stride"],
+                 input_already_image_size="auto", task_type="multiclass", class_column="section_id",
+                 target_columns=["mouth", "esophagus", "stomach", "small_intestine", "colon"])
+    if not set(ds.df["video_id"].astype(int)) <= set(CONFIG["train_videos"]):
+        raise SystemExit("Training anchors include exams outside Galar 1-60.")
+    total = total_steps(len(ds))
+    weights = t2d._auto_multiclass_class_weight(ds, class_column="section_id", num_classes=CONFIG["num_classes"],
+                                                min_class_weight=CONFIG["min_class_weight"],
+                                                max_class_weight=CONFIG["max_class_weight"])
+    dev = torch.device("cuda")
+    model = build(SwinTinyTCN).to(dev)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=torch.tensor(weights, dtype=torch.float32, device=dev))
+    opt = torch.optim.AdamW(model.parameters(), lr=CONFIG["lr"], weight_decay=CONFIG["weight_decay"],
+                            betas=tuple(CONFIG["betas"]))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_factor(s, total))
+    a.out.mkdir(parents=True, exist_ok=True)
+    log, ck = a.out / "train_log.jsonl", a.out / "last.pt"
+    start, hours = 0, 0.0
+    if ck.exists():
+        st = torch.load(ck, map_location="cpu", weights_only=False)
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+        start, hours = st["step"], st["hours"]
+        torch.set_rng_state(st["torch_rng"]); torch.cuda.set_rng_state(st["cuda_rng"]); np.random.set_state(st["np_rng"])
+        with open(log, "a") as f:
+            f.write(json.dumps({"event": "restart", "step": start, "hours": hours, "time": time.time()}) + "\n")
+    if hours > CONFIG["max_train_hours"]:
+        raise SystemExit("Training passed 36 h: stop, and do not score Rhode Island.")
+    sampler = Sampler(ds, batch_size=CONFIG["effective_batch"], num_batches=total, seed=CONFIG["seed"])
+    every = math.ceil(total / CONFIG["checkpoints"])
+    loader = torch.utils.data.DataLoader(Seeded(ds), batch_sampler=MicroBatches(sampler, start),
+                                         num_workers=a.workers, collate_fn=collate, pin_memory=True,
+                                         persistent_workers=a.workers > 0)
+    model.train()
+    t0 = time.time()
+    parts = iter(loader)
+    for step in range(start, total):
+        opt.zero_grad(set_to_none=True)
+        run = 0.0
+        for _ in range(ACCUM):
+            x, y = next(parts)
+            x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = loss_fn(model(x).float(), y) / ACCUM
+            loss.backward()
+            run += float(loss)
+        opt.step(); sched.step()
+        done = step + 1
+        if done % every == 0 or done == total:
+            spent = hours + (time.time() - t0) / 3600
+            save(ck, model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), step=done,
+                 hours=spent, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(),
+                 np_rng=np.random.get_state())
+            with open(log, "a") as f:
+                f.write(json.dumps({"event": "checkpoint", "step": done, "loss": run, "hours": spent,
+                                    "lr": sched.get_last_lr()[0]}) + "\n")
+            if spent > CONFIG["max_train_hours"] and done < total:
+                raise SystemExit("Training passed 36 h: stop, and do not score Rhode Island.")
+    save(a.out / "final.pt", model=model.state_dict(), config=CONFIG, class_weights=weights, total_steps=total,
+         vcebench_commit=VCEBENCH_COMMIT)
+    print("final sha256", hashlib.sha256((a.out / "final.pt").read_bytes()).hexdigest())
+
+
+def load_final(a):
+    import torch
+    SwinTinyTCN, *_ = their(a.vcebench)
+    model = build(SwinTinyTCN, pretrained=False)
+    model.load_state_dict(torch.load(a.ckpt, map_location="cpu", weights_only=False)["model"])
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+    return model.to(dev).eval(), dev
+
+
+def check_cache(a) -> None:
+    """FP32: cached-feature logits equal the full-clip forward on Galar 1-60 clips (training exams, not RI)."""
+    import torch
+    model, dev = load_final(a)
+    _, Dataset, _, _ = their(a.vcebench)
+    ds = Dataset(target_manifest_csv=a.anchors, context_block_root=a.context, mode="clip", split="val",
+                 clip_len=CONFIG["clip_len"], temporal_stride=CONFIG["temporal_stride"],
+                 input_already_image_size="auto", task_type="multiclass", class_column="section_id")
+    pick = np.random.default_rng(20261224).choice(len(ds), size=min(a.n, len(ds)), replace=False)
+    diffs, same = [], 0
+    with torch.no_grad():
+        for i in pick:
+            clip = ds[int(i)]["inputs"].unsqueeze(0).to(dev)              # 1, C, T, H, W
+            full = model(clip)
+            feats = model.backbone(clip[0].permute(1, 0, 2, 3)).unsqueeze(0)
+            cached = head_from_features(model, feats)
+            diffs.append(float((full - cached).abs().max())); same += int(full.argmax() == cached.argmax())
+    out = {"n": len(pick), "max_abs_diff": max(diffs), "argmax_same": same,
+           "passed": max(diffs) < 1e-3 and same == len(pick)}
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    print(out)
+
+
+def score_images(model, dev, pngs: list[bytes], cached: bool, batch: int) -> np.ndarray:
+    import torch
+    x = torch.stack([ri_transform(p) for p in pngs]).to(dev)
+    with torch.no_grad():
+        z = logits_cached(model, x, batch) if cached else logits_full(model, x, max(1, batch // 8))
+    return to_three(z.float().cpu().numpy())
+
+
+def score_ri(a) -> None:
+    """Writes PROBS/<exam>.json in the position_warning.py format. Reads image order only."""
+    import zipfile
+    from rhode_island_position import images, studies
+    from position_warning_tta_rerun import RESULT, USED
+    model, dev = load_final(a)
+    source = RESULT if a.set == "test" else DEV_RESULT
+    wanted = {r["exam"] for r in json.loads(source.read_text())["by_examination"]}
+    if a.set == "test" and not json.loads(a.gate.read_text())["passed"]:
+        raise SystemExit("The fidelity gate did not pass: Rhode Island test exams are not scored.")
+    a.out.mkdir(parents=True, exist_ok=True)
+    for name, data in studies(a.bundles):
+        if name in USED or name not in wanted or (a.out / f"{name}.json").exists():
+            continue                                               # resume: unfinished exams only
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            rows = images(archive)
+            pngs = [archive.read(member) for _, member, _ in rows]
+        logp = score_images(model, dev, pngs, not a.full_clips, a.batch)
+        tmp = a.out / f"{name}.partial"
+        tmp.write_text(json.dumps({name: {"images": [n for n, _, _ in rows],
+                                          "logp": [[round(float(v), 5) for v in r] for r in logp]}}))
+        tmp.rename(a.out / f"{name}.json")
+        print(f"{name}: {len(rows)}", flush=True)
+
+
+def gate(a) -> None:
+    """Fidelity gate on the 100 RI development exams, through the unchanged rhode_island_position evaluate.
+    Pass: mean decoded agreement >= 0.90 and above the fixed guess. Else the test exams are not scored."""
+    import subprocess
+    merged = {}
+    for p in sorted(a.probs.glob("*.json")):
+        merged |= json.loads(p.read_text())
+    if set(merged) != {r["exam"] for r in json.loads(DEV_RESULT.read_text())["by_examination"]}:
+        raise SystemExit("The gate needs exactly the 100 development exams.")
+    one = a.out.with_suffix(".probs.json")
+    one.write_text(json.dumps(merged))
+    sha = hashlib.sha256(one.read_bytes()).hexdigest()
+    ev = a.out.with_suffix(".evaluate.json")
+    subprocess.run([sys.executable, str(Path(__file__).with_name("rhode_island_position.py")), "evaluate",
+                    "--bundles", str(a.bundles), "--probs", str(one), "--sha256", sha, "--out", str(ev)], check=True)
+    m = json.loads(ev.read_text())["mean_agreement"]
+    out = {"exams": len(merged), "mean_agreement": m["model"], "fixed_guess": m["fixed_guess"],
+           "pass_mark": GATE_PASS, "passed": m["model"] >= GATE_PASS and m["model"] > m["fixed_guess"],
+           "probs_sha256": sha}
+    a.out.write_text(json.dumps(out, indent=1) + "\n")
+    print(out)
+
+
+# ---------- analysis (after position_warning.py evaluate) ----------
+
+def auroc(bad: np.ndarray, doubt: np.ndarray) -> float:
+    order = np.argsort(doubt, kind="mergesort")
+    r = np.empty(len(doubt)); r[order] = np.arange(1, len(doubt) + 1)
+    for val in np.unique(doubt[np.r_[False, np.diff(doubt[order]) == 0][np.argsort(order)] | False]):
+        tie = doubt == val
+        r[tie] = r[tie].mean()                    # average ranks for ties
+    n1, n0 = int(bad.sum()), int((~bad).sum())
+    return float((r[bad].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def boot_auroc(bad: np.ndarray, doubt: np.ndarray, draws: int = 10_000, seed: int = 20261224) -> list[float]:
+    """95% percentile interval, exam-level draws stratified by miss."""
+    rng = np.random.default_rng(seed)
+    pos, neg = np.flatnonzero(bad), np.flatnonzero(~bad)
+    vals = []
+    for _ in range(draws):
+        i = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        vals.append(auroc(bad[i], doubt[i]))
+    return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
+
+
+def delong_ci(bad: np.ndarray, x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
+    """Paired AUROC difference x - y with a two-sided 95% DeLong interval (as position_warning_baselines.delong)."""
+    def parts(s):
+        c = (s[bad][:, None] > s[~bad][None]) + .5 * (s[bad][:, None] == s[~bad][None])
+        return c.mean(1), c.mean(0), c.mean()
+    xp, xn, ax = parts(x)
+    yp, yn, ay = parts(y)
+    var = np.cov(xp, yp) / bad.sum() + np.cov(xn, yn) / (~bad).sum()
+    se = math.sqrt(max(var[0, 0] + var[1, 1] - 2 * var[0, 1], 1e-18))
+    d = float(ax - ay)
+    return d, d - 1.959964 * se, d + 1.959964 * se
+
+
+def reading(lo: float, hi: float) -> str:
+    if lo > 0.5:
+        return "ranked this second network's large misses better than chance on these exams"
+    if hi < 0.5:
+        return "worse than chance"
+    return "not shown"
+
+
+def q2_reading(lo: float, hi: float, band: float = 1.0) -> str:
+    if (lo > 0 or hi < 0) and (hi > band or lo < -band):
+        return "ours higher" if lo > 0 else "theirs higher"
+    if -band <= lo and hi <= band:
+        return "no meaningful difference (within 1 point)"
+    return "no difference shown"
+
+
+def paired_boot(diff: np.ndarray, draws: int = 10_000, seed: int = 20261225) -> list[float]:
+    rng = np.random.default_rng(seed)
+    m = [diff[rng.integers(0, len(diff), len(diff))].mean() for _ in range(draws)]
+    return [float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))]
+
+
+def q1(bad: np.ndarray, kappa: np.ndarray) -> dict:
+    n = int(bad.sum())
+    out = {"large_misses": n}
+    if n < 15:
+        out["verdict"] = "counts only (fewer than 15 large misses)"
+        return out
+    lo, hi = boot_auroc(bad, -kappa)
+    out |= {"auroc": auroc(bad, -kappa), "ci95": [lo, hi], "verdict": reading(lo, hi),
+            "precision": "low precision" if n < 25 else "as planned"}
+    return out
+
+
+def analyse(a) -> None:
+    from position_warning_baselines import entropy, near, decode, WINDOW
+    from position_warning import certainty, wilson, CUTOFF
+    ev = json.loads(a.evaluated.read_text())
+    ours = {r["exam"]: r for r in json.loads(a.ours.read_text())["by_examination"]}
+    probs = {}
+    for p in sorted(a.probs.glob("*.json")):
+        probs |= json.loads(p.read_text())
+    rows = sorted(ev["by_examination"], key=lambda r: r["exam"])
+    names = [r["exam"] for r in rows]
+    bad = np.array([max(r["error_pct"]) > 100 * WINDOW for r in rows])
+    kappa = np.array([r["certainty"] for r in rows])
+    ent = []
+    for n in names:
+        lp = np.maximum(np.array(probs[n]["logp"]), FLOOR)
+        ent.append(near(entropy(lp), decode(lp), max(1, int(WINDOW * len(lp)))))
+    ent = np.array(ent)
+    our_bad = np.array([max(ours[n]["error_pct"]) > 100 * WINDOW for n in names])
+    our_kappa = np.array([ours[n]["certainty"] for n in names])
+    out = {"q1": q1(bad, kappa)}
+    if bad.sum() >= 15:
+        warned = kappa < CUTOFF
+        k, f = int((bad & warned).sum()), int((~bad & warned).sum())
+        diff, lo95, hi95 = delong_ci(bad, -kappa, ent)
+        only = ~(bad & our_bad)
+        out["secondary_cutoff_2_2"] = {"caught": k, "of": int(bad.sum()), "caught_ci": wilson(k, int(bad.sum())),
+                                       "flagged": f, "of_others": int((~bad).sum()),
+                                       "flagged_ci": wilson(f, int((~bad).sum())),
+                                       "passed": k / bad.sum() >= 2 / 3 and f / (~bad).sum() <= 1 / 3}
+        out["a_entropy_near"] = {"auroc": auroc(bad, ent), "delong_diff_kappa_minus_entropy": diff,
+                                 "ci95_two_sided": [lo95, hi95]}
+        out["b_overlap_with_our_misses"] = {"both": int((bad & our_bad).sum()), "new_only": int((bad & ~our_bad).sum()),
+                                            "ours_only": int((~bad & our_bad).sum())}
+        out["c_our_kappa_for_new_misses"] = {"auroc": auroc(bad, -our_kappa)}
+        out["d_new_kappa_without_shared_misses"] = ({"auroc": auroc(bad[only], -kappa[only]), "n_misses": int(bad[only].sum())}
+                                                    if 0 < bad[only].sum() < only.sum() else None)
+    acc_new = np.array([r["agreement"] for r in rows])
+    acc_ours = np.array([ours[n]["agreement"] for n in names])
+    lo, hi = paired_boot(100 * (acc_ours - acc_new))
+    out["q2"] = {"ours_mean": float(acc_ours.mean()), "new_mean": float(acc_new.mean()),
+                 "diff_points": float(100 * (acc_ours - acc_new).mean()), "ci95": [lo, hi], "verdict": q2_reading(lo, hi),
+                 "large_misses": {"ours": int(our_bad.sum()), "new": int(bad.sum())}}
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out, indent=1))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("split"); s.add_argument("--vcebench", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
+    t = sub.add_parser("train")
+    for k in ("--vcebench", "--anchors", "--context", "--out"):
+        t.add_argument(k, type=Path, required=True)
+    t.add_argument("--threads", type=int, default=4); t.add_argument("--workers", type=int, default=3)
+    c = sub.add_parser("check-cache")
+    for k in ("--vcebench", "--anchors", "--context", "--ckpt", "--out"):
+        c.add_argument(k, type=Path, required=True)
+    c.add_argument("--n", type=int, default=1000)
+    r = sub.add_parser("score-ri")
+    for k in ("--vcebench", "--bundles", "--ckpt", "--out"):
+        r.add_argument(k, type=Path, required=True)
+    r.add_argument("--batch", type=int, default=256); r.add_argument("--full-clips", action="store_true")
+    r.add_argument("--set", choices=("dev", "test"), required=True); r.add_argument("--gate", type=Path)
+    g = sub.add_parser("gate")
+    for k in ("--probs", "--bundles", "--out"):
+        g.add_argument(k, type=Path, required=True)
+    n = sub.add_parser("analyse")
+    for k in ("--probs", "--evaluated", "--ours", "--out"):
+        n.add_argument(k, type=Path, required=True)
+    a = p.parse_args()
+    {"split": split, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
+     "analyse": analyse}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
