@@ -290,23 +290,52 @@ def downscale(src: Path, dst: Path) -> None:
         tmp.rename(dst)
 
 
+def _downscale_pair(pair) -> None:
+    downscale(Path(pair[0]), Path(pair[1]))
+
+
 def prepare(a) -> None:
     """Downscale every extracted frame of the given exams into OUT/<video_id>/ (same file names), then
-    write a sha256 manifest. Exams outside Galar 1-60 are refused. Already finished frames are skipped."""
+    write a sha256 manifest. Exams outside Galar 1-60 are refused. Already finished frames are skipped,
+    and --workers processes share the work (Amendment 2; same per-frame operation)."""
+    from concurrent.futures import ProcessPoolExecutor
     vids = [int(v) for v in a.videos]
     if not set(vids) <= set(CONFIG["train_videos"]):
         raise SystemExit("Only Galar 1-60 are prepared.")
     for vid in vids:
         src, dst = a.extracted / str(vid), a.out / str(vid)
+        if not src.is_dir():
+            raise SystemExit(f"No extracted folder for exam {vid}: {src}")
         dst.mkdir(parents=True, exist_ok=True)
         frames = sorted(src.glob("*.PNG")) + sorted(src.glob("*.png"))
-        for f in frames:
-            if not (dst / f.name).exists():
-                downscale(f, dst / f.name)
-        lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {vid}/{p.name}" for p in sorted(dst.glob("*.[Pp][Nn][Gg]"))
-                 if not p.name.endswith(".tmp.png")]
+        todo = [(str(f), str(dst / f.name)) for f in frames if not (dst / f.name).exists()]
+        if a.workers > 1:
+            with ProcessPoolExecutor(a.workers) as pool:
+                list(pool.map(_downscale_pair, todo, chunksize=256))
+        else:
+            for pair in todo:
+                _downscale_pair(pair)
+        done = [q for q in sorted(dst.glob("*.[Pp][Nn][Gg]")) if not q.name.endswith(".tmp.png")]
+        if [q.name for q in done] != sorted(f.name for f in frames):
+            raise SystemExit(f"Exam {vid}: prepared frames do not match the extracted frames.")
+        lines = [f"{file_sha256(q)}  {vid}/{q.name}" for q in done]
         (a.out / f"{vid}.sha256").write_text("\n".join(lines) + "\n")
         print(f"{vid}: {len(frames)} frames", flush=True)
+
+
+def check_labels(a) -> None:
+    """Our own count, before any frame work: unique annotated frames per exam in <labels>/1.csv-60.csv
+    against their split file. Decides which label set is used (Amendment 1). Reads frame numbers only."""
+    import pandas as pd
+    files = label_files_1_60(a.labels)
+    split = pd.read_csv(a.vcebench / "splits" / "galar_split_64_16.csv").set_index("video_id")["num_frames"]
+    got = {int(f.stem): int(pd.read_csv(f, usecols=["frame"])["frame"].nunique()) for f in files}
+    off = {v: (n, int(split[v])) for v, n in got.items() if n != int(split[v])}
+    out = {"labels": str(a.labels), "exams": len(got), "frames": sum(got.values()), "matches_split": not off,
+           "differ_got_theirs": off}
+    print(json.dumps(out))
+    if off:
+        raise SystemExit(1)
 
 
 def label_files(labels: Path, videos: list[int]) -> list[Path]:
@@ -823,7 +852,9 @@ def main() -> None:
     s = sub.add_parser("split"); s.add_argument("--vcebench", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
     q = sub.add_parser("prepare")
     q.add_argument("--extracted", type=Path, required=True); q.add_argument("--out", type=Path, required=True)
-    q.add_argument("--videos", nargs="+", required=True)
+    q.add_argument("--videos", nargs="+", required=True); q.add_argument("--workers", type=int, default=1)
+    L = sub.add_parser("check-labels")
+    L.add_argument("--vcebench", type=Path, required=True); L.add_argument("--labels", type=Path, required=True)
     h = sub.add_parser("shards")
     for k in ("--vcebench", "--labels", "--frames", "--out"):
         h.add_argument(k, type=Path, required=True)
@@ -851,7 +882,7 @@ def main() -> None:
     for k in ("--probs", "--evaluated", "--ours", "--out"):
         n.add_argument(k, type=Path, required=True)
     a = p.parse_args()
-    {"split": split, "shards": shards, "prepare": prepare, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
+    {"split": split, "shards": shards, "prepare": prepare, "check-labels": check_labels, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
      "dev-report": dev_report,
      "analyse": analyse}[a.cmd](a)
 
