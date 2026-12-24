@@ -201,9 +201,57 @@ def split(a) -> None:
     print(t.groupby("split")["num_frames"].sum().to_dict())
 
 
+def downscale(src: Path, dst: Path) -> None:
+    """One Galar frame -> RGB -> 224 Lanczos -> lossless PNG. Their builder then skips its resize
+    (galar_wds_builder.py:365), so its JPEG output equals building from the original frame."""
+    from PIL import Image
+    with Image.open(src) as im:
+        rgb = im.convert("RGB")
+        if rgb.size != (CONFIG["image_size"],) * 2:
+            rgb = rgb.resize((CONFIG["image_size"],) * 2, resample=Image.Resampling.LANCZOS)
+        tmp = dst.with_suffix(".tmp.png")
+        rgb.save(tmp, format="PNG")
+        tmp.rename(dst)
+
+
+def prepare(a) -> None:
+    """Downscale every extracted frame of the given exams into OUT/<video_id>/ (same file names), then
+    write a sha256 manifest. Exams outside Galar 1-60 are refused. Already finished frames are skipped."""
+    vids = [int(v) for v in a.videos]
+    if not set(vids) <= set(CONFIG["train_videos"]):
+        raise SystemExit("Only Galar 1-60 are prepared.")
+    for vid in vids:
+        src, dst = a.extracted / str(vid), a.out / str(vid)
+        dst.mkdir(parents=True, exist_ok=True)
+        frames = sorted(src.glob("*.PNG")) + sorted(src.glob("*.png"))
+        for f in frames:
+            if not (dst / f.name).exists():
+                downscale(f, dst / f.name)
+        lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {vid}/{p.name}" for p in sorted(dst.glob("*.[Pp][Nn][Gg]"))
+                 if not p.name.endswith(".tmp.png")]
+        (a.out / f"{vid}.sha256").write_text("\n".join(lines) + "\n")
+        print(f"{vid}: {len(frames)} frames", flush=True)
+
+
 def build(model_cls, pretrained: bool = True):
     return model_cls(num_outputs=CONFIG["num_classes"], pretrained=pretrained,
                      hidden_dim=CONFIG["hidden_dim"], dropout=CONFIG["dropout"])
+
+
+_SIGNALLED = False
+
+
+def _on_signal(signum, frame):            # SIGTERM / SIGINT: finish the current step, checkpoint, exit
+    global _SIGNALLED
+    _SIGNALLED = True
+
+
+def stop_requested(out: Path) -> bool:
+    """A pause is asked for by a signal or by creating the file PAUSE in the run folder (e.g. before gaming)."""
+    if (out / "PAUSE").exists():
+        (out / "PAUSE").unlink()
+        return True
+    return _SIGNALLED
 
 
 def save(path: Path, **state) -> None:
@@ -252,6 +300,9 @@ def train(a) -> None:
     loader = torch.utils.data.DataLoader(Seeded(ds), batch_sampler=MicroBatches(sampler, start),
                                          num_workers=a.workers, collate_fn=collate, pin_memory=True,
                                          persistent_workers=a.workers > 0)
+    import signal
+    signal.signal(signal.SIGTERM, _on_signal)
+    signal.signal(signal.SIGINT, _on_signal)
     model.train()
     t0 = time.time()
     parts = iter(loader)
@@ -267,7 +318,8 @@ def train(a) -> None:
             run += float(loss)
         opt.step(); sched.step()
         done = step + 1
-        if done % every == 0 or done == total:
+        pause = stop_requested(a.out)
+        if done % every == 0 or done == total or pause:
             spent = hours + (time.time() - t0) / 3600
             save(ck, model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), step=done,
                  hours=spent, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(),
@@ -277,6 +329,11 @@ def train(a) -> None:
                                     "lr": sched.get_last_lr()[0]}) + "\n")
             if spent > CONFIG["max_train_hours"] and done < total:
                 raise SystemExit("Training passed 36 h: stop, and do not score Rhode Island.")
+            if pause and done < total:
+                with open(log, "a") as f:
+                    f.write(json.dumps({"event": "pause", "step": done, "hours": spent, "time": time.time()}) + "\n")
+                print(f"Paused cleanly at step {done}; run the same command to resume.")
+                return
     save(a.out / "final.pt", model=model.state_dict(), config=CONFIG, class_weights=weights, total_steps=total,
          vcebench_commit=VCEBENCH_COMMIT)
     print("final sha256", hashlib.sha256((a.out / "final.pt").read_bytes()).hexdigest())
@@ -549,6 +606,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("split"); s.add_argument("--vcebench", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
+    q = sub.add_parser("prepare")
+    q.add_argument("--extracted", type=Path, required=True); q.add_argument("--out", type=Path, required=True)
+    q.add_argument("--videos", nargs="+", required=True)
     t = sub.add_parser("train")
     for k in ("--vcebench", "--anchors", "--context", "--out"):
         t.add_argument(k, type=Path, required=True)
@@ -572,7 +632,7 @@ def main() -> None:
     for k in ("--probs", "--evaluated", "--ours", "--out"):
         n.add_argument(k, type=Path, required=True)
     a = p.parse_args()
-    {"split": split, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
+    {"split": split, "prepare": prepare, "train": train, "check-cache": check_cache, "score-ri": score_ri, "gate": gate,
      "dev-report": dev_report,
      "analyse": analyse}[a.cmd](a)
 

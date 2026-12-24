@@ -164,3 +164,25 @@ def test_gate_needs_more_than_the_fixed_guess():
 def test_regions_follow_the_decoder():
     lp = np.log(np.array([[.9, .05, .05]] * 5 + [[.05, .9, .05]] * 10 + [[.05, .05, .9]] * 5))
     assert v.regions(lp).tolist() == [0] * 5 + [1] * 10 + [2] * 5
+
+
+def test_pause_file_is_consumed_once(tmp_path):
+    assert not v.stop_requested(tmp_path)
+    (tmp_path / "PAUSE").write_text("")
+    assert v.stop_requested(tmp_path)
+    assert not (tmp_path / "PAUSE").exists() and not v.stop_requested(tmp_path)
+
+
+def test_downscale_is_224_lossless_and_idempotent(tmp_path):
+    from PIL import Image
+    src = tmp_path / "frame_000001.PNG"
+    Image.fromarray((np.random.default_rng(0).random((576, 576, 3)) * 255).astype("uint8")).save(src)
+    out = tmp_path / "out.PNG"
+    v.downscale(src, out)
+    with Image.open(out) as a, Image.open(src) as b:
+        ref = b.convert("RGB").resize((224, 224), resample=Image.Resampling.LANCZOS)
+        assert a.size == (224, 224) and np.array_equal(np.asarray(a), np.asarray(ref))
+    again = tmp_path / "again.PNG"
+    v.downscale(out, again)                       # already 224: no second resize
+    with Image.open(out) as a, Image.open(again) as b:
+        assert np.array_equal(np.asarray(a), np.asarray(b))
