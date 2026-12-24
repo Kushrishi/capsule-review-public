@@ -342,6 +342,13 @@ def build_pack(vce: Path, labels: Path, frames: Path, out: Path, videos: list[in
     index, summary = g.load_source_index(labels, corrected_results_csv=None)
     if set(index["video_id"].astype(int)) != set(videos) or (n_frames is not None and len(index) != n_frames):
         raise SystemExit(f"Labels must be exactly exams {videos[0]}-{videos[-1]} with {n_frames} frames, got {len(index):,}.")
+    if n_frames == GALAR_1_60_FRAMES:                              # real Galar: per exam, against their split file
+        import pandas as pd
+        split = pd.read_csv(vce / "splits" / "galar_split_64_16.csv").set_index("video_id")["num_frames"]
+        got = index.groupby("video_id").size()
+        off = {int(k): (int(got[k]), int(split[k])) for k in got.index if int(got[k]) != int(split[k])}
+        if off:
+            raise SystemExit(f"Per-exam frame counts differ from their split file (got, theirs): {off}")
     gone = missing_frames(index, frames)
     if gone:
         raise SystemExit(f"{len(gone)} indexed frames are missing, e.g. {gone[:5]}")
