@@ -312,3 +312,33 @@ def test_shards_and_their_dataset_on_a_tiny_synthetic_galar(tmp_path):
     assert tuple(item["inputs"].shape) == (3, 8, 224, 224)
     sampler = Sampler(ds, batch_size=64, num_batches=3, seed=0)
     assert [len(b) for b in sampler] == [64, 64, 64]
+
+
+# ---------- Amendment 2 ----------
+
+def test_prepare_with_workers_matches_one_process(tmp_path):
+    from PIL import Image
+    import argparse
+    src = tmp_path / "x" / "51"; src.mkdir(parents=True)
+    rng = np.random.default_rng(1)
+    for i in range(6):
+        Image.fromarray((rng.random((96, 96, 3)) * 255).astype("uint8")).save(src / f"frame_{5 * i:06d}.PNG")
+    for w, out in ((1, tmp_path / "o1"), (3, tmp_path / "o3")):
+        v.prepare(argparse.Namespace(videos=["51"], extracted=tmp_path / "x", out=out, workers=w))
+    assert (tmp_path / "o1" / "51.sha256").read_text() == (tmp_path / "o3" / "51.sha256").read_text()
+    with pytest.raises(SystemExit):
+        v.prepare(argparse.Namespace(videos=["61"], extracted=tmp_path / "x", out=tmp_path / "o1", workers=1))
+
+
+def test_check_labels_against_the_split_file(tmp_path):
+    import argparse
+    pd = pytest.importorskip("pandas")
+    vce, labels = tmp_path / "vce", tmp_path / "Labels"
+    (vce / "splits").mkdir(parents=True); labels.mkdir()
+    pd.DataFrame({"video_id": range(1, 61), "num_frames": [3] * 60}).to_csv(vce / "splits" / "galar_split_64_16.csv", index=False)
+    for i in range(1, 61):
+        pd.DataFrame({"frame": [0, 5, 10, 10], "section": ["mouth"] * 4}).to_csv(labels / f"{i}.csv", index=False)
+    v.check_labels(argparse.Namespace(vcebench=vce, labels=labels))           # duplicates count once
+    pd.DataFrame({"frame": [0, 5], "section": ["mouth"] * 2}).to_csv(labels / "7.csv", index=False)
+    with pytest.raises(SystemExit):
+        v.check_labels(argparse.Namespace(vcebench=vce, labels=labels))
