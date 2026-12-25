@@ -8,7 +8,7 @@
 
 A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
 
-[Study write-up](https://kushrishi.com/research/capsule-review) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
+[Study write-up](https://kushrishi.com/research/capsule-review) · [Model on Hugging Face](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
 ## Results
 
@@ -42,7 +42,7 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (no medical images or models are distributed). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
+Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (the demo contains no medical images or model). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 
 Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
 
