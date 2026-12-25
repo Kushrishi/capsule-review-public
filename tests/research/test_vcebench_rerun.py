@@ -342,3 +342,27 @@ def test_check_labels_against_the_split_file(tmp_path):
     pd.DataFrame({"frame": [0, 5], "section": ["mouth"] * 2}).to_csv(labels / "7.csv", index=False)
     with pytest.raises(SystemExit):
         v.check_labels(argparse.Namespace(vcebench=vce, labels=labels))
+
+
+def test_cap_gpu_passes_a_device_index(monkeypatch):
+    """torch rejects torch.device("cuda") (no index) in set_per_process_memory_fraction; the first GPU run
+    crashed on it (Amendment 5). The fake below is as strict as torch."""
+    torch = pytest.importorskip("torch")
+    seen = {}
+
+    class Props:
+        total_memory = 16e9
+
+    def fraction(f, device=None):
+        if not isinstance(device, int):
+            raise ValueError("Expected a torch.device with a specified index or an integer")
+        seen["fraction"], seen["device"] = f, device
+
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda d: Props())
+    monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", fraction)
+    v.cap_gpu(torch.device("cuda"))
+    assert seen == {"fraction": pytest.approx(v.GPU_LIMIT_GB / 16), "device": 0}
+    v.cap_gpu(torch.device("cuda", 0))
+    assert seen["device"] == 0
+    v.cap_gpu(torch.device("cpu"))  # no-op
