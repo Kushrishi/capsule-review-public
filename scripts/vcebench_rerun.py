@@ -89,8 +89,10 @@ def cap_gpu(dev) -> None:
     """Keep this process under the 14 GB GPU limit (an out-of-memory error, not a slowdown, if exceeded)."""
     import torch
     if dev.type == "cuda":
-        total = torch.cuda.get_device_properties(dev).total_memory / 1e9
-        torch.cuda.set_per_process_memory_fraction(min(1.0, GPU_LIMIT_GB / total), dev)
+        # set_per_process_memory_fraction needs a device index; torch.device("cuda") has none (Amendment 5).
+        index = dev.index if dev.index is not None else torch.cuda.current_device()
+        total = torch.cuda.get_device_properties(index).total_memory / 1e9
+        torch.cuda.set_per_process_memory_fraction(min(1.0, GPU_LIMIT_GB / total), index)
 
 
 def file_sha256(path: Path) -> str:
