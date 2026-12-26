@@ -10,6 +10,10 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 
 [Write-up](https://kushrishi.com/research/capsule-review) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
+![One square per held-out exam; orange: large miss, filled: flagged.](docs/assets/overview.png)
+
+*321 Rhode Island exams (CC BY 4.0); no images.*
+
 ## Try it
 
 Python 3.11 or newer, Git and a browser. On macOS or Linux:

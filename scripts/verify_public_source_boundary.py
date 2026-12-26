@@ -16,11 +16,14 @@ MAX_TRACKED_FILE_BYTES = 2 * 1024 * 1024
 # Manually inspected captures of the generated 24-frame browser-smoke fixture.
 # Desktop: native 1440x1180 viewport; comparison: the six-method table.
 # Results overview: a chart drawn from aggregate.json percentages only (no images).
+# README picture: one square per held-out exam, drawn from gut-position-warning-2
+# result.json outcomes only (no exam images); rendered by kushrishi.com /kit.
 # A path alone never permits a replacement image: exact bytes must match.
 REVIEWED_SYNTHETIC_SCREENSHOTS = {
     "docs/images/viewer-desktop.png": "df26a7daa009bbfeca9d33971ac905bac67af8027cd4cf797b716f096ce11a80",
     "docs/images/synthetic-policy-comparison.png": "933c0f0cc7b0594cb604e6adaa1db260f200365359ff9e5f2d9f4101c8c19c34",
     "docs/images/results-overview.png": "047d1a428f7690a83493ecddedc8dc89174d26c0091914d71a8cd410cf34f528",
+    "docs/assets/overview.png": "08c0bf5fc530d805d232219136ed879577a0c221b7c29a2a850bc25fff9b2b04",
 }
 
 PRIVATE_SUFFIXES = frozenset({
