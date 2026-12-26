@@ -802,6 +802,13 @@ def q1(bad: np.ndarray, kappa: np.ndarray) -> dict:
     return out
 
 
+def _plain(o):
+    """numpy scalars to Python for JSON (the first analyse run stopped on a numpy bool; Amendment 7)."""
+    if isinstance(o, np.generic):
+        return o.item()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
 def analyse(a) -> None:
     from position_warning_baselines import entropy, near, decode, WINDOW
     from position_warning import certainty, wilson, CUTOFF
@@ -830,7 +837,7 @@ def analyse(a) -> None:
         out["secondary_cutoff_2_2"] = {"caught": k, "of": int(bad.sum()), "caught_ci": wilson(k, int(bad.sum())),
                                        "flagged": f, "of_others": int((~bad).sum()),
                                        "flagged_ci": wilson(f, int((~bad).sum())),
-                                       "passed": k / bad.sum() >= 2 / 3 and f / (~bad).sum() <= 1 / 3}
+                                       "passed": bool(k / bad.sum() >= 2 / 3 and f / (~bad).sum() <= 1 / 3)}
         out["a_entropy_near"] = {"auroc": auroc(bad, ent), "delong_diff_kappa_minus_entropy": diff,
                                  "ci95_two_sided": [lo95, hi95]}
         out["b_overlap_with_our_misses"] = {"both": int((bad & our_bad).sum()), "new_only": int((bad & ~our_bad).sum()),
@@ -843,9 +850,15 @@ def analyse(a) -> None:
     lo, hi = paired_boot(100 * (acc_ours - acc_new))
     out["q2"] = {"ours_mean": float(acc_ours.mean()), "new_mean": float(acc_new.mean()),
                  "diff_points": float(100 * (acc_ours - acc_new).mean()), "ci95": [lo, hi], "verdict": q2_reading(lo, hi),
-                 "large_misses": {"ours": int(our_bad.sum()), "new": int(bad.sum())}}
-    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out, indent=1))
+                 "large_misses": {"ours": int(our_bad.sum()), "new": int(bad.sum())},
+                 # Plan Q2 secondary, missing from the first version (Amendment 7): per crossing, % of recording.
+                 "median_abs_crossing_error_pct": {
+                     "ours": [float(np.median([abs(ours[n]["error_pct"][i]) for n in names])) for i in (0, 1)],
+                     "new": [float(np.median([abs(r["error_pct"][i]) for r in rows])) for i in (0, 1)],
+                     "order": ["stomach exit", "colon entry"]}}
+    text = json.dumps(out, indent=1, default=_plain)
+    Path(a.out).write_text(text + "\n")
+    print(text)
 
 
 def main() -> None:
