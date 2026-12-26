@@ -1,0 +1,15 @@
+{
+  "step": "run order step 3: checkpoint published before the gate and before any Rhode Island scoring",
+  "file": "run/final.pt",
+  "sha256": "cc817292a5a08a48f5ae9770a0b3156ccc05ce05715a810be09c326f387f0ea6",
+  "bytes": 118277361,
+  "steps": 102469,
+  "training_hours": 19.146,
+  "ended_utc": "2026-12-26T15:39:31Z",
+  "code": "2f5d4d2fe2b32ecd12cd978e12bc47e1004600e5",
+  "restarts": "one planned pause at step 545 (start-pause-resume check), resumed from last.pt",
+  "peak_gpu_gb": 9.74,
+  "peak_rss_gb_lower_bound": 6.39,
+  "deviation": "RAM peak above the 4 GB desktop target (not enforced; at least 15 GB stayed free). No effect on the method.",
+  "status": "exploratory; the checkpoint is not distributed (VCEBench recipe trained on Galar 1-60)"
+}
