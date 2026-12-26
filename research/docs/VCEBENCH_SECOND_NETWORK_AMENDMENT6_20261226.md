@@ -20,7 +20,7 @@ research/experiments/vcebench-rerun/warnings_hash.json.
 
 ## Deviations and slips
 
-1. **Development report pointed at all 17 bundles.** The first `dev-report` run (25 Dec 20:20 UTC) was given the
+1. **Development report pointed at all 17 bundles.** The first `dev-report` run (26 Dec 20:20 UTC) was given the
    folder of all bundles and stopped with `KeyError: 's001'`, because test exam s001 has no development
    prediction. Before stopping it opened s001's archive and read its image names, which carry the section folder
    names (the labels). Nothing was computed, stored or printed from them, and the 321 test labels were already
