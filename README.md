@@ -4,13 +4,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Can a model locate a capsule in the gut and warn when it's badly wrong?**
+**Where in the gut is a swallowed camera, and when is the answer badly wrong?**
 
 A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
 
 [Write-up](https://kushrishi.com/research/capsule-review) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
-![One square per held-out exam (Rhode Island data, CC BY 4.0); orange: large miss, filled: flagged by the warning.](docs/assets/overview.png)
+![One held-out exam (Rhode Island, CC BY 4.0): the model called the colon too early; the warning flagged it.](docs/assets/overview.png)
 
 ## Try it
 
