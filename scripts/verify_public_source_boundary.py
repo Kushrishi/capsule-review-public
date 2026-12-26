@@ -23,7 +23,7 @@ REVIEWED_SYNTHETIC_SCREENSHOTS = {
     "docs/images/viewer-desktop.png": "df26a7daa009bbfeca9d33971ac905bac67af8027cd4cf797b716f096ce11a80",
     "docs/images/synthetic-policy-comparison.png": "933c0f0cc7b0594cb604e6adaa1db260f200365359ff9e5f2d9f4101c8c19c34",
     "docs/images/results-overview.png": "047d1a428f7690a83493ecddedc8dc89174d26c0091914d71a8cd410cf34f528",
-    "docs/assets/overview.png": "08c0bf5fc530d805d232219136ed879577a0c221b7c29a2a850bc25fff9b2b04",
+    "docs/assets/overview.png": "50186e25393eae821f6764518138aadde1092359fc5f0220a8ab29438afedf3d",
 }
 
 PRIVATE_SUFFIXES = frozenset({
