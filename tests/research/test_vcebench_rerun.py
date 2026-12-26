@@ -366,3 +366,11 @@ def test_cap_gpu_passes_a_device_index(monkeypatch):
     v.cap_gpu(torch.device("cuda", 0))
     assert seen["device"] == 0
     v.cap_gpu(torch.device("cpu"))  # no-op
+
+
+def test_analyse_output_accepts_numpy_scalars():
+    import json
+    out = {"passed": np.bool_(True), "auroc": np.float64(0.5), "n": np.int64(3)}
+    assert json.loads(json.dumps(out, default=v._plain)) == {"passed": True, "auroc": 0.5, "n": 3}
+    with pytest.raises(TypeError):
+        json.dumps({"passed": np.bool_(True)})
