@@ -8,6 +8,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | --- | --- | --- |
 | [Can the gut position model warn when it is badly wrong?](#position-warning) | Criterion met | Level 3, held-out or reused data |
 | [Is the position warning better than standard uncertainty methods?](#position-warning-baselines) | Criterion not met | Level 3, held-out or reused data |
+| [Does the warning score also rank a second network's large misses?](#second-network-warning) | Criterion met | Level 3, held-out or reused data |
 | [Can a model find which part of the gut each image comes from?](#gut-position) | Criterion met | Level 3, held-out or reused data |
 | [Does the gut position model work at other hospitals?](#outside-position) | Criterion met | Level 4, independent data |
 | [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Criterion not met | Level 3, held-out or reused data |
@@ -44,6 +45,20 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | Checked on | Level 3 of 5, held-out or reused data (real data kept aside until the method was fixed, or data an earlier test had already examined): The 321 Rhode Island examinations of the warning test, scored once more with four views and seven models; signals hashed before labels were compared. Plan fixed before the result was seen. |
 | Does not show | Planned after the warning's result was known; the labels were already public. Same two hospitals and capsule model as the warning test. With 35 large misses only large differences can be shown. Ties in two baselines make their review-budget numbers depend on examination order. |
 | Details | [research/docs/POSITION_WARNING_BASELINES_RESULTS.md](../research/docs/POSITION_WARNING_BASELINES_RESULTS.md) |
+
+<a id="second-network-warning"></a>
+
+## Does the warning score also rank a second network's large misses?
+
+**Criterion met.** Better than chance, but probably because some examinations are simply hard: this project's own score ranks the second network's misses almost as well (0.831), and 25 of its 29 misses are shared. The locked cut-off failed for the second network.
+
+| | |
+| --- | --- |
+| Number | 0.836: AUROC of low certainty for a large miss of the VCEBench network |
+| Uncertainty | 95% interval: 0.746 to 0.912 (stratified bootstrap over 321 examinations) |
+| Checked on | Level 3 of 5, held-out or reused data (real data kept aside until the method was fixed, or data an earlier test had already examined): The 321 Rhode Island examinations of the warning test, predictions and warnings hashed before evaluation; the second network trained here on the same Galar examinations. Plan fixed before the result was seen. |
+| Does not show | Exploratory: labels already public, one training run, intervals by examination not patient. Not independent validation or external replication. At the locked cut-off only 8 of 29 large misses were caught. No gain over softmax entropy was shown. |
+| Details | [research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md](../research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md) |
 
 <a id="gut-position"></a>
 

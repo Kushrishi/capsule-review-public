@@ -102,6 +102,46 @@
       "details": "research/docs/POSITION_WARNING_BASELINES_RESULTS.md"
     },
     {
+      "id": "second-network-warning",
+      "question": "Does the warning score also rank a second network's large misses?",
+      "status": "shown",
+      "answer": "Better than chance, but probably because some examinations are simply hard: this project's own score ranks the second network's misses almost as well (0.831), and 25 of its 29 misses are shared. The locked cut-off failed for the second network.",
+      "measure": "AUROC of low certainty for a large miss of the VCEBench network",
+      "unit": "",
+      "value": {
+        "from": "research/experiments/vcebench-rerun/result.json#/analysis/q1/auroc",
+        "shown": 0.836,
+        "digits": 3
+      },
+      "range": {
+        "kind": "confidence interval",
+        "level": 0.95,
+        "low": {
+          "from": "research/experiments/vcebench-rerun/result.json#/analysis/q1/ci95/0",
+          "shown": 0.746,
+          "digits": 3
+        },
+        "high": {
+          "from": "research/experiments/vcebench-rerun/result.json#/analysis/q1/ci95/1",
+          "shown": 0.912,
+          "digits": 3
+        },
+        "method": "stratified bootstrap over 321 examinations"
+      },
+      "evidence": {
+        "level": 3,
+        "data": "The 321 Rhode Island examinations of the warning test, predictions and warnings hashed before evaluation; the second network trained here on the same Galar examinations",
+        "plan_fixed_first": true
+      },
+      "limits": [
+        "Exploratory: labels already public, one training run, intervals by examination not patient",
+        "Not independent validation or external replication",
+        "At the locked cut-off only 8 of 29 large misses were caught",
+        "No gain over softmax entropy was shown"
+      ],
+      "details": "research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md"
+    },
+    {
       "id": "gut-position",
       "question": "Can a model find which part of the gut each image comes from?",
       "status": "shown",

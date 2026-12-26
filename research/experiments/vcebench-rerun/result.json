@@ -1,0 +1,17 @@
+{
+ "about": "VCEBench second-network rerun (exploratory). Aggregates only: analyse output vce_analysis.json (sha256 a1f30e9c81646628ac1ef79a68db42e39a198b0fff2391d8d59a0aa73311adb3) and the summary of evaluate output vce_evaluated.json (sha256 cc879c74b7e000dcc48ad960f7ac1884e21c1ad5191a499d43ff8c48d1787222) without by_examination. evaluate ran once, 26 Dec 2026 22:51 UTC; analyse 23:02 UTC from main 4f5936e (Amendment 7).",
+ "analysis": {
+  "q1": {"large_misses": 29, "auroc": 0.8358526216343883, "ci95": [0.7462122106754842, 0.9115493623051488], "verdict": "ranked this second network's large misses better than chance on these exams", "precision": "as planned"},
+  "secondary_cutoff_2_2": {"caught": 8, "of": 29, "caught_ci": [0.14698755027497976, 0.45717132564499907], "flagged": 5, "of_others": 292, "flagged_ci": [0.00733565951153924, 0.03945108543501598], "passed": false},
+  "a_entropy_near": {"auroc": 0.8251062824752008, "delong_diff_kappa_minus_entropy": 0.010746339159187546, "ci95_two_sided": [-0.04964872079995317, 0.07114139911832826]},
+  "b_overlap_with_our_misses": {"both": 25, "new_only": 4, "ours_only": 10},
+  "c_our_kappa_for_new_misses": {"auroc": 0.8311289560699102},
+  "d_new_kappa_without_shared_misses": {"auroc": 0.9940068493150684, "n_misses": 4},
+  "q2": {"ours_mean": 0.9731584615211046, "new_mean": 0.9775290454449496, "diff_points": -0.43705839238449007, "ci95": [-0.9488227735868804, 0.07995652082470375], "verdict": "no meaningful difference (within 1 point)", "large_misses": {"ours": 35, "new": 29}, "median_abs_crossing_error_pct": {"ours": [0.13374092472296523, 0.01898614011771407], "new": [0.045060268108595244, 0.04136789851075565], "order": ["stomach exit", "colon entry"]}}
+ },
+ "evaluate_summary": {
+  "schema_version": 1, "warnings_sha256": "1fa8a229aeb5f3428176bd2556f8889a6cc6ad181711030fd724bf2d1fc4afb5", "cutoff": 2.2, "examinations": 321, "images": 4107401,
+  "warning": {"large_misses": 29, "caught": 8, "caught_share": 0.27586206896551724, "caught_interval_95": [0.14698755027497976, 0.45717132564499907], "other_examinations": 292, "false_warnings": 5, "false_share": 0.017123287671232876, "false_interval_95": [0.00733565951153924, 0.03945108543501598], "decision": "fails", "auroc": 0.8358526216343883, "auroc_p_one_sided": 0.0001, "large_miss_rate": {"all": 0.09034267912772585, "warned": 0.6153846153846154, "not_warned": 0.06818181818181818, "not_warned_interval_95": [0.04502428425465046, 0.10197816707349631]}},
+  "position": {"mean_agreement": 0.9775290454449496, "lowest": 0.06351719481245198, "interval_95": [0.9679099823846012, 0.9855087936257594], "large_misses_leaves_stomach": 9, "large_misses_enters_colon": 21}
+ }
+}
