@@ -1,0 +1,27 @@
+name: Something broke
+description: Capsule Review gave an error or a result that looks wrong.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The command, or the steps in the viewer. Do not attach examination images, videos, labels or anything that could identify a patient. Describe it instead.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Paste the error or describe the result.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      placeholder: "commit or version, Python version, operating system"
