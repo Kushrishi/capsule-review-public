@@ -25,11 +25,12 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
+![Capsule Review viewer on generated grey test frame 02](docs/images/viewer-desktop.png)
+
 Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (the demo contains no medical images or model). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 
 Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
 
-![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
 
 ## Results
 
@@ -74,7 +75,7 @@ Development: `python -m pip install -e '.[dev]'`, then `python -m pytest -q`. Pr
 
 ## How I work
 
-I set the question for each project, fix the test plan and the held-out data in the repository before the main results are run, and decide what the results show, including when a method fails. AI tools were used to assist with software development and technical implementation, including code generation, debugging and refinement. I decide which changes are kept, and I am responsible for every result. Reporting each measurement with its uncertainty is a habit from my training in geomatics.
+I set the question for each project, for most results fix the test plan and the held-out data in the repository before the main results are run, and decide what the results show, including when a method fails. AI tools were used to assist with software development and technical implementation, including code generation, debugging and refinement. I decide which changes are kept, and I am responsible for every result. Reporting each measurement with its uncertainty is a habit from my training in geomatics.
 
 ## Cite and license
 
