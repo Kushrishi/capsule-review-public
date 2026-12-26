@@ -10,9 +10,9 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 
 [Write-up](https://kushrishi.com/research/capsule-review) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
-![321 squares, one per held-out US capsule exam. 286 are pale: no large position error, and 74 of those carry a dot because the warning flagged them anyway. 27 are filled orange: a large error the warning flagged. 8 are orange outlines: a large error with no warning.](docs/assets/overview.png)
+![One square per held-out exam; orange: large miss, filled: flagged.](docs/assets/overview.png)
 
-*Every one of the 321 held-out Rhode Island exams (CC BY 4.0) as one square: 27 of 35 large position misses were flagged, 8 were not, and 74 flags had no large miss. No exam images are shown.*
+*321 Rhode Island exams (CC BY 4.0); no images.*
 
 ## Try it
 
