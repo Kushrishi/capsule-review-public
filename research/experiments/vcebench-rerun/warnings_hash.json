@@ -1,0 +1,17 @@
+{
+  "step": "run order step 6: prediction and kappa hashes published before evaluate reads any test label",
+  "plan": "research/docs/VCEBENCH_SECOND_NETWORK_PLAN_20261224.md",
+  "code": "2f5d4d2fe2b32ecd12cd978e12bc47e1004600e5",
+  "ckpt_sha256": "cc817292a5a08a48f5ae9770a0b3156ccc05ce05715a810be09c326f387f0ea6",
+  "gate_sha256": "e6ccacc595abc0910d68dee6f978fd517e7a13efd883175666d7d16f89db3144",
+  "warnings_sha256": "1fa8a229aeb5f3428176bd2556f8889a6cc6ad181711030fd724bf2d1fc4afb5",
+  "warnings_note": "vce_warnings.json holds the sha256 of each of the 321 prediction files; evaluate checks this file's hash, then every prediction file against that map",
+  "examinations": 321,
+  "warned_at_cutoff_2_2": 13,
+  "test_run_record_sha256": "e682c36129f7e2be084a858d55f36e49ee60020627a035821021bf92d81c65cf",
+  "test_predictions_hash_list_sha256": "a811eb461ee67f1edb9197e1b2162110b2e7253eb1f355c2650f683be1244945",
+  "dev_report_sha256": "cc0e9ef005173022a538b66907088ffb161c85710caf58df0f9ecbb1fd66e110",
+  "dev_predictions_sha256": "dd1f962c78b9e6138c5d7ae87c95b46fb49a822a7152ec9e18d4fa312e9ae165",
+  "dev_run_record_sha256": "66cf425208bd5bfd4b9f418a36f25483742b469d10bb9132648f25656ca521cd",
+  "status": "exploratory; the 321 test labels were already public and seen"
+}
