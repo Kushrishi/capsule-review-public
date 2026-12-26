@@ -10,25 +10,6 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 
 [Write-up](https://kushrishi.com/research/capsule-review) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
-## Results
-
-| Test | Result |
-| --- | --- |
-| Position: share of images placed in the labelled part of the gut, 321 examinations from two US hospitals | **97.3%**, mean over examinations (95% interval 96.3 to 98.2) |
-| Warning: large misses caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
-| Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
-| Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
-
-A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. No model from this work is recommended for clinical use.
-
-Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
-
-## Earlier question: does model-guided review find more bleeding? Not shown
-
-Two studies, each planned before the answers were opened, reviewed 10% of every examination with model-chosen images against evenly spaced ones. The first was inconclusive (−1.27 points, 95% interval −11.5 to +9.0). The second gained 9.9 points (4 of 6 examinations better, 2 tied) but missed its bar: p = 0.0625, and the plan required p < 0.05. A run is a stretch of positive dataset labels, not a confirmed lesion, and nothing here measures reading time. This is **not a clinical decision-support device**.
-
-Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [outside detector check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md).
-
 ## Try it
 
 Python 3.11 or newer, Git and a browser. On macOS or Linux:
@@ -47,6 +28,25 @@ Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated ima
 Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
 
 ![Capsule Review displaying a generated test frame beside the frame navigation and annotation controls](docs/images/viewer-desktop.png)
+
+## Results
+
+| Test | Result |
+| --- | --- |
+| Position: share of images placed in the labelled part of the gut, 321 examinations from two US hospitals | **97.3%**, mean over examinations (95% interval 96.3 to 98.2) |
+| Warning: large misses caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
+| Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
+| Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
+
+A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. No model from this work is recommended for clinical use.
+
+Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
+
+## Earlier question: does model-guided review find more bleeding? Not shown
+
+Two studies, each planned before the answers were opened, reviewed 10% of every examination with model-chosen images against evenly spaced ones. The first was inconclusive (−1.27 points, 95% interval −11.5 to +9.0). The second gained 9.9 points (4 of 6 examinations better, 2 tied) but missed its bar: p = 0.0625, and the plan required p < 0.05. A run is a stretch of positive dataset labels, not a confirmed lesion, and nothing here measures reading time. This is **not a clinical decision-support device**.
+
+Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second study](research/docs/GALAR_61_80_SHORT_EVENT_RESULTS.md), [outside detector check](research/docs/OUTSIDE_DETECTOR_CHECK_RESULTS.md).
 
 ## How it works
 

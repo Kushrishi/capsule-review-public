@@ -48,13 +48,13 @@ A saved note records what the reviewer entered, and a selection count records ho
 
 Choose **Save project**. The viewer saves the current draft, prepares the archive, verifies it and offers one `.capsule-project.zip`. **Cancel preparation** stops before the last step without touching the saved review. **Download project** retries the same prepared copy for ten minutes; later edits are not in it.
 
-Start a second workspace and open the file:
+Start a second workspace and open the file. `--port` lets it run beside the first one:
 
 ```bash
-capsule-review --data-dir ./reopened-demo serve
+capsule-review --data-dir ./reopened-demo serve --port 8766
 ```
 
-Choose **Open project**, check the summary and confirm. The examination opens at the saved frame with its notes, bookmarks, intervals, landmarks, histories, scores and saved queue, all still editable. The original workspace is not needed. Each open creates a separate examination; two people's edits are not merged.
+Open **http://127.0.0.1:8766**, choose **Open project**, check the summary and confirm. The examination opens at the saved frame with its notes, bookmarks, intervals, landmarks, histories, scores and saved queue, all still editable. The original workspace is not needed. Each open creates a separate examination; two people's edits are not merged.
 
 | Format | Limit | Notes |
 | --- | --- | --- |

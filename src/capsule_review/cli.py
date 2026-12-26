@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import socket
 from pathlib import Path
 
 from .app import create_app
@@ -10,6 +11,13 @@ from .importer import import_folder
 from .demo_scores import open_or_create_demo
 from .prediction_service import save_predictions
 from .store import Store
+
+
+def port_in_use(port: int) -> bool:
+    """True when a server already answers on this local port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(('127.0.0.1', port)) == 0
 
 
 def main():
@@ -83,6 +91,9 @@ def main():
         if not 1024 <= args.port <= 65535:
             parser.error('Choose a port between 1024 and 65535.')
         import uvicorn
+        if port_in_use(args.port):
+            parser.exit(1, f'Port {args.port} is already in use, perhaps by another Capsule Review window. '
+                        f'Close it, or add --port {args.port + 1 if args.port < 65535 else args.port - 1} to run this workspace beside it.\n')
         print(f'Open http://127.0.0.1:{args.port} — data stays in {args.data_dir.expanduser()}')
         uvicorn.run(create_app(args.data_dir), host='127.0.0.1', port=args.port, log_level='warning')
         return
