@@ -25,7 +25,7 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-![Capsule Review showing a generated grey test frame, numbered 02, beside the frame navigation, review notes and model suggestion panels](docs/images/viewer-desktop.png)
+![Capsule Review viewer showing generated grey test frame 02 and its review panels](docs/images/viewer-desktop.png)
 
 Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (the demo contains no medical images or model). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 
