@@ -301,7 +301,7 @@ def run_window(root, *, restricted_generated=False):
         gui = 'qt'
     with Backend(root, restricted_generated=restricted_generated) as backend:
         picker = FolderPicker(backend)
-        window = webview.create_window('Capsule Review — Desktop v0.1', backend.url,
+        window = webview.create_window('CapsuleCompass — Desktop v0.1', backend.url,
                                       width=1280, height=900, min_size=(800, 600), confirm_close=True)
         picker._window = window
         closed = threading.Event()
@@ -350,7 +350,7 @@ def run_window(root, *, restricted_generated=False):
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
         if failed.is_set():
-            raise RuntimeError('The local backend stopped unexpectedly. Reopen Capsule Review to recover saved work.')
+            raise RuntimeError('The local backend stopped unexpectedly. Reopen CapsuleCompass to recover saved work.')
 
 
 def show_error(message):
@@ -359,7 +359,7 @@ def show_error(message):
         from tkinter import Tk, messagebox
         root = Tk()
         root.withdraw()
-        messagebox.showerror('Capsule Review could not open', message, parent=root)
+        messagebox.showerror('CapsuleCompass could not open', message, parent=root)
         root.destroy()
     except Exception:
         if sys.stderr:
@@ -398,7 +398,7 @@ def create_shortcut(root=None, destination=None):
         content = ('[Desktop Entry]\nType=Application\nName=Capsule Review\n'
                    'Terminal=false\nExec=' + ' '.join(map(quote, args)) + '\n')
     if path.exists():
-        raise RuntimeError('A Capsule Review shortcut already exists. Remove it before recreating it.')
+        raise RuntimeError('A CapsuleCompass shortcut already exists. Remove it before recreating it.')
     path.write_text(content, encoding='utf-8')
     path.chmod(0o700)
     return path
@@ -406,7 +406,7 @@ def create_shortcut(root=None, destination=None):
 
 def main():
     mp.freeze_support()
-    parser = argparse.ArgumentParser(description='Open the optional Capsule Review desktop window.')
+    parser = argparse.ArgumentParser(description='Open the optional CapsuleCompass desktop window.')
     parser.add_argument('--data-dir', type=Path, default=None,
                         help='Existing or new workspace; default: OS application-data directory')
     parser.add_argument('--create-shortcut', action='store_true', help='Create a launch shortcut on your Desktop, then exit')

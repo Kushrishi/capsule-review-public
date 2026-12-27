@@ -1,5 +1,5 @@
 name: I tried it on my own data
-description: Tell me how Capsule Review did on data I have never seen. Good and bad results both help.
+description: Tell me how CapsuleCompass did on data I have never seen. Good and bad results both help.
 labels: ["used-it"]
 body:
   - type: markdown
