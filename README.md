@@ -65,7 +65,7 @@ Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second stu
 3. It looks for the next best crossing somewhere else. If that fits almost as well, it warns that the answer may be far off.
 4. The viewer opens each suggested image. A person checks and marks the landmark.
 
-The viewer also compares rules for choosing images to review ([methods](docs/METHODS.md)).
+More: [methods](docs/METHODS.md).
 
 ## Repository layout
 
