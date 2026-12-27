@@ -15,6 +15,16 @@ The question: **with the same number of images reviewed in each examination, doe
 
 Frame selection and event-focused capsule review are established problems. [FIAS3](https://doi.org/10.1109/ACCESS.2023.3240999) combines frame importance with sparse selection, [SUM UP](https://doi.org/10.1016/j.clinre.2024.102509) picks representative vascular-lesion images, [CE Reporter](https://doi.org/10.1038/s41746-026-03079-2) generates reports with keyframe evidence and [DiCE](https://arxiv.org/abs/2604.21814) builds diagnosis-driven summaries. Their populations and endpoints differ, so their numbers are not comparable to run recall. The contribution here is a pre-specified fixed-budget comparison with explicit analysis of missed runs, not a new summarization model.
 
+## Gut position and its warning
+
+`scripts/gut_position.py` finds where the capsule leaves the stomach and where it enters the colon.
+
+- **Scores.** An image model (ConvNeXt-Tiny, trained on Galar examinations 1–60) scores each image as upper tract, small intestine or colon.
+- **Order.** A capsule passes these in order, so the two crossings are the pair that makes the whole sequence most probable. Either end may be missing from a recording.
+- **Warning.** For each crossing, find the best alternative more than 5% of the recording away. If it costs less than 2.2 in log-probability per image of one 5% window, warn. Both numbers were fixed before the [test](../research/docs/GUT_POSITION_WARNING_2_RESULTS.md), and apply only to the [published weights](https://huggingface.co/Kushrishi/capsule-gut-position). For any other model the viewer gives no warning.
+
+No warning does not mean a suggestion is right: 8 of 35 large misses in that test had none.
+
 ## Review queues
 
 A queue ranks imported images by one score label and selects exactly K unique positions. It is a navigation aid, not a disease detector.
@@ -39,11 +49,13 @@ Rules the queue enforces:
 
 `/api/studies/{id}/priority-comparison` runs all six policies at the same K and reports, for each, the largest and 95th-percentile distance to the nearest selected image, the score sum and the largest skipped span, which the viewer can open. Distances count imported positions, not capture time.
 
+![Six-image queues from generated scores, showing which frames each selection rule picks](images/synthetic-policy-comparison.png)
+
 `capsule_review.candidate_consolidation` is a separate prototype, not in the viewer. It groups candidate positions into spans before admitting at most K span representatives and records every dropped span. It would join the viewer only if it adds behaviour beyond `score_diverse`.
 
 ## Model scores
 
-No weights trained on real endoscopy images are distributed, and none of these models detects disease.
+This repository holds no model weights. Those of the gut position model are on [Hugging Face](https://huggingface.co/Kushrishi/capsule-gut-position). None of these models detects disease.
 
 **External predictions.** Read study ID, positions and `source_sha256` values from `/api/studies/STUDY_ID/manifest`, then import through **Model suggestions → Import**:
 

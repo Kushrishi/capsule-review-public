@@ -16,7 +16,7 @@ A capsule endoscope takes tens of thousands of images. CapsuleCompass suggests w
 
 ## Try it
 
-Python 3.11 or newer, Git and a browser. On macOS or Linux:
+The viewer opens a generated test sequence. It needs Python 3.11 or newer and Git. On macOS or Linux ([Windows](docs/USER_GUIDE.md)):
 
 ```bash
 git clone https://github.com/Kushrishi/capsulecompass.git
@@ -27,12 +27,17 @@ python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
+Open `http://127.0.0.1:8765` and choose **Open test sequence**.
+
 ![CapsuleCompass viewer on generated grey test frame 02](docs/images/viewer-desktop.png)
 
-Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (the demo contains no medical images or model). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
+To find positions, import a real examination and run the [model](https://huggingface.co/Kushrishi/capsule-gut-position) on it (needs PyTorch and timm):
 
-Saved projects are unencrypted ZIP files (up to 768 MiB); run the viewer on your own machine only.
+```bash
+python scripts/gut_position.py suggest --data-dir WORKSPACE --study ID --model final60.pt
+```
 
+Saved files are not encrypted; keep them on your own machine.
 
 ## Results
 
@@ -55,18 +60,18 @@ Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second stu
 
 ## How it works
 
-1. Import an image sequence; each frame is checked and stored with its hash.
-2. Review frame by frame, recording notes, bookmarks, intervals and landmarks (Z-line, pylorus, ileocaecal valve).
-3. Compare queues: six fixed rules, such as evenly spaced and highest score, each pick the same number of images, and the viewer shows what each one omits.
-4. Save a portable project that reopens with identical images and records.
+1. The model scores every image as upper tract, small intestine or colon.
+2. A capsule passes these in order, so the program picks the two crossings that best fit the whole recording.
+3. It looks for the next best crossing somewhere else. If that fits almost as well, it warns that the answer may be far off.
+4. The viewer opens each suggested image. A person checks and marks the landmark.
 
-![Six-image queues from generated scores, showing which frames each selection rule picks](docs/images/synthetic-policy-comparison.png)
+The viewer also compares rules for choosing images to review ([methods](docs/METHODS.md)).
 
 ## Repository layout
 
 | Folder | Contents |
 | --- | --- |
-| `src/capsule_review/` | The viewer: import, queues, annotation, export |
+| `src/capsule_review/` | The viewer, crossing finder and warning |
 | `tests/product/`, `tests/browser/`, `tests/desktop/` | Viewer and interface tests |
 | `docs/` | [User guide](docs/USER_GUIDE.md), [methods](docs/METHODS.md) and [results](docs/RESULTS.md) |
 | `research/` | Protocols, locked experiments and dated results ([guide](research/README.md)) |
