@@ -1,6 +1,6 @@
 # Security policy
 
-Capsule Review is research software that runs on your own computer. It is not a medical device and has no user accounts or encryption, so keep it on localhost.
+CapsuleCompass is research software that runs on your own computer. It is not a medical device and has no user accounts or encryption, so keep it on localhost.
 
 ## Reporting a vulnerability
 

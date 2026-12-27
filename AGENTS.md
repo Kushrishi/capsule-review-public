@@ -1,4 +1,4 @@
-# Working on Capsule Review
+# Working on CapsuleCompass
 
 This public repository contains a **local research viewer** plus a historical, versioned scientific record. It is not a validated medical device. Start with [README](README.md), [methods](docs/METHODS.md) and [results](docs/RESULTS.md).
 

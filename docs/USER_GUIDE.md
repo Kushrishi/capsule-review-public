@@ -135,3 +135,5 @@ Other browser checks live in `tests/browser/`, desktop checks in `tests/desktop/
 To replay a study, start from the [research record](../research/README.md) at the source revision it names. Real-image checks need the original permitted private inputs. Passing these checks does not establish diagnostic accuracy, patient independence or time saved.
 
 When sharing screenshots, use only generated images and public numbers.
+
+Until December 2026 this project was called Capsule Review. The Python package, the `capsule-review` commands, the desktop workspace folder, dated study records and frozen plans keep that name.
