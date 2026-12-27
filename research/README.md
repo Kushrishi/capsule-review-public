@@ -4,9 +4,10 @@ This directory holds the study protocols, aggregate findings and source revision
 
 | Material | Location |
 | --- | --- |
-| Study protocols, methods, source qualification and reports | [`docs/`](docs/) |
+| Study protocols, methods, source qualification and reports | [`docs/`](docs/README.md) |
 | Non-identifying experiment aggregates and technical receipts | [`experiments/`](experiments/) |
 | Exact historical source retained when a current verifier is hardened | [`frozen_code/`](frozen_code/) |
+| Saved software checks from the first public release, November 2026 | [`docs/verification/`](../docs/verification/) |
 
 [Methods](../docs/METHODS.md) defines the endpoint and how each study is locked.
 
