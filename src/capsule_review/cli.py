@@ -92,7 +92,7 @@ def main():
             parser.error('Choose a port between 1024 and 65535.')
         import uvicorn
         if port_in_use(args.port):
-            parser.exit(1, f'Port {args.port} is already in use, perhaps by another Capsule Review window. '
+            parser.exit(1, f'Port {args.port} is already in use, perhaps by another CapsuleCompass window. '
                         f'Close it, or add --port {args.port + 1 if args.port < 65535 else args.port - 1} to run this workspace beside it.\n')
         print(f'Open http://127.0.0.1:{args.port} — data stays in {args.data_dir.expanduser()}')
         uvicorn.run(create_app(args.data_dir), host='127.0.0.1', port=args.port, log_level='warning')

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Capsule Review</title>
+  <title>CapsuleCompass</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
@@ -12,7 +12,7 @@
 <body>
   <a class="skip-link" href="#viewer">Skip to viewer</a>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><div><strong>Capsule Review</strong><span>Research workspace</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><div><strong>CapsuleCompass</strong><span>Research workspace</span></div></div>
     <div class="header-actions"><span class="local-badge"><i></i>Local workspace</span><a class="research-link" href="/static/locked-results.html">Study results</a><button id="helpBtn" class="quiet">Help</button><button id="importBtn" class="primary">Import frames</button></div>
   </header>
   <div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeClose" type="button" class="quiet compact">Dismiss</button></div>
@@ -196,7 +196,7 @@
     <p id="projectError" class="error-text" role="alert"></p>
     <div class="dialog-actions"><button id="projectCancel" type="button" class="quiet" autofocus>Cancel</button><button id="projectConfirmOpen" type="button" class="primary" disabled>Open project</button></div>
   </dialog>
-  <dialog id="helpDialog"><div class="dialog-heading"><h2>Using Capsule Review</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">×</button></div>
+  <dialog id="helpDialog"><div class="dialog-heading"><h2>Using CapsuleCompass</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">×</button></div>
     <p>Import PNG, JPEG or WebP frames. Numbered filenames such as <code>frame_000001.PNG</code> keep their source index. Other filenames use natural sorting.</p>
     <p>Arrow, Page Up/Down and Home/End keys work anywhere on the page except in text fields, lists and sliders. B and Space also work unless a button or link has focus, so Space and Enter still activate it. Keys pressed while a frame loads are queued, not dropped.</p>
     <dl class="shortcut-list"><dt>← / →</dt><dd>Previous / next frame</dd><dt>Page Up / Down</dt><dd>Back / forward 10 frames</dd><dt>Home / End</dt><dd>First / last frame</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Space</dt><dd>Play / pause preview</dd><dt>Ctrl / ⌘ + S</dt><dd>Save current review</dd><dt>Esc</dt><dd>Close a dialog</dd></dl>

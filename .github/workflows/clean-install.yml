@@ -55,7 +55,7 @@ jobs:
           "$BIN/python" -c "import json; s = json.load(open('studies.json')); assert len(s) == 1 and s[0]['frame_count'] == 24, s"
           "$BIN/capsule-review" --data-dir demo-workspace serve --port 8765 > serve.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8765/ -o index.html && break; sleep 1; done
-          grep -q "<title>Capsule Review</title>" index.html || { cat serve.log; exit 1; }
+          grep -q "<title>CapsuleCompass</title>" index.html || { cat serve.log; exit 1; }
           study=$("$BIN/python" -c "import json; print(json.load(open('studies.json'))[0]['id'])")
           curl -sf "http://127.0.0.1:8765/api/studies/$study/frames/0/image" -o frame0
           test -s frame0

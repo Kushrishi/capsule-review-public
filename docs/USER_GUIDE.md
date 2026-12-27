@@ -9,8 +9,8 @@ Python 3.11 or newer, Git and a browser.
 On macOS or Linux:
 
 ```bash
-git clone https://github.com/Kushrishi/capsule-review-public.git
-cd capsule-review-public
+git clone https://github.com/Kushrishi/capsulecompass.git
+cd capsulecompass
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
@@ -20,8 +20,8 @@ capsule-review --data-dir ./demo-workspace serve
 In Windows PowerShell:
 
 ```powershell
-git clone https://github.com/Kushrishi/capsule-review-public.git
-cd capsule-review-public
+git clone https://github.com/Kushrishi/capsulecompass.git
+cd capsulecompass
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 .\.venv\Scripts\capsule-review.exe --data-dir .\demo-workspace serve

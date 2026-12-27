@@ -64,7 +64,7 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
             if jobs and not await run_in_threadpool(jobs.shutdown):
                 raise RuntimeError("Project transfers have not stopped; workspace ownership must be retained.")
 
-    app = FastAPI(title='Capsule Review', version=__version__, docs_url=None, redoc_url=None,
+    app = FastAPI(title='CapsuleCompass', version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None if restricted_generated else '/openapi.json', lifespan=lifespan)
     app.state.store = store
     app.state.csrf_token = token

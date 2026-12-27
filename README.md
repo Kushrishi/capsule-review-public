@@ -1,14 +1,14 @@
-# Capsule Review
+# CapsuleCompass
 
-[![Tests](https://github.com/Kushrishi/capsule-review-public/actions/workflows/tests.yml/badge.svg)](https://github.com/Kushrishi/capsule-review-public/actions/workflows/tests.yml)
+[![Tests](https://github.com/Kushrishi/capsulecompass/actions/workflows/tests.yml/badge.svg)](https://github.com/Kushrishi/capsulecompass/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
 **Where in the gut is a swallowed camera, and when is the answer badly wrong?**
 
-A capsule endoscope takes tens of thousands of gut images. Capsule Review suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
+A capsule endoscope takes tens of thousands of gut images. CapsuleCompass suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use. Formerly Capsule Review.
 
-[Write-up](https://kushrishi.com/research/capsule-review) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
+[Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
 ![One held-out exam (Rhode Island, CC BY 4.0): the model called the colon too early; the warning flagged it.](docs/assets/overview.png)
 
@@ -17,15 +17,15 @@ A capsule endoscope takes tens of thousands of gut images. Capsule Review sugges
 Python 3.11 or newer, Git and a browser. On macOS or Linux:
 
 ```bash
-git clone https://github.com/Kushrishi/capsule-review-public.git
-cd capsule-review-public
+git clone https://github.com/Kushrishi/capsulecompass.git
+cd capsulecompass
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
 capsule-review --data-dir ./demo-workspace serve
 ```
 
-![Capsule Review viewer on generated grey test frame 02](docs/images/viewer-desktop.png)
+![CapsuleCompass viewer on generated grey test frame 02](docs/images/viewer-desktop.png)
 
 Open `http://127.0.0.1:8765` and choose **Open test sequence**: 24 generated images with synthetic scores (the demo contains no medical images or model). The [user guide](docs/USER_GUIDE.md) covers Windows and the optional desktop app.
 

@@ -1,4 +1,4 @@
-# How far to trust Capsule Review
+# How far to trust CapsuleCompass
 
 **Can a model locate a capsule in the gut and warn when it's badly wrong?**
 
