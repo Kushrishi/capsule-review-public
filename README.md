@@ -12,7 +12,7 @@ A capsule endoscope takes tens of thousands of images. CapsuleCompass suggests w
 
 ![A drawing of a capsule camera: a white pill with a lens and small lights at one end.](docs/assets/overview.png)
 
-*A drawing of a typical capsule, not one I made.*
+*A drawing of a typical capsule.*
 
 ## Try it
 
