@@ -69,3 +69,36 @@ single draws that meet both bars is reported beside it.
 
 About 10 large misses, two US hospitals, one capsule model. These exams also chose
 the 2.2 cut-off, so the original condition flatters the fixed rule.
+
+## Result (27 December 2026)
+
+**Neither rule passes, so this stops as written.** The 2.2 cut-off stays a stated
+limit. No fresh test is planned for either rule.
+
+The check came first and passed: 10 large misses, 8 caught, 20 of 90 others flagged
+(recorded: 10, 8 and 22).
+
+At N = 30, mean share of large misses caught / share of others flagged:
+
+| Condition | Large misses | Fixed 2.2 | R1, share | R2, scale |
+| --- | ---: | --- | --- | --- |
+| Original | 10 | 80% / 22% | 75% / 26% | 76% / 22% |
+| Other colour | 9 | **55% / 34%** | **51% / 29%** | **43% / 24%** |
+| Soft image | 51 | **100% / 78%** | **50% / 12%** | **57% / 14%** |
+| Overconfident | 10 | **30% / 8%** | 75% / 26% | 76% / 22% |
+| Underconfident | 10 | **100% / 100%** | 75% / 26% | 76% / 22% |
+
+Bold misses the bar (at least two thirds caught, at most one third flagged).
+
+* Both rules undo a change in the network's confidence. That is close to true by
+  construction, because temperature mostly rescales the certainty.
+* Neither handles a change in the images. With another colour, the certainty itself
+  separates misses less well (AUROC 0.73 against 0.80). With soft images half the
+  exams are large misses, so a rule that warns on a fixed share must miss many.
+* Even where a rule passes on average, one draw of 30 exams often does not: 61% of
+  draws for R1 and 83% for R2 met both bars on the original images.
+
+Run notes: one scoring pass was cut off at a two-hour limit after 72 exams and
+resumed; finished exams were kept and each exam was scored once. 100 of 100 scored.
+Aggregates: `research/experiments/adaptive-cutoff-dev/result.json`. Per-exam scores
+are not in Git.
