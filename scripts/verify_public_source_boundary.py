@@ -15,14 +15,12 @@ MAX_TRACKED_FILE_BYTES = 2 * 1024 * 1024
 
 # Manually inspected captures of the generated 24-frame browser-smoke fixture.
 # Desktop: native 1440x1160 crop of the browser smoke (grey numbered test frames); comparison: the six-method table.
-# Results overview: a chart drawn from aggregate.json percentages only (no images).
 # README picture: one square per held-out exam, drawn from gut-position-warning-2
 # result.json outcomes only (no exam images); rendered by kushrishi.com /kit.
 # A path alone never permits a replacement image: exact bytes must match.
 REVIEWED_SYNTHETIC_SCREENSHOTS = {
     "docs/images/viewer-desktop.png": "c8e0f9d88eaf193040cb110ee317f38ae6182c9b188b98f785c3a4b3c2d12632",
     "docs/images/synthetic-policy-comparison.png": "a043780445c904e6dec665bdc547399a2e1f74d5c3f46f6ab131815fe8342c8a",
-    "docs/images/results-overview.png": "047d1a428f7690a83493ecddedc8dc89174d26c0091914d71a8cd410cf34f528",
     "docs/assets/overview.png": "9c8201ad0f1d78a2b57f35d54b99280d63f3f5c012daf85ff3ff099dca6e9f21",
 }
 
