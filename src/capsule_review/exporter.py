@@ -19,6 +19,146 @@ MAX_EXPORT_METADATA_BYTES = 32 * 1024 * 1024
 MAX_EXPORT_HTML_BYTES = 180 * 1024 * 1024
 MAX_EXPORT_ZIP_BYTES = 400 * 1024 * 1024
 
+# The exported pages open offline as plain files whose security rule blocks outside
+# fonts, so they use the reader's system font.
+EXPORT_STYLE = """:root {
+  color-scheme: light dark;
+  --ink: #1d1d1f;
+  --mut: #6e6e73;
+  --bg: #fff;
+  --tile: #f5f5f7;
+  --or: #c4410c;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f5f5f7;
+    --mut: #a1a1a6;
+    --bg: #000;
+    --tile: #1c1c1e;
+    --or: #ff8a4c;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    400 17px/1.5 Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: var(--bg);
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.034em;
+  font-weight: 600;
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 4px 0 12px;
+}
+p {
+  color: var(--mut);
+  max-width: 720px;
+  margin: 0 0 14px;
+}
+article,
+section {
+  background: var(--tile);
+  border-radius: 28px;
+  padding: 32px;
+  margin: 12px 0;
+  break-inside: avoid;
+}
+article {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+article img {
+  width: 50%;
+  border-radius: 20px;
+  object-fit: contain;
+  background: #000;
+}
+article div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article h2 + p {
+  color: var(--ink);
+}
+.eyebrow,
+.small {
+  font-size: 14px;
+  color: var(--mut);
+}
+.warning {
+  color: var(--or);
+  font-weight: 600;
+}
+ol {
+  padding-left: 22px;
+  margin: 0;
+}
+li {
+  color: var(--mut);
+  margin: 6px 0;
+}
+a {
+  color: var(--or);
+}
+li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+footer {
+  font-size: 14px;
+  color: var(--mut);
+  padding: 32px 8px 0;
+}
+@media (max-width: 650px) {
+  body {
+    padding: 32px 12px;
+  }
+  article {
+    display: block;
+    padding: 14px 14px 24px;
+  }
+  article img {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  article div,
+  section {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  section {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+}
+@media print {
+  body {
+    padding: 0;
+  }
+}
+"""
+
 
 def export_review(store: Store, study_id: str) -> bytes:
     with store.connect() as db:
@@ -130,22 +270,20 @@ def export_review(store: Store, study_id: str) -> bytes:
         if intervals else ''
     )
     synthetic = bool(study['synthetic'])
-    warning = '<p class="warning">SYNTHETIC TEST SEQUENCE — NOT CLINICAL DATA</p>' if synthetic else ''
+    warning = '<p class="warning">SYNTHETIC TEST SEQUENCE · NOT CLINICAL DATA</p>' if synthetic else ''
     date = now()
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{html.escape(study['title'])} — review</title>
+<title>{html.escape(study['title'])} · review</title>
 <style>
-body{{font:16px/1.6 system-ui,sans-serif;color:#20343e;background:#f5f7f6;max-width:1050px;margin:40px auto;padding:0 24px}}
-h1{{font-size:36px;line-height:1.15}}h2{{font-size:20px;margin:8px 0}}article{{display:flex;gap:24px;padding:24px;background:white;border:1px solid #d5dfdf;border-radius:12px;margin:20px 0;break-inside:avoid}}article img{{width:42%;object-fit:contain;align-self:start}}article div{{flex:1;min-width:0;overflow-wrap:anywhere}}.eyebrow,.small{{font-size:12px;color:#536974}}.warning{{padding:12px;background:#fff1c9;font-weight:700}}footer{{border-top:1px solid #ccd8da;margin-top:32px;padding-top:16px;font-size:12px}}@media(max-width:650px){{article{{display:block}}article img{{width:100%}}}}@media print{{body{{background:white;margin:0}}article{{border-radius:0}}}}
-</style></head><body><p class="eyebrow">CAPSULE REVIEW · RESEARCH RECORD</p>
+{EXPORT_STYLE}</style></head><body><p class="eyebrow">CapsuleCompass · Research record</p>
 <h1>{html.escape(study['title'])}</h1>{warning}
 <p>{len(items)} selected boundary/saved frames and {len(intervals)} marked image intervals from {study['frame_count']} imported frames. This is a reviewer-selected summary, not a complete examination or a diagnosis.</p>
 <p class="small">Source: {html.escape(study['source'])}<br>Exported: {html.escape(date)}</p>
 {interval_section}
 {''.join(cards)}
-<footer>Notes and labels are reviewer entries. Imported model suggestions and their provenance are retained separately in review.json. Dataset annotations and model predictions are not automatically promoted into findings. No diagnostic model is bundled with Capsule Review {__version__}. Frame numbers indicate sequence positions, not measured timestamps.</footer></body></html>'''
+<footer>Notes and labels are reviewer entries. Imported model suggestions and their provenance are retained separately in review.json. Dataset annotations and model predictions are not automatically promoted into findings. No diagnostic model is bundled with CapsuleCompass {__version__}. Frame numbers indicate sequence positions, not measured timestamps.</footer></body></html>'''
     manifest = {
         "schema_version": 1, "application": "capsule-review", "application_version": __version__,
         "exported_at": date, "synthetic": synthetic,

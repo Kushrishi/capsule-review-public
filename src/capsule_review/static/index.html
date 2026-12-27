@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>CapsuleCompass</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
@@ -12,30 +12,10 @@
 <body>
   <a class="skip-link" href="#viewer">Skip to viewer</a>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><div><strong>CapsuleCompass</strong><span>Research workspace</span></div></div>
-    <div class="header-actions"><span class="local-badge"><i></i>Local workspace</span><a class="research-link" href="/static/locked-results.html">Study results</a><button id="helpBtn" class="quiet">Help</button><button id="importBtn" class="primary">Import frames</button></div>
+    <div class="brand"><strong>CapsuleCompass</strong><span>Research use only · Not a diagnostic system</span></div>
+    <div class="header-actions"><a class="research-link" href="/static/locked-results.html">Study results</a><button id="helpBtn" class="quiet">Help</button><button id="importBtn" class="primary">Import frames</button></div>
   </header>
   <div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="noticeClose" type="button" class="quiet compact">Dismiss</button></div>
-  <section class="project-bar" aria-label="Project files">
-    <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button><label class="project-format">Format <select id="projectFormat">
-      <option value="1" selected>v1 (up to 512 MiB)</option>
-      <option value="2">v2 (up to 768 MiB)</option>
-      <option value="3">v3 (source JPEGs, larger reviews)</option>
-    </select></label></div>
-    <p class="project-warning">A project ZIP holds this examination’s images, notes, intervals and model outputs. It is unencrypted; keep private projects private. Model weights are not included.</p>
-    <details class="project-details"><summary>Formats and limits</summary><p class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</p></details>
-    <p id="projectStatus" class="project-status" role="status" aria-live="polite" hidden></p>
-    <div id="projectExportProgress" class="project-export" aria-labelledby="projectExportHeading" hidden>
-      <strong id="projectExportHeading">Preparing project</strong>
-      <progress id="projectExportBar" aria-label="Project preparation progress"></progress>
-      <p id="projectExportStatus" role="status" aria-live="polite"></p>
-      <div class="project-export-actions">
-        <button id="projectExportCancel" type="button" class="outline" hidden>Cancel preparation</button>
-        <button id="projectExportCheck" type="button" class="outline" hidden>Check status</button>
-        <a id="projectExportDownload" class="outline project-export-download" download hidden>Download project</a>
-      </div>
-    </div>
-  </section>
   <input id="projectFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
   <section id="desktopImportProgress" class="desktop-import-progress" aria-label="Folder import" hidden>
     <strong id="desktopImportHeading">Importing examination</strong>
@@ -48,12 +28,32 @@
     <aside class="library" aria-label="Examinations">
       <div class="section-title"><h2>Examinations</h2><span id="studyCount">0</span></div>
       <div id="studies" class="study-list"></div>
-      <div class="library-bottom"><p>Original images, reference labels and reviewer notes stay separate.</p><button id="demoBtn" class="quiet" hidden>Open test sequence</button><span class="version" id="version"></span></div>
+      <section class="project-bar" aria-label="Project files">
+        <div class="section-title"><h2>Project file</h2></div>
+        <div class="project-buttons"><button id="openProjectBtn" type="button" class="outline">Open project</button><button id="saveProjectBtn" type="button" class="outline" disabled>Save project</button></div>
+        <p class="project-warning">A project ZIP holds this examination’s images, notes, intervals and model outputs. It is unencrypted; keep private projects private. Model weights are not included.</p>
+        <details class="project-details"><summary>Formats and limits</summary><label class="project-format">Format <select id="projectFormat">
+          <option value="1" selected>v1 (up to 512 MiB)</option>
+          <option value="2">v2 (up to 768 MiB)</option>
+          <option value="3">v3 (source JPEGs, larger reviews)</option>
+        </select></label><p class="project-limits">Default v1 ZIP: 512 MiB. Opt-in v2 ZIP: 768 MiB (requires a v2-capable reader). Opt-in v3 ZIP: 768 MiB, storing eligible JPEG images as metadata-stripped source files instead of larger PNGs, so far more images fit (requires a v3-capable reader). All allow up to 25,000 images, 2 GiB expanded and 32 MiB of metadata.</p></details>
+        <p id="projectStatus" class="project-status" role="status" aria-live="polite" hidden></p>
+        <div id="projectExportProgress" class="project-export" aria-labelledby="projectExportHeading" hidden>
+          <strong id="projectExportHeading">Preparing project</strong>
+          <progress id="projectExportBar" aria-label="Project preparation progress"></progress>
+          <p id="projectExportStatus" role="status" aria-live="polite"></p>
+          <div class="project-export-actions">
+            <button id="projectExportCancel" type="button" class="outline" hidden>Cancel preparation</button>
+            <button id="projectExportCheck" type="button" class="outline" hidden>Check status</button>
+            <a id="projectExportDownload" class="outline project-export-download" download hidden>Download project</a>
+          </div>
+        </div>
+      </section>
+      <div class="library-bottom"><span class="local-badge"><i></i>Local workspace</span><p>Original images, reference labels and reviewer notes stay separate.</p><button id="demoBtn" class="quiet" hidden>Open test sequence</button><span class="version" id="version"></span></div>
     </aside>
     <main id="viewer" tabindex="-1">
       <section id="emptyState" class="empty-state">
-        <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="eyebrow">START A REVIEW</p><h1>Your examination.<br>Your notes.</h1>
+        <h1>Your examination.<br>Your notes.</h1>
         <p>Browse an image sequence, bookmark useful frames and export an illustrated review. Nothing is uploaded to a cloud service.</p>
         <div class="empty-actions"><button id="emptyDemoBtn" class="primary">Open test sequence</button><button id="emptyImportBtn" class="outline">Import an image sequence</button></div>
         <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
@@ -61,28 +61,30 @@
         <div class="honest-status"><strong>No model is connected.</strong><span>This version provides the review workflow. It does not detect disease or generate clinical findings.</span></div>
       </section>
       <section id="examination" hidden>
-        <div class="exam-heading"><div><p class="eyebrow" id="sourceText"></p><h1 id="studyTitle"></h1></div><div class="evidence-actions"><button id="auditBtn" class="outline" disabled>Verify evidence</button><button id="fullSpanBtn" class="outline" disabled>Export full spans</button><button id="exportBtn" class="outline">Export review</button><button id="savedEvidenceBtn" class="outline" disabled>Export saved images</button></div></div>
-        <p id="reviewMode" class="panel-hint" role="note">Exploratory review · unrestricted image access. Queue size counts selected images, not every image displayed. This is not a locked image-exposure session.</p>
-        <p id="exportEvidenceSummary" class="panel-hint" role="status" aria-live="polite">Nothing selected for export.</p>
+        <div class="exam-heading"><div><p class="eyebrow" id="sourceText"></p><h1 id="studyTitle"></h1></div><div class="evidence-actions"><button id="exportBtn" class="primary">Export review</button><details class="more"><summary>More</summary><div><button id="auditBtn" class="quiet" disabled>Verify evidence</button><button id="savedEvidenceBtn" class="quiet" disabled>Export saved images</button><button id="fullSpanBtn" class="quiet" disabled>Export full spans</button></div></details></div></div>
         <p id="auditReport" class="evidence-audit" role="status" aria-live="polite" hidden></p>
         <div id="syntheticBanner" class="synthetic-banner" hidden>Synthetic test sequence · not clinical data</div>
-        <section id="syntheticGuide" class="synthetic-guide" aria-label="Generated-score demonstration" hidden>
-          <div><strong>Try a complete review-queue demo</strong><p>The ranking demo uses 24 generated frames and example scores for software testing. Its queue comparison uses no AI model, medical labels or private images. Separately imported detector suggestions retain their own provenance. Compare six selected frames across six methods (four original, two experimental); the generated high scores deliberately cluster together.</p></div>
-          <button id="syntheticQueueBtn" class="outline compact" type="button">Compare six-image queues</button>
-        </section>
         <div class="viewer-meta"><span id="frameCounter"></span><span id="sourceIndex"></span><button class="quiet compact" id="zoomBtn" aria-pressed="false">Fit / 2×</button></div>
         <div class="image-stage" id="imageStage" tabindex="0" aria-label="Frame viewer"><img id="frameImage" alt="Current examination frame"><svg id="detectionOverlay" aria-hidden="true"></svg><span class="image-loading" id="imageLoading" hidden>Loading frame…</span></div>
         <div class="playback">
-          <div class="play-controls"><button id="prevBtn" class="icon-button" aria-label="Previous frame">←</button><button id="playBtn" class="play-button" aria-label="Play frames">Play</button><button id="nextBtn" class="icon-button" aria-label="Next frame">→</button><label class="speed-label">Preview speed <select id="speed"><option value="1">1 frame/s</option><option value="3" selected>3 frames/s</option><option value="6">6 frames/s</option></select></label></div>
+          <div class="play-controls"><button id="prevBtn" class="icon-button" aria-label="Previous frame"><i class="ar l"></i></button><button id="playBtn" class="play-button" aria-label="Play frames">Play</button><button id="nextBtn" class="icon-button" aria-label="Next frame"><i class="ar"></i></button><label class="speed-label">Preview speed <select id="speed"><option value="1">1 frame/s</option><option value="3" selected>3 frames/s</option><option value="6">6 frames/s</option></select></label></div>
           <label class="jump-label">Go to <input id="jumpInput" type="number" min="1" value="1" aria-label="Go to frame"></label>
         </div>
         <label class="sr-only" for="scrubber">Frame position</label><input id="scrubber" class="scrubber" type="range" min="0" max="0" value="0">
         <div id="anatomyBand" class="anatomy-band" aria-hidden="true" hidden></div>
         <div class="timeline-caption"><span>Sequence position</span><span>Preview speed is not acquisition timing</span></div>
-        <p id="sourceContinuity" class="source-continuity" role="status"></p>
         <p id="sourceStep" class="source-step" hidden></p>
         <div id="filmstrip" class="filmstrip" aria-label="Nearby frames"></div>
         <p class="frame-filename" id="frameFilename"></p>
+        <details id="aboutExam" class="about-exam"><summary>About this sequence and export</summary>
+          <p id="sourceContinuity" class="source-continuity" role="status"></p>
+          <p id="reviewMode" class="panel-hint" role="note">Exploratory review · unrestricted image access. Queue size counts selected images, not every image displayed. This is not a locked image-exposure session.</p>
+          <p id="exportEvidenceSummary" class="panel-hint" role="status" aria-live="polite">Nothing selected for export.</p>
+        </details>
+        <section id="syntheticGuide" class="synthetic-guide" aria-label="Generated-score demonstration" hidden>
+          <div><strong>Try a complete review-queue demo</strong><p>The ranking demo uses 24 generated frames and example scores for software testing. Its queue comparison uses no AI model, medical labels or private images. Separately imported detector suggestions retain their own provenance. Compare six selected frames across six methods (four original, two experimental); the generated high scores deliberately cluster together.</p></div>
+          <button id="syntheticQueueBtn" class="outline compact" type="button">Compare six-image queues</button>
+        </section>
         <section id="priorityComparisonSection" class="priority-comparison" aria-labelledby="priorityComparisonHeading" hidden>
           <h2 id="priorityComparisonHeading" tabindex="-1">Where would each policy leave gaps?</h2>
           <p class="panel-hint">All six methods use the same image count. Both guarded policies are experimental; medical benefit has not been evaluated. Raw score sums compare the selection objective and are not calibrated probabilities. Gaps count imported positions, not original video time or clinical risk.</p>
@@ -97,26 +99,35 @@
       <label class="field-label" for="reviewNote">Notes</label><textarea id="reviewNote" maxlength="8000" rows="5" placeholder="Record what you want to revisit." disabled></textarea>
       <button id="saveBtn" class="primary full" disabled>Save review</button>
       <p class="panel-hint">Saved locally. Navigation saves your draft first.</p>
-      <section class="review-activity" aria-label="Saved manual review entries">
-        <div class="section-title small"><h2>Review record coverage</h2></div>
-        <p id="reviewActivity" class="panel-hint" role="status" aria-live="polite">Open an examination to see saved-entry counts.</p>
-        <p class="panel-hint">Playing, navigating, or selecting a model queue does not record a human review. Saved entries do not establish medical assessment or normality.</p>
-      </section>
-      <section class="predictions"><div class="section-title small"><h2>Model suggestions</h2><button id="predictionImportBtn" class="quiet compact" disabled>Import</button></div><div id="localModelControls" hidden><label class="field-label" for="localModel">Local anatomy model</label><select id="localModel"></select><button id="runModelBtn" class="outline full" disabled>Run local model</button><p class="panel-hint">Region classification only—not lesion detection.</p></div><div id="predictions"><p class="muted">No model connected. No predictions are being generated.</p></div></section>
-      <section class="detections" aria-label="Detector suggestions">
-        <div class="section-title small"><h2>Detector suggestions</h2><button id="detectionImportBtn" class="quiet compact" disabled>Import detections</button></div>
-        <input id="detectionFile" type="file" accept=".json,application/json" hidden>
-        <label class="field-label" for="detectionRun">Detection run</label><select id="detectionRun" disabled></select>
-        <label class="field-label" for="detectionCategory">Category</label><select id="detectionCategory" disabled></select>
-        <button id="nextDetection" class="outline full" disabled>Next frame with a detection</button>
-        <p class="panel-hint">Model suggestions only. Boxes and category scores do not confirm findings or change your notes. No boxes does not mean normal.</p>
-        <p id="detectionStatus" class="panel-hint" role="status">No detection run imported.</p>
-        <p id="detectionTrust" class="panel-hint">Imported provenance is a claim from the file producer. This viewer checks frame identity and record structure; it does not independently verify model execution.</p>
-        <div id="detectionBoxes"></div><details><summary>Imported provenance claims</summary><pre id="detectionProvenance"></pre></details>
-      </section>
-      <details id="referencePanel"><summary>Dataset reference labels</summary><p class="panel-hint">Source annotations, not model predictions. Hidden until you open this section.</p><div id="referenceLabels">No frame selected.</div></details>
-      <section class="priority-section" aria-label="Model-assisted research review queue">
-        <div class="section-title small"><h2>Research review queue</h2><span id="prioritySelected">No queue</span></div>
+      
+      
+      
+      
+      
+      
+      
+      
+      <details class="fold" open><summary><h2>Saved frames</h2><span id="savedCount">0</span></summary><section class="saved-section"><div id="savedFrames"><p class="muted">Bookmarks and notes will appear here.</p></div></section></details>
+      <details class="fold"><summary><h2>Marked image intervals</h2><span id="intervalCount">0</span></summary><section class="interval-section" aria-label="Reviewer image intervals">
+        
+        <p class="panel-hint">Select a start image, navigate to a later imported image, then save the interval. This is a reviewer-selected span, not a detected lesion or verified capture time.</p>
+        <p id="intervalDraft" class="interval-draft" role="status">No interval in progress.</p>
+        <label class="field-label" for="intervalNote">Interval note <span>optional</span></label>
+        <textarea id="intervalNote" rows="2" maxlength="2000" placeholder="What would you revisit in this image span?" disabled></textarea>
+        <div class="interval-actions"><button id="intervalStartBtn" class="outline" disabled>Mark start</button><button id="intervalEndBtn" class="primary" disabled>Save end</button><button id="intervalCancelBtn" class="quiet" disabled>Cancel</button></div>
+        <div id="intervals" class="interval-list"><p class="muted">No image intervals marked.</p></div>
+        <p class="panel-hint">Export review keeps interval endpoints and saved frames. Export full spans includes every imported image within marked intervals, but not unimported video frames.</p>
+      </section></details>
+      <details class="fold"><summary><h2>Landmarks and transit</h2><span id="anatomyStatus">None marked</span></summary><section class="anatomy-section" aria-label="Anatomical landmarks and transit">
+        
+        <p class="panel-hint">Mark the first image past each boundary. Landmarks are saved as reviewer labels, so they are kept in exports, history and every project format.</p>
+        <div class="landmark-actions"><button id="markZline" class="outline compact" data-landmark="Landmark: Z-line" disabled>Z-line here</button><button id="markPylorus" class="outline compact" data-landmark="Landmark: pylorus" disabled>Pylorus here</button><button id="markValve" class="outline compact" data-landmark="Landmark: ileocaecal valve" disabled>Ileocaecal valve here</button></div>
+        <div id="anatomySummary" role="status" aria-live="polite"><p class="muted">No landmarks marked.</p></div>
+        <div id="anatomyPlacement"></div>
+        <p class="panel-hint">Counts are imported images, not minutes. Capture rates vary and imports may be subsampled. Reviewer landmarks are not detected anatomy.</p>
+      </section></details>
+      <details class="fold"><summary><h2>Research review queue</h2><span id="prioritySelected">No queue</span></summary><section class="priority-section" aria-label="Model-assisted research review queue">
+        
         <p class="panel-hint">Choose a complete model score stream and a queue size, up to every imported image. These are model suggestions, never clinical findings.</p>
         <label class="field-label" for="prioritySource">Model run · score label</label>
         <select id="prioritySource" disabled></select>
@@ -137,33 +148,32 @@
         <div id="priorityItems" class="priority-items"></div>
         <div class="priority-pager"><button id="priorityPrev" class="quiet compact" disabled>Previous</button><span id="priorityPage"></span><button id="priorityNext" class="quiet compact" disabled>Next</button></div>
         <p class="panel-hint">Rankings use imported-image positions, not video timestamps or pathology ground truth. All frames stay accessible; opening queue items never automatically bookmarks or labels them.</p>
-      </section>
-      <section class="anatomy-section" aria-label="Anatomical landmarks and transit">
-        <div class="section-title small"><h2>Landmarks and transit</h2><span id="anatomyStatus">None marked</span></div>
-        <p class="panel-hint">Mark the first image past each boundary. Landmarks are saved as reviewer labels, so they are kept in exports, history and every project format.</p>
-        <div class="landmark-actions"><button id="markZline" class="outline compact" data-landmark="Landmark: Z-line" disabled>Z-line here</button><button id="markPylorus" class="outline compact" data-landmark="Landmark: pylorus" disabled>Pylorus here</button><button id="markValve" class="outline compact" data-landmark="Landmark: ileocaecal valve" disabled>Ileocaecal valve here</button></div>
-        <div id="anatomySummary" role="status" aria-live="polite"><p class="muted">No landmarks marked.</p></div>
-        <div id="anatomyPlacement"></div>
-        <p class="panel-hint">Counts are imported images, not minutes. Capture rates vary and imports may be subsampled. Reviewer landmarks are not detected anatomy.</p>
-      </section>
-      <section class="saved-section"><div class="section-title small"><h2>Saved frames</h2><span id="savedCount">0</span></div><div id="savedFrames"><p class="muted">Bookmarks and notes will appear here.</p></div></section>
-      <section class="interval-section" aria-label="Reviewer image intervals">
-        <div class="section-title small"><h2>Marked image intervals</h2><span id="intervalCount">0</span></div>
-        <p class="panel-hint">Select a start image, navigate to a later imported image, then save the interval. This is a reviewer-selected span, not a detected lesion or verified capture time.</p>
-        <p id="intervalDraft" class="interval-draft" role="status">No interval in progress.</p>
-        <label class="field-label" for="intervalNote">Interval note <span>optional</span></label>
-        <textarea id="intervalNote" rows="2" maxlength="2000" placeholder="What would you revisit in this image span?" disabled></textarea>
-        <div class="interval-actions"><button id="intervalStartBtn" class="outline" disabled>Mark start</button><button id="intervalEndBtn" class="primary" disabled>Save end</button><button id="intervalCancelBtn" class="quiet" disabled>Cancel</button></div>
-        <div id="intervals" class="interval-list"><p class="muted">No image intervals marked.</p></div>
-        <p class="panel-hint">Export review keeps interval endpoints and saved frames. Export full spans includes every imported image within marked intervals—not unimported video frames.</p>
-      </section>
+      </section></details>
+      <details class="fold"><summary><h2>Model suggestions</h2></summary><section class="predictions"><button id="predictionImportBtn" class="quiet compact" disabled>Import</button><div id="localModelControls" hidden><label class="field-label" for="localModel">Local anatomy model</label><select id="localModel"></select><button id="runModelBtn" class="outline full" disabled>Run local model</button><p class="panel-hint">Region classification only, not lesion detection.</p></div><div id="predictions"><p class="muted">No model connected. No predictions are being generated.</p></div></section></details>
+      <details class="fold"><summary><h2>Detector suggestions</h2></summary><section class="detections" aria-label="Detector suggestions"><button id="detectionImportBtn" class="quiet compact" disabled>Import detections</button>
+        
+        <input id="detectionFile" type="file" accept=".json,application/json" hidden>
+        <label class="field-label" for="detectionRun">Detection run</label><select id="detectionRun" disabled></select>
+        <label class="field-label" for="detectionCategory">Category</label><select id="detectionCategory" disabled></select>
+        <button id="nextDetection" class="outline full" disabled>Next frame with a detection</button>
+        <p class="panel-hint">Model suggestions only. Boxes and category scores do not confirm findings or change your notes. No boxes does not mean normal.</p>
+        <p id="detectionStatus" class="panel-hint" role="status">No detection run imported.</p>
+        <p id="detectionTrust" class="panel-hint">Imported provenance is a claim from the file producer. This viewer checks frame identity and record structure; it does not independently verify model execution.</p>
+        <div id="detectionBoxes"></div><details><summary>Imported provenance claims</summary><pre id="detectionProvenance"></pre></details>
+      </section></details>
+      <details id="referencePanel" class="fold"><summary><h2>Dataset reference labels</h2></summary><p class="panel-hint">Source annotations, not model predictions. Hidden until you open this section.</p><div id="referenceLabels">No frame selected.</div></details>
+      <details class="fold"><summary><h2>Review record coverage</h2></summary><section class="review-activity" aria-label="Saved manual review entries">
+        
+        <p id="reviewActivity" class="panel-hint" role="status" aria-live="polite">Open an examination to see saved-entry counts.</p>
+        <p class="panel-hint">Playing, navigating, or selecting a model queue does not record a human review. Saved entries do not establish medical assessment or normality.</p>
+      </section></details>
       <p class="research-note">Research use only · Not a diagnostic system</p>
     </aside>
   </div>
   <dialog id="importDialog"><form id="importForm">
-    <div class="dialog-heading"><h2>Import an examination</h2><button type="button" class="quiet" data-close="importDialog" aria-label="Close import">×</button></div>
+    <div class="dialog-heading"><h2>Import an examination</h2><button type="button" class="quiet" data-close="importDialog" aria-label="Close import">Close</button></div>
     <p class="muted">Images are copied to your local workspace. Use de-identified data you are permitted to process.</p>
-    <label class="field-label" for="importTitle">Examination title</label><input id="importTitle" name="title" maxlength="120" required placeholder="For example: Galar 001 — development sample">
+    <label class="field-label" for="importTitle">Examination title</label><input id="importTitle" name="title" maxlength="120" required placeholder="For example: Galar 001, development sample">
     <label class="field-label" for="importSource">Source / attribution</label><input id="importSource" name="source" maxlength="300" placeholder="Dataset, version and attribution">
     <section id="desktopFolderImport" class="desktop-folder-import" hidden>
       <h3>Full examination folder</h3>
@@ -196,7 +206,7 @@
     <p id="projectError" class="error-text" role="alert"></p>
     <div class="dialog-actions"><button id="projectCancel" type="button" class="quiet" autofocus>Cancel</button><button id="projectConfirmOpen" type="button" class="primary" disabled>Open project</button></div>
   </dialog>
-  <dialog id="helpDialog"><div class="dialog-heading"><h2>Using CapsuleCompass</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">×</button></div>
+  <dialog id="helpDialog"><div class="dialog-heading"><h2>Using CapsuleCompass</h2><button class="quiet" data-close="helpDialog" aria-label="Close help">Close</button></div>
     <p>Import PNG, JPEG or WebP frames. Numbered filenames such as <code>frame_000001.PNG</code> keep their source index. Other filenames use natural sorting.</p>
     <p>Arrow, Page Up/Down and Home/End keys work anywhere on the page except in text fields, lists and sliders. B and Space also work unless a button or link has focus, so Space and Enter still activate it. Keys pressed while a frame loads are queued, not dropped.</p>
     <dl class="shortcut-list"><dt>← / →</dt><dd>Previous / next frame</dd><dt>Page Up / Down</dt><dd>Back / forward 10 frames</dd><dt>Home / End</dt><dd>First / last frame</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Space</dt><dd>Play / pause preview</dd><dt>Ctrl / ⌘ + S</dt><dd>Save current review</dd><dt>Esc</dt><dd>Close a dialog</dd></dl>

@@ -24,6 +24,7 @@ import httpx
 from playwright.sync_api import sync_playwright
 
 from capsule_review.store import Store
+from tests.browser.controls import open_sections
 from tests.product.test_project_api import checked, normalized_snapshot, seed_project
 
 
@@ -341,6 +342,7 @@ def main():
                     assert page.locator('#bookmark').is_checked()
                     assert page.locator('#reviewNote').input_value() == 'Bookmark retained across project handoff'
                     assert page.locator('#intervalCount').inner_text() == '1'
+                    open_sections(page)
                     source_index = page.evaluate(
                         "state.prioritySources.findIndex(item => item.label === 'generated-order')")
                     assert source_index >= 0

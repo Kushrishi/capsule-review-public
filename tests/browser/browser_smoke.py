@@ -8,6 +8,7 @@ import argparse, json, socket, subprocess, sys, time, zipfile, tempfile
 from playwright.sync_api import sync_playwright
 from fastapi.testclient import TestClient
 from capsule_review.app import create_app
+from tests.browser.controls import choose_more, open_sections
 
 parser=argparse.ArgumentParser(description='Exercise the viewer, persisted review and illustrated export.')
 parser.add_argument('--transport', choices=['localhost','in-process'], default='localhost')
@@ -118,10 +119,12 @@ with sync_playwright() as p:
     wait_for_js(page, "document.getElementById('frameImage').complete && document.getElementById('frameImage').naturalWidth > 0")
     assert '24' in page.locator('#frameCounter').inner_text()
     wait_for_js(page, "document.getElementById('reviewActivity').textContent.includes('0 of 24 imported frames')")
-    assert 'Generated ranking example (not AI)' in page.locator('#predictions').inner_text()
     assert page.locator('#syntheticGuide').is_visible()
     assert page.get_by_role('button', name='Use as reviewer label').count() == 0
     page.get_by_role('button', name='Compare six-image queues').click()
+    assert page.locator('#priorityBuild').is_visible()  # its section opens by itself
+    open_sections(page)
+    assert 'Generated ranking example (not AI)' in page.locator('#predictions').inner_text()
     wait_for_js(page, "document.getElementById('prioritySelected').textContent === '6 selected'")
     wait_for_js(page, "document.querySelectorAll('#priorityComparison tbody tr').length === 6")
     assert 'deterministic generated examples' in page.locator('#prioritySummary').inner_text().lower()
@@ -140,10 +143,13 @@ with sync_playwright() as p:
     page.screenshot(path=str(out/'synthetic-queue-demo.png'),full_page=True)
     # At this supported width the review panel sits below the viewer, so the
     # complete comparison table fits without horizontal scrolling.
-    page.set_viewport_size({'width':850,'height':1050})
-    page.locator('#priorityComparison').screenshot(path=str(out/'synthetic-policy-comparison.png'))
-    page.set_viewport_size({'width':1440,'height':1050})
+    page.locator('#toast').wait_for(state='hidden')
+    page.locator('#priorityComparisonSection').screenshot(path=str(out/'synthetic-policy-comparison.png'))
     checks.append('Generated nonmedical scores enable six exact-K policies without an AI model')
+    assert page.locator('.timeline-caption').inner_text().count('not acquisition timing') == 1
+    # Consecutive source numbers: the notes under the frame start folded.
+    assert not page.locator('#reviewMode').is_visible()
+    page.locator('#aboutExam > summary').click()
     assert page.locator('#reviewMode').is_visible()
     assert 'unrestricted image access' in page.locator('#reviewMode').inner_text()
     assert 'not a locked image-exposure session' in page.locator('#reviewMode').inner_text()
@@ -203,7 +209,7 @@ with sync_playwright() as p:
     wait_for_js(page, "document.getElementById('jumpInput').value === '2'")
     page.get_by_label('Bookmark this frame').check()
     wait_for_js(page, "document.getElementById('saveStatus').textContent === 'Saved' && document.getElementById('savedCount').textContent === '2'")
-    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').inner_text()
+    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').text_content()
     wait_for_js(page, "document.getElementById('reviewActivity').textContent.includes('2 of 24 imported frames')")
     checks.append('Reviewer note and bookmark saved separately')
     page.locator('#reviewNote').fill('Draft saved automatically when navigating.')
@@ -215,6 +221,7 @@ with sync_playwright() as p:
     checks.append('Navigation saves the draft before leaving the frame')
     page.close();page=open_app()
     wait_for_js(page, "document.getElementById('jumpInput').value === '2'")
+    open_sections(page)
     assert page.locator('#reviewNote').input_value() == 'Draft saved automatically when navigating.'
     assert page.locator('#bookmark').is_checked()
     checks.append('Closing and reopening the UI restores last frame and persisted notes')
@@ -251,10 +258,10 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Save end', exact=True).click()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '1'")
     assert 'Imported frames 2–4' in page.locator('#intervals').inner_text()
-    export_summary = page.locator('#exportEvidenceSummary').inner_text()
+    export_summary = page.locator('#exportEvidenceSummary').text_content()
     assert '3 of 24 imported images' in export_summary
     assert '1 marked-interval interior image is not selected' in export_summary
-    page.get_by_role('button', name='Verify evidence', exact=True).click()
+    choose_more(page, 'Verify evidence')
     wait_for_js(page, "document.getElementById('auditReport').textContent.includes('Export evidence verified locally: 3 of 24')")
     audit_summary = page.locator('#auditReport').inner_text()
     assert '1 imported image strictly inside marked intervals was NOT exported' in audit_summary
@@ -273,10 +280,10 @@ with sync_playwright() as p:
         assert all('frame_000002.png' not in name for name in archive.namelist())
         assert 'Interior images were not automatically reviewed' in archive.read('review.html').decode()
     checks.append('Browser saves a marked interval and exports only its boundary images')
-    assert 'optional full-span archive would retain 4 imported images' in page.locator('#exportEvidenceSummary').inner_text().lower()
+    assert 'optional full-span archive would retain 4 imported images' in page.locator('#exportEvidenceSummary').text_content().lower()
     page.once('dialog', lambda dialog: dialog.accept())
     with page.expect_download() as full_span_download:
-        page.get_by_role('button', name='Export full spans', exact=True).click()
+        choose_more(page, 'Export full spans')
     full_span_path = out/'full-span-evidence.zip'
     full_span_download.value.save_as(str(full_span_path))
     with zipfile.ZipFile(full_span_path) as full_span_zip:
@@ -290,7 +297,7 @@ with sync_playwright() as p:
         assert 'images/frame_000002.png' in full_span_zip.namelist()
     checks.append('Browser offers distinct complete imported-span ZIP with its interior image')
     with page.expect_download() as saved_download:
-        page.get_by_role('button', name='Export saved images', exact=True).click()
+        choose_more(page, 'Export saved images')
     saved_path = out/'saved-image-evidence.zip'
     saved_download.value.save_as(str(saved_path))
     from capsule_review.full_span_evidence import verify_saved_evidence
@@ -303,10 +310,11 @@ with sync_playwright() as p:
     checks.append('Browser downloads only saved images with verified provenance, without interval expansion')
     page.close();page=open_app()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '1'")
+    open_sections(page)
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove interval 2 to 4').click()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '0'")
-    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').inner_text()
+    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').text_content()
     assert page.locator('#auditReport').is_hidden()
     checks.append('Marked intervals persist across reopening and can be removed')
     page.locator('#jumpInput').fill('2')
@@ -428,7 +436,8 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Synthetic source stride', exact=False).click()
     wait_for_js(page, "document.getElementById('sourceContinuity').textContent.includes('common index step +5')")
     summary = page.locator('#sourceContinuity').inner_text()
-    assert '1 differently spaced pair' in summary and 'not acquisition timing' in summary
+    assert '1 differently spaced pair' in summary
+    assert page.locator('#sourceContinuity').is_visible()  # opens by itself when numbers skip
     checks.append('Browser distinguishes the common +5 source stride from one outlier')
     page.locator('#jumpInput').fill('4')
     page.locator('#jumpInput').press('Tab')
@@ -456,6 +465,7 @@ with sync_playwright() as p:
         'buffer': json.dumps(copy_fixture).encode(),
     })
     wait_for_js(page, "!state.modelBusy && !state.busy && document.querySelector('#predictions button')")
+    open_sections(page)
     copy_label = page.get_by_role('button', name='Use as reviewer label', exact=True)
     page.locator('#reviewLabel').fill('Label submitted before response')
     held_saves = []
@@ -536,6 +546,7 @@ with sync_playwright() as p:
             title='ML integration test — NOT MEDICAL', source='Geometric software-test patterns', synthetic=True)
         page.close(); page = open_app()
         page.get_by_role('button', name='ML integration test — NOT MEDICAL', exact=False).click()
+        open_sections(page)
         page.wait_for_selector('#localModelControls', state='visible')
         assert 'Software-test model' in page.locator('#localModel').inner_text()
         page.locator('#reviewNote').fill('Keep this note when the local test model runs.')
@@ -552,6 +563,7 @@ with sync_playwright() as p:
         checks.append('Prediction meaning remains explicit and reviewer notes are not overwritten')
         page.close(); page = open_app()
         wait_for_js(page, "document.getElementById('predictions').textContent.includes('Software-test model')")
+        open_sections(page)
         page.wait_for_selector('#localModelControls', state='visible')
         wait_for_js(page, "!document.getElementById('runModelBtn').disabled && document.getElementById('savedCount').textContent === '1'")
         checks.append('Local model predictions persist after closing and reopening the viewer')

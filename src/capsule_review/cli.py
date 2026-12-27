@@ -94,7 +94,7 @@ def main():
         if port_in_use(args.port):
             parser.exit(1, f'Port {args.port} is already in use, perhaps by another CapsuleCompass window. '
                         f'Close it, or add --port {args.port + 1 if args.port < 65535 else args.port - 1} to run this workspace beside it.\n')
-        print(f'Open http://127.0.0.1:{args.port} — data stays in {args.data_dir.expanduser()}')
+        print(f'Open http://127.0.0.1:{args.port}. Data stays in {args.data_dir.expanduser()}')
         uvicorn.run(create_app(args.data_dir), host='127.0.0.1', port=args.port, log_level='warning')
         return
     try:

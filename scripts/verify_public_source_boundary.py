@@ -14,15 +14,21 @@ import subprocess
 MAX_TRACKED_FILE_BYTES = 2 * 1024 * 1024
 
 # Manually inspected captures of the generated 24-frame browser-smoke fixture.
-# Desktop: native 1440x1180 crop of the CI browser smoke (grey numbered test frames); comparison: the six-method table.
-# Results overview: a chart drawn from aggregate.json percentages only (no images).
+# Desktop: native 1440x1160 crop of the browser smoke (grey numbered test frames); comparison: the six-method table.
 # README picture: one square per held-out exam, drawn from gut-position-warning-2
 # result.json outcomes only (no exam images); rendered by kushrishi.com /kit.
 # A path alone never permits a replacement image: exact bytes must match.
 REVIEWED_SYNTHETIC_SCREENSHOTS = {
-    "docs/images/viewer-desktop.png": "0f202740bc1abb66a495e8e773d30119228ce9479f19d31806539d2696d4c72e",
-    "docs/images/synthetic-policy-comparison.png": "933c0f0cc7b0594cb604e6adaa1db260f200365359ff9e5f2d9f4101c8c19c34",
+    "docs/images/viewer-desktop.png": "c8e0f9d88eaf193040cb110ee317f38ae6182c9b188b98f785c3a4b3c2d12632",
+    "docs/images/synthetic-policy-comparison.png": "a043780445c904e6dec665bdc547399a2e1f74d5c3f46f6ab131815fe8342c8a",
     "docs/assets/overview.png": "9c8201ad0f1d78a2b57f35d54b99280d63f3f5c012daf85ff3ff099dca6e9f21",
+}
+
+# The viewer's typeface (Inter, SIL Open Font License 1.1, licenses/Inter-OFL.txt).
+# Fonts are binary, so they are held to the same rule: this path and these bytes only.
+REVIEWED_FONTS = {
+    "src/capsule_review/static/inter-regular.woff2": "26c6d22a03da63ff4429452406941708350e0d2a46897de6f7e3e6f8de4cc6ee",
+    "src/capsule_review/static/interdisplay-semibold.woff2": "a4ced1a2da6196f3a2f90eecae51f0d9e28884defed8f036bd25716e340c9e9e",
 }
 
 PRIVATE_SUFFIXES = frozenset({
@@ -81,6 +87,10 @@ def check_tracked_file(root: Path, relative_path: str) -> list[str]:
         if hashlib.sha256(path.read_bytes()).hexdigest() == REVIEWED_SYNTHETIC_SCREENSHOTS[relative_path]:
             return []
         return ["reviewed synthetic screenshot hash mismatch"]
+    if relative_path in REVIEWED_FONTS:
+        if hashlib.sha256(path.read_bytes()).hexdigest() == REVIEWED_FONTS[relative_path]:
+            return []
+        return ["reviewed font hash mismatch"]
 
     with path.open("rb") as source:
         first_bytes = source.read(4096)

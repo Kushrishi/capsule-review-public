@@ -17,6 +17,7 @@ from capsule_review.anatomy import POSITION_LABELS, TESTED_POSITION_WEIGHTS
 from capsule_review.importer import import_sources
 from capsule_review.store import Store
 from tests.browser.browser_project_roundtrip import open_page, ready_frame, server, wait_for
+from tests.browser.controls import open_sections
 from tests.product.test_project_api import checked
 
 
@@ -77,6 +78,7 @@ def main():
                     context = browser.new_context(viewport={'width': 1100, 'height': 1050})
                     page = open_page(context, origin, errors)
                     ready_frame(page, 0)
+                    open_sections(page)
                     assert page.locator('#anatomyStatus').inner_text() == 'None marked'
                     assert 'The model is unsure about this examination.' in page.locator('#anatomySummary').inner_text()
                     page.locator('.anatomy-section').screenshot(path=str(output / 'anatomy-warning.png'))

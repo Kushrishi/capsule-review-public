@@ -301,7 +301,7 @@ def run_window(root, *, restricted_generated=False):
         gui = 'qt'
     with Backend(root, restricted_generated=restricted_generated) as backend:
         picker = FolderPicker(backend)
-        window = webview.create_window('CapsuleCompass — Desktop v0.1', backend.url,
+        window = webview.create_window('CapsuleCompass · Desktop v0.1', backend.url,
                                       width=1280, height=900, min_size=(800, 600), confirm_close=True)
         picker._window = window
         closed = threading.Event()

@@ -37,9 +37,9 @@ Keep the viewer on your own machine. It binds to `127.0.0.1`, has no user accoun
 | --- | --- |
 | 1 | Browse the 24 numbered frames. |
 | 2 | Select **Compare six-image queues** to see each policy's six images and the longest stretch it skips. |
-| 3 | Under **Selection policy**, try a few policies and select **Build review queue**. **Inspect gap** shows the frames a queue leaves out. |
-| 4 | Bookmark a frame, write a note and **Save review**. Use **Mark start** and **Save end** to mark an interval. Under **Landmarks and transit**, mark the first image past the Z-line, pylorus or ileocaecal valve. If a gut-position model has been run, **Check** opens its suggested image; you still mark the landmark yourself. With the one model tested for it, the panel also warns when that model is unsure. No warning does not mean the suggestion is right. |
-| 5 | Select **Verify evidence**, then **Export review** or **Export full spans**. |
+| 3 | Under **Research review queue**, try a few options for **Selection policy** and select **Build review queue**. **Inspect gap** shows the frames a queue leaves out. |
+| 4 | Bookmark a frame, write a note and **Save review**. Open **Marked image intervals** on the right, then use **Mark start** and **Save end** to mark an interval. Under **Landmarks and transit**, mark the first image past the Z-line, pylorus or ileocaecal valve. If a gut-position model has been run, **Check** opens its suggested image; you still mark the landmark yourself. With the one model tested for it, the panel also warns when that model is unsure. No warning does not mean the suggestion is right. |
+| 5 | Select **Export review**. **Verify evidence**, **Export saved images** and **Export full spans** are under **More** beside it. |
 | 6 | Select **Study results** to see the saved Galar 11–20 results at 10% and 25%. |
 
 A saved note records what the reviewer entered, and a selection count records how many images a policy kept. Neither measures diagnostic performance or reading time.
@@ -62,7 +62,7 @@ Open **http://127.0.0.1:8766**, choose **Open project**, check the summary and c
 | Version 2 | 768 MiB | Needs a version 2 reader |
 | Version 3 | 768 MiB | Stores metadata-stripped source JPEGs and rebuilds each PNG on opening; rejects the project if any hash differs |
 
-All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Choose the version in the **Format** menu next to **Save project**, or pass `--format-version`. Projects are unencrypted, so keep any with real images or notes private. They hold imported images and model outputs, not unimported video frames, EXIF data or model weights.
+All formats allow 25,000 images, 2 GiB expanded and 32 MiB of metadata. Choose the version in the **Format** menu, under **Formats and limits** below **Save project**, or pass `--format-version`. Projects are unencrypted, so keep any with real images or notes private. They hold imported images and model outputs, not unimported video frames, EXIF data or model weights.
 
 Command line:
 
