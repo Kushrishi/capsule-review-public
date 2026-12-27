@@ -270,12 +270,12 @@ def export_review(store: Store, study_id: str) -> bytes:
         if intervals else ''
     )
     synthetic = bool(study['synthetic'])
-    warning = '<p class="warning">SYNTHETIC TEST SEQUENCE — NOT CLINICAL DATA</p>' if synthetic else ''
+    warning = '<p class="warning">SYNTHETIC TEST SEQUENCE · NOT CLINICAL DATA</p>' if synthetic else ''
     date = now()
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{html.escape(study['title'])} — review</title>
+<title>{html.escape(study['title'])} · review</title>
 <style>
 {EXPORT_STYLE}</style></head><body><p class="eyebrow">CapsuleCompass · Research record</p>
 <h1>{html.escape(study['title'])}</h1>{warning}

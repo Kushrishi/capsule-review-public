@@ -146,6 +146,10 @@ with sync_playwright() as p:
     page.locator('#toast').wait_for(state='hidden')
     page.locator('#priorityComparisonSection').screenshot(path=str(out/'synthetic-policy-comparison.png'))
     checks.append('Generated nonmedical scores enable six exact-K policies without an AI model')
+    assert page.locator('.timeline-caption').inner_text().count('not acquisition timing') == 1
+    # Consecutive source numbers: the notes under the frame start folded.
+    assert not page.locator('#reviewMode').is_visible()
+    page.locator('#aboutExam > summary').click()
     assert page.locator('#reviewMode').is_visible()
     assert 'unrestricted image access' in page.locator('#reviewMode').inner_text()
     assert 'not a locked image-exposure session' in page.locator('#reviewMode').inner_text()
@@ -205,7 +209,7 @@ with sync_playwright() as p:
     wait_for_js(page, "document.getElementById('jumpInput').value === '2'")
     page.get_by_label('Bookmark this frame').check()
     wait_for_js(page, "document.getElementById('saveStatus').textContent === 'Saved' && document.getElementById('savedCount').textContent === '2'")
-    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').inner_text()
+    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').text_content()
     wait_for_js(page, "document.getElementById('reviewActivity').textContent.includes('2 of 24 imported frames')")
     checks.append('Reviewer note and bookmark saved separately')
     page.locator('#reviewNote').fill('Draft saved automatically when navigating.')
@@ -254,7 +258,7 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Save end', exact=True).click()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '1'")
     assert 'Imported frames 2–4' in page.locator('#intervals').inner_text()
-    export_summary = page.locator('#exportEvidenceSummary').inner_text()
+    export_summary = page.locator('#exportEvidenceSummary').text_content()
     assert '3 of 24 imported images' in export_summary
     assert '1 marked-interval interior image is not selected' in export_summary
     choose_more(page, 'Verify evidence')
@@ -276,7 +280,7 @@ with sync_playwright() as p:
         assert all('frame_000002.png' not in name for name in archive.namelist())
         assert 'Interior images were not automatically reviewed' in archive.read('review.html').decode()
     checks.append('Browser saves a marked interval and exports only its boundary images')
-    assert 'optional full-span archive would retain 4 imported images' in page.locator('#exportEvidenceSummary').inner_text().lower()
+    assert 'optional full-span archive would retain 4 imported images' in page.locator('#exportEvidenceSummary').text_content().lower()
     page.once('dialog', lambda dialog: dialog.accept())
     with page.expect_download() as full_span_download:
         choose_more(page, 'Export full spans')
@@ -310,7 +314,7 @@ with sync_playwright() as p:
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove interval 2 to 4').click()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '0'")
-    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').inner_text()
+    assert '2 of 24 imported images' in page.locator('#exportEvidenceSummary').text_content()
     assert page.locator('#auditReport').is_hidden()
     checks.append('Marked intervals persist across reopening and can be removed')
     page.locator('#jumpInput').fill('2')
@@ -432,7 +436,8 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Synthetic source stride', exact=False).click()
     wait_for_js(page, "document.getElementById('sourceContinuity').textContent.includes('common index step +5')")
     summary = page.locator('#sourceContinuity').inner_text()
-    assert '1 differently spaced pair' in summary and 'not acquisition timing' in summary
+    assert '1 differently spaced pair' in summary
+    assert page.locator('#sourceContinuity').is_visible()  # opens by itself when numbers skip
     checks.append('Browser distinguishes the common +5 source stride from one outlier')
     page.locator('#jumpInput').fill('4')
     page.locator('#jumpInput').press('Tab')

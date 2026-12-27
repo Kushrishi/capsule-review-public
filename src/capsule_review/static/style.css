@@ -751,7 +751,8 @@ details[open]:not(.more) > summary:after {
   color: var(--or);
 }
 .about-exam {
-  margin-top: 14px;
+  margin-top: 10px;
+  border-block: 1px solid var(--line);
 }
 .about-exam p {
   font-size: 13px;

@@ -137,7 +137,9 @@ function renderSourceContinuity() {
   } else {
     message = `Source-index audit: continuity cannot be established (${data.unnumbered_frames.toLocaleString()} unnumbered images or insufficient source positions).`;
   }
-  $('sourceContinuity').textContent = message + ' Preview speed is not acquisition timing.';
+  $('sourceContinuity').textContent = message;
+  // Folded for a complete run of source numbers; open whenever there is something to notice.
+  $('aboutExam').open = data.assessment !== 'consecutive-imported-indices';
 }
 function renderSourceStep(position) {
   const previous = state.thumbsData.find(item => item.position === position - 1);
