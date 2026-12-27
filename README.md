@@ -6,7 +6,7 @@
 
 **Where in the gut is a swallowed camera, and when is the answer badly wrong?**
 
-A capsule endoscope takes tens of thousands of gut images. CapsuleCompass suggests where the capsule leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use. Formerly Capsule Review.
+A capsule endoscope takes tens of thousands of images. CapsuleCompass suggests where it leaves the stomach and enters the colon, and warns when that may be far off. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use. Formerly Capsule Review.
 
 [Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
