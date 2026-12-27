@@ -1,6 +1,6 @@
 # Methods
 
-How Capsule Review chooses images for review, how model scores get into it, and how a study is locked before its outcomes are seen. Results are in [RESULTS.md](RESULTS.md); using the viewer is in [USER_GUIDE.md](USER_GUIDE.md).
+How CapsuleCompass chooses images for review, how model scores get into it, and how a study is locked before its outcomes are seen. Results are in [RESULTS.md](RESULTS.md); using the viewer is in [USER_GUIDE.md](USER_GUIDE.md).
 
 ## Question and endpoint
 

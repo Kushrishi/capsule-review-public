@@ -1,6 +1,6 @@
 # Contributing
 
-Kush Rishi maintains Capsule Review and decides which changes are merged. Issues normally get a first answer within a week. Only the latest `main` is supported until the first release.
+Kush Rishi maintains CapsuleCompass and decides which changes are merged. Issues normally get a first answer within a week. Only the latest `main` is supported until the first release.
 
 ## Report a problem
 
