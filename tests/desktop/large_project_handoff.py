@@ -19,6 +19,7 @@ from playwright.sync_api import sync_playwright
 from capsule_review.importer import import_sources
 from capsule_review.store import Store
 from tests.browser.browser_project_roundtrip import open_page, server, wait_for
+from tests.browser.controls import open_sections
 from tests.product.test_project_api import checked, normalized_snapshot, seed_project
 
 
@@ -51,6 +52,7 @@ def qualify(root, size, browser_path, report):
             page = open_page(context, origin, errors)
             wait_for(page, 'state.frame?.position === 4 && !state.busy && !state.switching')
             idx = page.evaluate("state.prioritySources.findIndex(x => x.label === 'generated-order')")
+            open_sections(page)
             page.locator('#prioritySource').select_option(str(idx))
             page.locator('#priorityCount').fill('6')
             page.locator('#priorityMethod').select_option('score_diverse')
@@ -58,6 +60,7 @@ def qualify(root, size, browser_path, report):
             wait_for(page, 'state.priorityData?.selected_images === 6 && !state.priorityBusy')
             positions = page.evaluate('state.priorityData.items.map(x => x.position)')
             assert page.evaluate('state.priorityQuery') == queue
+            page.locator('.project-details > summary').click()
             page.locator('#projectFormat').select_option('2')
             mark('before_save')
             with page.expect_download(timeout=180000) as event:

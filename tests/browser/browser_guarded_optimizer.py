@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright
 from capsule_review.importer import import_sources
 from capsule_review.store import Store
 from tests.browser.browser_project_roundtrip import choose_package, open_page, ready_frame, server, wait_for
+from tests.browser.controls import open_sections
 from tests.product.test_project_api import checked
 
 
@@ -64,6 +65,7 @@ def main():
                     page = open_page(context, origin, errors)
                     ready_frame(page, 0)
                     assert page.locator('#priorityMethod').input_value() == 'score_bin'
+                    open_sections(page)
                     page.locator('#priorityCount').fill('2')
                     results = {}
                     for method in ('score_guarded', 'score_guarded_optimal'):

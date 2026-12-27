@@ -8,6 +8,7 @@ import argparse, json, socket, subprocess, sys, time, zipfile, tempfile
 from playwright.sync_api import sync_playwright
 from fastapi.testclient import TestClient
 from capsule_review.app import create_app
+from tests.browser.controls import choose_more, open_sections
 
 parser=argparse.ArgumentParser(description='Exercise the viewer, persisted review and illustrated export.')
 parser.add_argument('--transport', choices=['localhost','in-process'], default='localhost')
@@ -118,10 +119,12 @@ with sync_playwright() as p:
     wait_for_js(page, "document.getElementById('frameImage').complete && document.getElementById('frameImage').naturalWidth > 0")
     assert '24' in page.locator('#frameCounter').inner_text()
     wait_for_js(page, "document.getElementById('reviewActivity').textContent.includes('0 of 24 imported frames')")
-    assert 'Generated ranking example (not AI)' in page.locator('#predictions').inner_text()
     assert page.locator('#syntheticGuide').is_visible()
     assert page.get_by_role('button', name='Use as reviewer label').count() == 0
     page.get_by_role('button', name='Compare six-image queues').click()
+    assert page.locator('#priorityBuild').is_visible()  # its section opens by itself
+    open_sections(page)
+    assert 'Generated ranking example (not AI)' in page.locator('#predictions').inner_text()
     wait_for_js(page, "document.getElementById('prioritySelected').textContent === '6 selected'")
     wait_for_js(page, "document.querySelectorAll('#priorityComparison tbody tr').length === 6")
     assert 'deterministic generated examples' in page.locator('#prioritySummary').inner_text().lower()
@@ -140,9 +143,8 @@ with sync_playwright() as p:
     page.screenshot(path=str(out/'synthetic-queue-demo.png'),full_page=True)
     # At this supported width the review panel sits below the viewer, so the
     # complete comparison table fits without horizontal scrolling.
-    page.set_viewport_size({'width':850,'height':1050})
-    page.locator('#priorityComparison').screenshot(path=str(out/'synthetic-policy-comparison.png'))
-    page.set_viewport_size({'width':1440,'height':1050})
+    page.locator('#toast').wait_for(state='hidden')
+    page.locator('#priorityComparisonSection').screenshot(path=str(out/'synthetic-policy-comparison.png'))
     checks.append('Generated nonmedical scores enable six exact-K policies without an AI model')
     assert page.locator('#reviewMode').is_visible()
     assert 'unrestricted image access' in page.locator('#reviewMode').inner_text()
@@ -215,6 +217,7 @@ with sync_playwright() as p:
     checks.append('Navigation saves the draft before leaving the frame')
     page.close();page=open_app()
     wait_for_js(page, "document.getElementById('jumpInput').value === '2'")
+    open_sections(page)
     assert page.locator('#reviewNote').input_value() == 'Draft saved automatically when navigating.'
     assert page.locator('#bookmark').is_checked()
     checks.append('Closing and reopening the UI restores last frame and persisted notes')
@@ -254,7 +257,7 @@ with sync_playwright() as p:
     export_summary = page.locator('#exportEvidenceSummary').inner_text()
     assert '3 of 24 imported images' in export_summary
     assert '1 marked-interval interior image is not selected' in export_summary
-    page.get_by_role('button', name='Verify evidence', exact=True).click()
+    choose_more(page, 'Verify evidence')
     wait_for_js(page, "document.getElementById('auditReport').textContent.includes('Export evidence verified locally: 3 of 24')")
     audit_summary = page.locator('#auditReport').inner_text()
     assert '1 imported image strictly inside marked intervals was NOT exported' in audit_summary
@@ -276,7 +279,7 @@ with sync_playwright() as p:
     assert 'optional full-span archive would retain 4 imported images' in page.locator('#exportEvidenceSummary').inner_text().lower()
     page.once('dialog', lambda dialog: dialog.accept())
     with page.expect_download() as full_span_download:
-        page.get_by_role('button', name='Export full spans', exact=True).click()
+        choose_more(page, 'Export full spans')
     full_span_path = out/'full-span-evidence.zip'
     full_span_download.value.save_as(str(full_span_path))
     with zipfile.ZipFile(full_span_path) as full_span_zip:
@@ -290,7 +293,7 @@ with sync_playwright() as p:
         assert 'images/frame_000002.png' in full_span_zip.namelist()
     checks.append('Browser offers distinct complete imported-span ZIP with its interior image')
     with page.expect_download() as saved_download:
-        page.get_by_role('button', name='Export saved images', exact=True).click()
+        choose_more(page, 'Export saved images')
     saved_path = out/'saved-image-evidence.zip'
     saved_download.value.save_as(str(saved_path))
     from capsule_review.full_span_evidence import verify_saved_evidence
@@ -303,6 +306,7 @@ with sync_playwright() as p:
     checks.append('Browser downloads only saved images with verified provenance, without interval expansion')
     page.close();page=open_app()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '1'")
+    open_sections(page)
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove interval 2 to 4').click()
     wait_for_js(page, "document.getElementById('intervalCount').textContent === '0'")
@@ -456,6 +460,7 @@ with sync_playwright() as p:
         'buffer': json.dumps(copy_fixture).encode(),
     })
     wait_for_js(page, "!state.modelBusy && !state.busy && document.querySelector('#predictions button')")
+    open_sections(page)
     copy_label = page.get_by_role('button', name='Use as reviewer label', exact=True)
     page.locator('#reviewLabel').fill('Label submitted before response')
     held_saves = []

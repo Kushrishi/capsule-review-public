@@ -720,6 +720,16 @@ async function openTestSequence(event) {
   finally {demoBusy = false; button.textContent = label; $('demoStatus').textContent = ''; syncControls();}
 }
 for (const id of ['demoBtn', 'emptyDemoBtn']) $(id).addEventListener('click', openTestSequence);
+// The "More" menu closes after a choice, on Escape and on a click elsewhere.
+const moreMenu = document.querySelector('.more');
+document.addEventListener('click', event => {
+  if (moreMenu.open && !event.target.closest('.more > summary')) moreMenu.open = false;
+});
+moreMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !moreMenu.open) return;
+  moreMenu.open = false; moreMenu.querySelector('summary').focus();
+});
+
 $('auditBtn').addEventListener('click', async () => {
   stopPlayback();
   if (!state.study || state.auditBusy || !(await saveReview())) return;
@@ -1488,6 +1498,7 @@ $('syntheticQueueBtn').addEventListener('click', () => {
   $('priorityCount').value = '6';
   $('priorityMethod').value = 'score';
   resetPriorityDisplay();
+  $('priorityBuild').closest('details').open = true;
   loadPriorityPage(0, {reveal: true}).catch(fail);
 });
 $('priorityPrev').addEventListener('click', () => {

@@ -145,7 +145,7 @@ def test_evidence_title_keeps_export_kind_separate_from_frame_label(
     assert response.status_code == 200
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         page = archive.read("index.html").decode()
-    assert f"<title>Capsule Review {kind} evidence</title>" in page
+    assert f"<title>CapsuleCompass {kind} evidence</title>" in page
     assert "Distinct &lt;reviewer label&gt;</li>" in page
 
 

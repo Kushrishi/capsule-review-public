@@ -4,10 +4,11 @@ The [MIT licence](LICENSE) covers the source code and documentation written by K
 
 ## Checked before licensing (December 2026)
 
-The tracked files were searched for licence headers, copyright notices, NOTICE files, vendored or minified libraries and code copied from other projects. None was found. The browser code in `src/capsule_review/static/` was written for this project and loads no external scripts.
+The tracked files were searched for licence headers, copyright notices, NOTICE files, vendored or minified libraries and code copied from other projects. None was found. The browser code in `src/capsule_review/static/` was written for this project and loads no external scripts. The one addition since that check is the Inter typeface below.
 
 ## Third-party material not covered by the MIT licence
 
+- Inter typeface: `src/capsule_review/static/inter-regular.woff2` and `interdisplay-semibold.woff2` are Latin subsets of Inter, copyright The Inter Project Authors, under the SIL Open Font License 1.1 ([licence text](licenses/Inter-OFL.txt)).
 - Python dependencies (FastAPI, Uvicorn, Pillow, python-multipart and the optional `ml`, `spatial`, `dev` and `desktop` extras) are installed separately from PyPI under their own licences. None is copied into this repository. The optional Linux desktop extra uses PyQt6, which is licensed under GPL-3.0 or a commercial licence; anyone who builds and distributes a desktop bundle that includes it must follow those terms.
 - SEE-AI / YOLOv5 detector: `scripts/run_seeai_detections.py` loads a historical detector implementation (derived from YOLOv5, GPL-3.0) and SEE-AI weights from a private bundle. Neither the implementation nor the weights is included here, and the rights to redistribute or use the weights beyond research are unresolved (see `research/docs/MULTI_ABNORMALITY_FOUNDATION.md`). The MIT licence applies only to the runner script in this repository.
 - Datasets: no medical images, per-frame labels or model weights are distributed. The repository contains aggregate counts and summary statistics derived from public datasets, with attribution. Those datasets keep their own terms:

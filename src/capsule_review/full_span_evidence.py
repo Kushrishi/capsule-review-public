@@ -20,6 +20,7 @@ from .evidence_receipt import (
     _replay_reviewer_events,
     _verify_complete_import_manifest,
 )
+from .exporter import EXPORT_STYLE
 from .interval_evidence import _integer, _sha, _validate_intervals
 from .importer import now
 from .store import Store
@@ -237,13 +238,13 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
                          if saved_only else "Every imported image in marked intervals is included, plus saved images outside them. ")
             html_page = (
                 '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width,initial-scale=1">'
                 '<meta http-equiv="Content-Security-Policy" content="default-src '
                 "&apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src &apos;self&apos;; "
                 'base-uri &apos;none&apos;; form-action &apos;none&apos;">'
-                f'<title>Capsule Review {kind_label.lower()} evidence</title>'
-                '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:900px;'
-                'margin:35px auto;padding:0 24px;color:#16353c}li{margin:6px 0}'
-                'a{color:#075f65}small{color:#516970}</style></head><body>'
+                f'<title>CapsuleCompass {kind_label.lower()} evidence</title>'
+                f'<style>{EXPORT_STYLE}</style></head><body>'
+                '<p class="eyebrow">CapsuleCompass · Research record</p>'
                 f'<h1>{heading}</h1>'
                 '<p><strong>Extract the entire ZIP before opening this index.</strong> '
                 f'{retention}'
@@ -252,10 +253,10 @@ def _export_evidence(store: Store, study_id: str, output: Path, *, saved_only: b
                 f'<p>{len(record["frames"])} exported images in '
                 f'{len(intervals)} marked intervals; '
                 f'{study["frame_count"]} images in the local study.</p>'
-                '<p><small>Source frame IDs are not capture timestamps. '
+                '<p class="small">Source frame IDs are not capture timestamps. '
                 'Review notes, source identifiers and separate imported model suggestions/provenance are stored in evidence.json. '
-                'Do not publish this private archive.</small></p>'
-                '<ol>' + "".join(cards) + '</ol></body></html>'
+                'Do not publish this private archive.</p>'
+                '<section><ol>' + "".join(cards) + '</ol></section></body></html>'
             )
             archive.writestr("index.html", html_page)
             metadata = json.dumps(record, indent=2, ensure_ascii=False)
