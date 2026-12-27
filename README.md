@@ -68,7 +68,7 @@ Numbers: [first study](research/docs/GALAR_UNSEEN_11_20_RESULTS.md), [second stu
 | `tests/product/`, `tests/browser/`, `tests/desktop/` | Viewer and interface tests |
 | `docs/` | [User guide](docs/USER_GUIDE.md), [methods](docs/METHODS.md) and [results](docs/RESULTS.md) |
 | `research/` | Protocols, locked experiments and dated results ([guide](research/README.md)) |
-| `scripts/`, `tests/research/` | Research utilities and their tests |
+| `scripts/`, `tests/research/` | Research utilities ([list](scripts/README.md)) and their tests |
 | `archive/` | Retired research workflows, kept for reproduction |
 
 Development: `python -m pip install -e '.[dev]'`, then `python -m pytest -q`. Private images, labels, scores and weights stay outside this repository.
