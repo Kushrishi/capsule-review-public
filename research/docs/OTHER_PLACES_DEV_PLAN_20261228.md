@@ -50,3 +50,27 @@ conditions, and which place held the answer.
 
 About 8 exams decide it. Silent misses stay silent. The labels may be wrong in some
 exams. A 5% window can still be tens of minutes of video.
+
+## Result (28 December 2026)
+
+**Passes the mark, by one exam. That is too thin to rely on.**
+
+| Exams (original images) | Number | Found among our three places | Found at the typical positions |
+| --- | ---: | ---: | ---: |
+| **Large misses that were warned (decides)** | 8 | **6** | **5** |
+| All large misses | 10 | 6 | 7 |
+| Warned, not a large miss | 20 | 20 | 15 |
+
+* The mark was three quarters found (6 of 8) and more than the typical positions (5). Both are met
+  with nothing to spare. One exam the other way would have failed it.
+* In five of the six, the second place held the answer. In one it was the third.
+* The 20 warned exams that are not large misses are found by definition, because the first place is
+  already right. They say nothing about the rule.
+* The two silent misses are not found at any of the three places.
+* **It fails where help is needed most.** With soft images, where half the exams are large
+  misses, our places found 23 of 51 and the typical positions 40.
+
+**What follows.** The plan allows one frozen test on exams from elsewhere. None is known, so nothing
+starts. The viewer does not change. No second version is tried on these exams.
+
+Aggregates: `research/experiments/other-places-dev/result.json`.
