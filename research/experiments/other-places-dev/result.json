@@ -1,0 +1,98 @@
+{
+ "plan": "OTHER_PLACES_DEV_PLAN_20261228.md",
+ "note": "Development only.",
+ "places": 3,
+ "conditions": {
+  "original": {
+   "warned_large_misses": {
+    "exams": 8,
+    "found": 6,
+    "found_by_typical_positions": 5,
+    "answer_at_second_place": 5,
+    "answer_at_third_place": 1
+   },
+   "all_large_misses": {
+    "exams": 10,
+    "found": 6,
+    "found_by_typical_positions": 7,
+    "answer_at_second_place": 5,
+    "answer_at_third_place": 1
+   },
+   "warned_others": {
+    "exams": 20,
+    "found": 20,
+    "found_by_typical_positions": 15,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   },
+   "others": {
+    "exams": 90,
+    "found": 90,
+    "found_by_typical_positions": 64,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   }
+  },
+  "colour": {
+   "warned_large_misses": {
+    "exams": 5,
+    "found": 4,
+    "found_by_typical_positions": 3,
+    "answer_at_second_place": 3,
+    "answer_at_third_place": 1
+   },
+   "all_large_misses": {
+    "exams": 9,
+    "found": 5,
+    "found_by_typical_positions": 6,
+    "answer_at_second_place": 4,
+    "answer_at_third_place": 1
+   },
+   "warned_others": {
+    "exams": 31,
+    "found": 31,
+    "found_by_typical_positions": 23,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   },
+   "others": {
+    "exams": 91,
+    "found": 91,
+    "found_by_typical_positions": 65,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   }
+  },
+  "soft": {
+   "warned_large_misses": {
+    "exams": 51,
+    "found": 23,
+    "found_by_typical_positions": 40,
+    "answer_at_second_place": 14,
+    "answer_at_third_place": 9
+   },
+   "all_large_misses": {
+    "exams": 51,
+    "found": 23,
+    "found_by_typical_positions": 40,
+    "answer_at_second_place": 14,
+    "answer_at_third_place": 9
+   },
+   "warned_others": {
+    "exams": 38,
+    "found": 38,
+    "found_by_typical_positions": 23,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   },
+   "others": {
+    "exams": 49,
+    "found": 49,
+    "found_by_typical_positions": 31,
+    "answer_at_second_place": 0,
+    "answer_at_third_place": 0
+   }
+  }
+ },
+ "passes": true
+}
