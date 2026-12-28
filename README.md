@@ -6,7 +6,7 @@
 
 **Which part of the gut does each capsule endoscopy picture show, and when is the answer badly wrong?**
 
-A swallowed camera films the gut. CapsuleCompass estimates which part each picture shows. It warns when unsure, but most warnings are false alarms. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
+A swallowed camera films the gut. CapsuleCompass is a research model that estimates which part each picture shows, tested on 321 US exams. It also warns when it may be badly wrong, with [many false alarms](#results). Not for clinical use.
 
 [Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
@@ -48,7 +48,7 @@ Saved files are not encrypted; keep them on your own machine.
 | Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
 | Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
 
-A large error is a section boundary more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for errors caught reaches below the two-thirds bar, and eight large errors had no warning. No model from this work is recommended for clinical use.
+A large error is a section boundary more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The warning's main test was fixed in advance. The interval for errors caught reaches below the two-thirds bar, and eight large errors had no warning. No model from this work is recommended for clinical use.
 
 Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
 
