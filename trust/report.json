@@ -22,8 +22,8 @@
       "id": "position-warning",
       "question": "Can the gut position model warn when it is badly wrong?",
       "status": "shown",
-      "answer": "Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large miss and 74 of the other 286. Eight large misses had no warning.",
-      "measure": "share of examinations with a large miss that were flagged",
+      "answer": "Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large error and 74 of the other 286. Eight large errors had no warning.",
+      "measure": "share of examinations with a large error that were flagged",
       "unit": "%",
       "value": {
         "from": "research/experiments/gut-position-warning-2/result.json#/warning/caught_share",
@@ -46,7 +46,7 @@
           "digits": 0,
           "scale": 100
         },
-        "method": "Wilson interval over 35 examinations with a large miss"
+        "method": "Wilson interval over 35 examinations with a large error"
       },
       "evidence": {
         "level": 3,
@@ -66,7 +66,7 @@
       "question": "Is the position warning better than standard uncertainty methods?",
       "status": "not shown",
       "answer": "Only against one of three, in a follow-up planned after the warning result. It beat the spread over four flipped and rotated views, but no difference was shown from softmax entropy near the decoded crossings or from a seven-model ensemble.",
-      "measure": "AUROC for a large miss, warning minus entropy near a crossing",
+      "measure": "AUROC for a large error, warning minus entropy near a crossing",
       "unit": "",
       "value": {
         "from": "research/experiments/position-warning-baselines/result.json#/primary/entropy_near/warning_minus_this",
@@ -96,17 +96,17 @@
       "limits": [
         "Planned after the warning's result was known; the labels were already public",
         "Same two hospitals and capsule model as the warning test",
-        "With 35 large misses only large differences can be shown",
+        "With 35 large errors only large differences can be shown",
         "Ties in two baselines make their review-budget numbers depend on examination order"
       ],
       "details": "research/docs/POSITION_WARNING_BASELINES_RESULTS.md"
     },
     {
       "id": "second-network-warning",
-      "question": "Does the warning score also rank a second network's large misses?",
+      "question": "Does the warning score also rank a second network's large errors?",
       "status": "shown",
       "answer": "Better than chance, but probably because some examinations are simply hard: this project's own score ranks the second network's misses almost as well (0.831), and 25 of its 29 misses are shared. The locked cut-off failed for the second network.",
-      "measure": "AUROC of low certainty for a large miss of the VCEBench network",
+      "measure": "AUROC of low certainty for a large error of the VCEBench network",
       "unit": "",
       "value": {
         "from": "research/experiments/vcebench-rerun/result.json#/analysis/q1/auroc",
@@ -136,7 +136,7 @@
       "limits": [
         "Exploratory: labels already public, one training run, intervals by examination not patient",
         "Not independent validation or external replication",
-        "At the locked cut-off only 8 of 29 large misses were caught",
+        "At the locked cut-off only 8 of 29 large errors were caught",
         "No gain over softmax entropy was shown"
       ],
       "details": "research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md"
@@ -187,7 +187,7 @@
       "id": "outside-position",
       "question": "Does the gut position model work at other hospitals?",
       "status": "shown",
-      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.",
+      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning.",
       "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
       "unit": "%",
       "value": {

@@ -59,7 +59,7 @@ The first attempt failed. A second one uses the model's own uncertainty about ea
 
 | Measure | Result | Bar |
 | --- | ---: | ---: |
-| Large misses caught | **77%** (27 of 35; 95% interval 61 to 88) | at least 67% |
+| Large errors caught ("large misses" in the plan) | **77%** (27 of 35; 95% interval 61 to 88) | at least 67% |
 | Other examinations flagged | 26% (74 of 286; 21 to 31) | at most 33% |
 | Badly wrong without a warning | 3.6% (8 of 220) | |
 
@@ -69,7 +69,7 @@ It passed. The model placed 97.3% of images correctly on these examinations (mea
 
 **Warning against standard uncertainty methods** (same 321 examinations, every method run here; [result](../research/docs/POSITION_WARNING_BASELINES_RESULTS.md)). The warning (AUROC 0.846) beat the spread over four flipped and rotated views (0.635). No difference was shown from softmax entropy near the decoded crossings (0.837), which needs the same single pass, or from a seven-model ensemble (0.827). AUROC does not depend on how tied scores are ordered. Catches at a fixed review budget, risk-coverage and AUPRC do, and two baselines have many ties, so no claim rests on those numbers. An exploratory recount, made after a disclosed post hoc amendment ([details](../research/docs/POSITION_WARNING_TIE_RERUN_AMENDMENT_20261223.md)), gives augmentation spread an AURC of 8.2% (5.4 to 11.2) with 17 of 35 caught at the warning's budget. The ensemble could not be recounted and stays provisional.
 
-**A second network** (exploratory; same 321 examinations, labels already public; [result](../research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md)). The VCEBench Swin-Tiny temporal network was trained here on the same Galar examinations and scored once. The warning score ranked its 29 large misses better than chance (AUROC 0.836, 0.746 to 0.912), but this project's own score ranks the same misses almost as well (0.831) and 25 of the 29 are shared, so this probably reflects which examinations are hard. The locked cut-off failed for it (8 of 29 caught), and no gain over entropy was shown. The two networks placed images about equally well: 97.3% and 97.8%, difference within 1 point (-0.95 to 0.08).
+**A second network** (exploratory; same 321 examinations, labels already public; [result](../research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md)). The VCEBench Swin-Tiny temporal network was trained here on the same Galar examinations and scored once. The warning score ranked its 29 large errors better than chance (AUROC 0.836, 0.746 to 0.912), but this project's own score ranks the same misses almost as well (0.831) and 25 of the 29 are shared, so this probably reflects which examinations are hard. The locked cut-off failed for it (8 of 29 caught), and no gain over entropy was shown. The two networks placed images about equally well: 97.3% and 97.8%, difference within 1 point (-0.95 to 0.08).
 
 **Position against the dataset authors' baseline** (same test examinations, their published numbers). Checked on 15 December 2026, after the locked tests, so this table is descriptive. The Galar authors published a ResNet-50 baseline ([paper](https://doi.org/10.1038/s41597-025-05112-7)). Their [split file](https://doi.org/10.25452/figshare.plus.25304616.v2) lists the same test examinations, 61–80.
 

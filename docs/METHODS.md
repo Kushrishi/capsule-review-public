@@ -23,7 +23,7 @@ Frame selection and event-focused capsule review are established problems. [FIAS
 - **Order.** A capsule passes these in order, so the two crossings are the pair that makes the whole sequence most probable. Either end may be missing from a recording.
 - **Warning.** For each crossing, find the best alternative more than 5% of the recording away. If it costs less than 2.2 in log-probability per image of one 5% window, warn. Both numbers were fixed before the [test](../research/docs/GUT_POSITION_WARNING_2_RESULTS.md), and apply only to the [published weights](https://huggingface.co/Kushrishi/capsule-gut-position). For any other model the viewer gives no warning.
 
-No warning does not mean a suggestion is right: 8 of 35 large misses in that test had none.
+No warning does not mean a suggestion is right: 8 of 35 large errors in that test had none.
 
 ## Review queues
 
