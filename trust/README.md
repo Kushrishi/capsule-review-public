@@ -8,7 +8,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 | --- | --- | --- |
 | [Can the gut position model warn when it is badly wrong?](#position-warning) | Criterion met | Level 3, held-out or reused data |
 | [Is the position warning better than standard uncertainty methods?](#position-warning-baselines) | Criterion not met | Level 3, held-out or reused data |
-| [Does the warning score also rank a second network's large misses?](#second-network-warning) | Criterion met | Level 3, held-out or reused data |
+| [Does the warning score also rank a second network's large errors?](#second-network-warning) | Criterion met | Level 3, held-out or reused data |
 | [Can a model find which part of the gut each image comes from?](#gut-position) | Criterion met | Level 3, held-out or reused data |
 | [Does the gut position model work at other hospitals?](#outside-position) | Criterion met | Level 4, independent data |
 | [With a second, purpose-built detector, does model-guided selection reach more bleeding runs than evenly spaced images at a 10% budget?](#stronger-detector) | Criterion not met | Level 3, held-out or reused data |
@@ -22,12 +22,12 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 ## Can the gut position model warn when it is badly wrong?
 
-**Criterion met.** Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large miss and 74 of the other 286. Eight large misses had no warning.
+**Criterion met.** Yes, by the bar fixed in advance. It flagged 27 of 35 examinations with a large error and 74 of the other 286. Eight large errors had no warning.
 
 | | |
 | --- | --- |
-| Number | 77 %: share of examinations with a large miss that were flagged |
-| Uncertainty | 95% interval: 61 to 88 % (Wilson interval over 35 examinations with a large miss) |
+| Number | 77 %: share of examinations with a large error that were flagged |
+| Uncertainty | 95% interval: 61 to 88 % (Wilson interval over 35 examinations with a large error) |
 | Checked on | Level 3 of 5, held-out or reused data (real data kept aside until the method was fixed, or data an earlier test had already examined): 321 complete examinations (4,107,401 images) from the Rhode Island collection, scored once; 100 others from the same hospitals helped choose the rule. Plan fixed before the result was seen. |
 | Does not show | Same two hospitals as part of the development data, and a patient may appear in both sets. The interval reaches below the two-thirds bar. An examination without a warning was still badly wrong 3.6% of the time. Not clinical validation. |
 | Details | [research/docs/GUT_POSITION_WARNING_2_RESULTS.md](../research/docs/GUT_POSITION_WARNING_2_RESULTS.md) |
@@ -40,24 +40,24 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 | | |
 | --- | --- |
-| Number | 0.009: AUROC for a large miss, warning minus entropy near a crossing |
+| Number | 0.009: AUROC for a large error, warning minus entropy near a crossing |
 | Uncertainty | 95% interval: −0.038 to 0.060 (stratified bootstrap over 321 examinations) |
 | Checked on | Level 3 of 5, held-out or reused data (real data kept aside until the method was fixed, or data an earlier test had already examined): The 321 Rhode Island examinations of the warning test, scored once more with four views and seven models; signals hashed before labels were compared. Plan fixed before the result was seen. |
-| Does not show | Planned after the warning's result was known; the labels were already public. Same two hospitals and capsule model as the warning test. With 35 large misses only large differences can be shown. Ties in two baselines make their review-budget numbers depend on examination order. |
+| Does not show | Planned after the warning's result was known; the labels were already public. Same two hospitals and capsule model as the warning test. With 35 large errors only large differences can be shown. Ties in two baselines make their review-budget numbers depend on examination order. |
 | Details | [research/docs/POSITION_WARNING_BASELINES_RESULTS.md](../research/docs/POSITION_WARNING_BASELINES_RESULTS.md) |
 
 <a id="second-network-warning"></a>
 
-## Does the warning score also rank a second network's large misses?
+## Does the warning score also rank a second network's large errors?
 
 **Criterion met.** Better than chance, but probably because some examinations are simply hard: this project's own score ranks the second network's misses almost as well (0.831), and 25 of its 29 misses are shared. The locked cut-off failed for the second network.
 
 | | |
 | --- | --- |
-| Number | 0.836: AUROC of low certainty for a large miss of the VCEBench network |
+| Number | 0.836: AUROC of low certainty for a large error of the VCEBench network |
 | Uncertainty | 95% interval: 0.746 to 0.912 (stratified bootstrap over 321 examinations) |
 | Checked on | Level 3 of 5, held-out or reused data (real data kept aside until the method was fixed, or data an earlier test had already examined): The 321 Rhode Island examinations of the warning test, predictions and warnings hashed before evaluation; the second network trained here on the same Galar examinations. Plan fixed before the result was seen. |
-| Does not show | Exploratory: labels already public, one training run, intervals by examination not patient. Not independent validation or external replication. At the locked cut-off only 8 of 29 large misses were caught. No gain over softmax entropy was shown. |
+| Does not show | Exploratory: labels already public, one training run, intervals by examination not patient. Not independent validation or external replication. At the locked cut-off only 8 of 29 large errors were caught. No gain over softmax entropy was shown. |
 | Details | [research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md](../research/docs/VCEBENCH_SECOND_NETWORK_RESULTS.md) |
 
 <a id="gut-position"></a>
@@ -78,7 +78,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 ## Does the gut position model work at other hospitals?
 
-**Criterion met.** Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large miss without any warning.
+**Criterion met.** Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning.
 
 | | |
 | --- | --- |
