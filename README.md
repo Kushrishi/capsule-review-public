@@ -6,7 +6,7 @@
 
 **Which part of the gut does each capsule endoscopy picture show, and when is the answer badly wrong?**
 
-A swallowed camera films the gut. CapsuleCompass is a research model that estimates which part each picture shows, tested on 321 US exams. Trained on German exams, it also warns when it may be badly wrong, with [many false alarms](#results). Not for clinical use.
+A swallowed camera films the gut. CapsuleCompass is a research model that estimates which part each picture shows, tested on 321 US exams. It also warns when it may be badly wrong, with [many false alarms](#results). Not for clinical use.
 
 [Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
