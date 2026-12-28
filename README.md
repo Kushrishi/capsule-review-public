@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-**Where in the gut is a swallowed camera, and when is the answer badly wrong?**
+**Which part of the gut does each capsule endoscopy picture show, and when is the answer badly wrong?**
 
-Doctors need to know where a swallowed camera took each picture. CapsuleCompass estimates it and flags most big errors, with many false alarms. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
+A swallowed camera photographs the gut. CapsuleCompass estimates which part each picture shows. Most of its error warnings are false alarms. The warning's main test was fixed in advance; later comparisons are follow-ups. Research software, not for clinical use.
 
 [Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
@@ -44,11 +44,11 @@ Saved files are not encrypted; keep them on your own machine.
 | Test | Result |
 | --- | --- |
 | Position: share of images placed in the labelled part of the gut, 321 examinations from two US hospitals | **97.3%**, mean over examinations (95% interval 96.3 to 98.2) |
-| Warning: large misses caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
+| Warning: large errors caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
 | Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
 | Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
 
-A large miss is a crossing more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for misses caught reaches below the two-thirds bar, and eight large misses had no warning. No model from this work is recommended for clinical use.
+A large error is a section boundary more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The interval for errors caught reaches below the two-thirds bar, and eight large errors had no warning. No model from this work is recommended for clinical use.
 
 Numbers: [position and warning](research/docs/GUT_POSITION_WARNING_2_RESULTS.md), [comparison](research/docs/POSITION_WARNING_BASELINES_RESULTS.md), [German examinations](research/docs/GUT_POSITION_RESULTS.md), [all results](docs/RESULTS.md).
 
