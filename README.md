@@ -8,7 +8,7 @@
 
 A swallowed camera films the gut. CapsuleCompass is a research model that estimates which part each picture shows, tested on 321 US exams. It also warns when it may be badly wrong, with [many false alarms](#results). Not for clinical use.
 
-[Write-up](https://kushrishi.com/research/capsulecompass) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [How far to trust this](trust/README.md) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
+[Write-up](https://kushrishi.com/research/capsulecompass) · [How far to trust this](trust/README.md) · [Model](https://huggingface.co/Kushrishi/capsule-gut-position) · [User guide](docs/USER_GUIDE.md) · [Methods](docs/METHODS.md) · [Results](docs/RESULTS.md)
 
 ![A drawing of a capsule camera: a white pill with a lens and small lights at one end.](docs/assets/overview.png)
 
@@ -16,7 +16,7 @@ A swallowed camera films the gut. CapsuleCompass is a research model that estima
 
 ## Try it
 
-The viewer opens a generated test sequence. It needs Python 3.11 or newer and Git. On macOS or Linux ([Windows](docs/USER_GUIDE.md)):
+The viewer opens a generated test sequence. With Python 3.11 or newer and Git, on macOS or Linux ([Windows](docs/USER_GUIDE.md)):
 
 ```bash
 git clone https://github.com/Kushrishi/capsulecompass.git
@@ -31,7 +31,7 @@ Open `http://127.0.0.1:8765` and choose **Open test sequence**.
 
 ![CapsuleCompass viewer on generated grey test frame 02](docs/images/viewer-desktop.png)
 
-To find positions, import a real examination and run the [model](https://huggingface.co/Kushrishi/capsule-gut-position) on it (needs PyTorch and timm):
+To find positions, import an examination and run the [model](https://huggingface.co/Kushrishi/capsule-gut-position) on it (PyTorch and timm):
 
 ```bash
 python scripts/gut_position.py suggest --data-dir WORKSPACE --study ID --model final60.pt
@@ -46,7 +46,7 @@ Saved files are not encrypted; keep them on your own machine.
 | Position: share of images placed in the labelled part of the gut, 321 examinations from two US hospitals | **97.3%**, mean over examinations (95% interval 96.3 to 98.2) |
 | Warning: large errors caught, same 321 | **27 of 35** (77%, 95% interval 61 to 88); 26% of the other 286 flagged |
 | Warning against standard uncertainty methods, same 321 | Beat the spread over flipped images; **not shown** better than softmax entropy or a seven-model ensemble |
-| Position, 20 German examinations (Galar 61–80) | 92.9%, mean over examinations (85.0 to 99.1) |
+| Position, 20 German examinations (Galar 61–80) | 92.9% (85.0 to 99.1) |
 
 A large error is a section boundary more than 5% of the recording from the labels. The 321 examinations come from the same two hospitals and capsule model as 100 used to develop the warning, and the esophagus is counted with the stomach. The warning's main test was fixed in advance. The interval for errors caught reaches below the two-thirds bar, and eight large errors had no warning. No model from this work is recommended for clinical use.
 
@@ -86,4 +86,6 @@ I set the question for each project, for most results fix the test plan and the 
 
 ## Cite and license
 
-Cite with [CITATION.cff](CITATION.cff), including the commit and the dated study record you relied on. Code and documentation are under the [MIT License](LICENSE). Datasets, optional dependencies and the separately licensed detector are not covered; see [NOTICE](NOTICE.md).
+Cite with [CITATION.cff](CITATION.cff) and the commit you used. Code and documentation are under the [MIT License](LICENSE). Datasets, optional dependencies and the separately licensed detector are not covered; see [NOTICE](NOTICE.md).
+
+Questions, a bug, or used it in your own work? [Open an issue](https://github.com/Kushrishi/capsulecompass/issues/new/choose).
