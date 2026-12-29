@@ -82,7 +82,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 | | |
 | --- | --- |
-| Number | 97.7 %: mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon |
+| Number | 97.7 %: mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon, in the earlier 100-examination test |
 | Uncertainty | 95% interval: 96.5 to 98.7 % (bootstrap over 100 examinations) |
 | Checked on | Level 4 of 5, independent data (real data from a different source that no earlier test had examined, kept aside until the method was fixed): 100 complete examinations (1,126,608 images) from the Rhode Island collection, four bundles drawn at random and scored once. Plan fixed before the result was seen. |
 | Does not show | One capsule model and two hospitals in one region, and some patients may appear more than once. The worst examination reached only 65% agreement. No lesions are labelled, so it says nothing about finding disease or bleeding. Not clinical validation. |
