@@ -187,7 +187,7 @@
       "id": "outside-position",
       "question": "Does the gut position model work at other hospitals?",
       "status": "shown",
-      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning.",
+      "answer": "Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning. This is the earlier 100-examination test; the 321 later ones averaged 97.3%.",
       "measure": "mean share of images placed in the labelled part of the gut: upper tract, small intestine or colon",
       "unit": "%",
       "value": {

@@ -78,7 +78,7 @@ Each result below says what was measured, the number, how uncertain it is, what 
 
 ## Does the gut position model work at other hospitals?
 
-**Criterion met.** Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning.
+**Criterion met.** Yes on average. Trained only on German examinations, it beat the best fixed guess in 94 of 100 examinations from two US hospitals. Ten had a large error without any warning. This is the earlier 100-examination test; the 321 later ones averaged 97.3%.
 
 | | |
 | --- | --- |
