@@ -71,3 +71,11 @@ intestine or colon. The labels play the reader, so **a perfect reader is assumed
   20 images (up to 5 looks more for each crossing) are left out of both counts.
 * **Pass:** at least 40% fewer looks on average, and 95 of 100 examinations settled within 14 looks for both crossings.
   Miss it, and ship plain halving.
+
+## Amendment 1 (31 December 2026, before anything was computed)
+
+The scores saved on 27 December are not on the machine this runs on. They are remade with
+[`stopped_recording_score.py`](../../scripts/stopped_recording_score.py): the same 100 development examinations, every
+20th image, the same checkpoint and preparation, run with PyTorch instead of ONNX Runtime. Before judging, they must
+match the recorded check at the 2.2 cut-off (10 large misses, 8 caught, 20 of 90 others flagged) to within 1, 1 and 2.
+If they do not, stop. "Nothing is scored again" above no longer holds; no other rule changes.
