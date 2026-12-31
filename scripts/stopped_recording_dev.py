@@ -20,6 +20,7 @@ from other_places_dev import forced  # noqa: E402
 from position_warning import FLOOR, WINDOW, best, wilson  # noqa: E402
 
 SEED, SMOOTH, SHORT = 20261231, 128, .05
+NO_SCORED_COLON = {"s349", "s352"}            # amendment 2
 KINDS = ("random_stop", "hardest_stop", "finished", "short_colon")
 
 
@@ -139,7 +140,7 @@ def judge_looks(exams: list) -> dict:
     within = int((m <= 14).sum())
     return {"looks_with_model": {"mean": float(m.mean()), "median": float(np.median(m)), "most": int(m.max())},
             "looks_without": {"mean": float(q.mean()), "median": float(np.median(q)), "most": int(q.max())},
-            "saved": saved, "within_14": within, "passes": bool(saved >= .40 and within >= 95)}
+            "saved": saved, "within_14": within, "passes": bool(saved >= .40 and within >= .95 * len(exams))}
 
 
 def main() -> None:
@@ -150,8 +151,13 @@ def main() -> None:
     paths = sorted(a.scores.glob("s*.npz"))
     if [int(p.stem[1:]) for p in paths] != ALLOWED:
         raise SystemExit(f"Expected the 100 development examinations, found {len(paths)}.")
-    exams = [dict(np.load(p)) for p in paths]
+    exams = {p.stem: dict(np.load(p)) for p in paths}
+    empty = {name for name, d in exams.items() if not (d["section"] == 2).any()}
+    if empty != NO_SCORED_COLON:
+        raise SystemExit(f"Expected {sorted(NO_SCORED_COLON)} to have no scored colon image, found {sorted(empty)}.")
+    exams = [d for name, d in exams.items() if name not in empty]
     out = {"plan": "STOPPED_RECORDING_DEV_PLAN_20261231.md", "note": "Development only. Cut recordings, perfect reader.",
+           "examinations": len(exams), "left_out": sorted(empty),
            "colon": {p: judge_colon(exams, p) for p in PIXELS}, "looks": judge_looks(exams)}
     with open(a.out, "x") as f:
         f.write(json.dumps(out, indent=1) + "\n")

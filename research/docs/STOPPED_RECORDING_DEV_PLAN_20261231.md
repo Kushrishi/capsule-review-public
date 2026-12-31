@@ -79,3 +79,13 @@ The scores saved on 27 December are not on the machine this runs on. They are re
 20th image, the same checkpoint and preparation, run with PyTorch instead of ONNX Runtime. Before judging, they must
 match the recorded check at the 2.2 cut-off (10 large misses, 8 caught, 20 of 90 others flagged) to within 1, 1 and 2.
 If they do not, stop. "Nothing is scored again" above no longer holds; no other rule changes.
+
+## Amendment 2 (31 December 2026, before any result was seen)
+
+The remade scores match the recorded check exactly: 10 large misses, 8 caught, 20 of 90 others flagged. Judging then
+stopped with an error and wrote nothing. Examinations 349 and 352 have only 16 and 11 colon images, and taking every 20th
+image skips all of them, so their "finished" recordings hold no colon to find. This was found from the labels alone.
+
+Both are left out of both parts, which leaves 98. The limits written as counts stay the same counts, now out of 98; "95 of
+100 within 14 looks" becomes at least 95%. Leaving out the two shortest colons makes the finished recordings slightly
+easier. A locked test must score every image, so that a short colon is not skipped.
