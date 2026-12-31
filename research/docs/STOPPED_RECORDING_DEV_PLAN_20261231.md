@@ -122,3 +122,14 @@ Run once at commit 9e6470b. Numbers: [`result.json`](../experiments/stopped-reco
 That is 48% fewer looks (bar 40%), and 95 of 98 exams were settled within 14 looks (96.9%, bar 95%). Going from 20 images
 down to the exact one could take up to 5 more looks for each crossing, with or without the model. The reader is assumed to be perfect, so this is a reason to
 offer the check in the viewer, not evidence that the position is more accurate or that reading is faster.
+
+## Amendment 3 (31 December 2026, before the viewer's version was counted)
+
+The viewer now has the reader check. It differs from the version counted above in one way: where that one used the typical
+positions of the other development exams, the viewer uses an even spread, so no position taken from labels is shipped.
+It also takes "can't tell", which moves on to an image further away.
+
+[`reader_check_eval.py`](../../scripts/reader_check_eval.py) runs the viewer's own code once on the same 98 exams, against
+the same search without the model and with the same two marks: at least 40% fewer looks, and at least 95% of exams within
+14. If it misses either, no number of looks is quoted for the viewer. Reported, deciding nothing: the same with one image
+in ten answered "can't tell" at random.

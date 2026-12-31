@@ -37,6 +37,8 @@ POSITION_LABELS = ("gut position: upper tract", "gut position: small intestine",
 # research/docs/GUT_POSITION_WARNING_2_RESULTS.md
 TESTED_POSITION_WEIGHTS = "814a30e8c99c4a3afd60289760bc19552845bbeaf23385ebcb0822da9cf6feb3"
 DOUBT_WINDOW, DOUBT_CUTOFF = .05, 2.2
+# Crossings a gut-position model can suggest, as indexes into its ordered pair.
+CHECKED_CROSSINGS = {"pylorus": 0, "ileocecal valve": 1}
 
 
 def reviewer_landmarks(store: Store, study_id: str) -> tuple[dict, list[str]]:
@@ -81,11 +83,7 @@ def ordered_crossings(probabilities: list[tuple[float, float, float]]) -> tuple[
 
 def crossing_certainty(probabilities: list[tuple[float, float, float]]) -> float:
     """Log score lost, per image of one window, when a crossing must move by more than a window. Low is unsure."""
-    enter, leave = [0.0], [0.0]
-    for row in probabilities:
-        upper, small, colon = (math.log(max(p, 1e-6)) for p in row)
-        enter.append(enter[-1] + upper - small)
-        leave.append(leave[-1] + small - colon)
+    enter, leave = _cumulative(probabilities)
     width = max(1, int(DOUBT_WINDOW * len(probabilities)))
 
     def best(avoid: int | None = None, centre: int = 0) -> float:
@@ -102,8 +100,88 @@ def crossing_certainty(probabilities: list[tuple[float, float, float]]) -> float
     return (best() - max(best(which, centre) for which, centre in enumerate(found))) / width
 
 
-def suggested_landmarks(store: Store, study_id: str) -> dict | None:
-    """Crossings from the newest run that scores all three places on every image."""
+def _cumulative(probabilities: list[tuple[float, float, float]]) -> tuple[list[float], list[float]]:
+    """Gain of each crossing being at every place from 0 to the end of the examination."""
+    enter, leave = [0.0], [0.0]
+    for row in probabilities:
+        upper, small, colon = (math.log(max(p, 1e-6)) for p in row)
+        enter.append(enter[-1] + upper - small)
+        leave.append(leave[-1] + small - colon)
+    return enter, leave
+
+
+def crossing_belief(probabilities: list[tuple[float, float, float]], which: int) -> list[float]:
+    """How likely each place 0..n is for one crossing: half the model's view, half an even spread.
+
+    The even half keeps a confident wrong model from hiding the true place.
+    """
+    n = len(probabilities)
+    enter, leave = _cumulative(probabilities)
+    if which == 0:
+        value, best = leave, -math.inf
+        for position in range(n, -1, -1):
+            best = max(best, leave[position])
+            value[position] = enter[position] + best
+    else:
+        value, best = leave, -math.inf
+        for position in range(n + 1):
+            best = max(best, enter[position])
+            value[position] = leave[position] + best
+    width, top = max(1, int(DOUBT_WINDOW * n)), max(value)
+    belief = [math.exp((v - top) / width) for v in value]
+    total = sum(belief)
+    return [.5 * b / total + .5 / (n + 1) for b in belief]
+
+
+def next_look(belief: list[float], suggested: int, answers: dict[int, bool | None]) -> dict:
+    """The next image to show, from the reader's answers so far.
+
+    An answer is True when the image is before the crossing, False when it is past it and None for
+    "can't tell". The two images either side of the suggestion come first. If they do not settle it,
+    each look splits what is left in half by belief. "Can't tell" moves on to an image further away.
+    Only answers move the ends, so a wrong suggestion costs looks and cannot decide the result.
+    """
+    low = max((p + 1 for p, before in answers.items() if before is True), default=0)
+    high = min((p for p, before in answers.items() if before is False), default=len(belief) - 1)
+    if low > high:
+        raise ValueError("The answers are out of order: an image past the crossing comes before one ahead of it.")
+    state = {"look": None, "settled": low == high, "low": low, "high": high}
+    if low == high:
+        return state
+    for position in (suggested - 1, suggested):
+        if low <= position < high and position not in answers:
+            return state | {"look": position}
+    half, target = sum(belief[low:high + 1]) / 2, low
+    for target in range(low, high):
+        half -= belief[target]
+        if half <= 0:
+            break
+    unclear = [p for p, before in answers.items() if before is None and low <= p < high]
+    for apart in ((high - low) // 20, 0):
+        for step in range(high - low):
+            for position in (target - step, target + step):
+                if low <= position < high and all(abs(position - p) > apart for p in unclear):
+                    return state | {"look": position}
+    return state                                   # every image left was "can't tell"
+
+
+def crossing_check(store: Store, study_id: str, landmark: str, answers: list[tuple[int, str]]) -> dict:
+    """One step of the reader's check of a suggested crossing. Reads scores and saves nothing."""
+    which = CHECKED_CROSSINGS[landmark]
+    found = _position_scores(store, study_id)
+    if found is None:
+        raise LookupError("No gut position scores for this examination.")
+    rows = found[1]
+    if any(position >= len(rows) for position, _ in answers):
+        raise ValueError("An answer is for an image outside this examination.")
+    before = ("upper",) if which == 0 else ("upper", "small")
+    known = {p: None if place == "unclear" else place in before for p, place in answers}
+    return {"landmark": landmark, "imported_images": len(rows), "looks": len(known),
+            **next_look(crossing_belief(rows, which), ordered_crossings(rows)[which], known)}
+
+
+def _position_scores(store: Store, study_id: str) -> tuple[dict, list[tuple[float, float, float]]] | None:
+    """The newest run that scores all three places on every image, with its scores in order."""
     with store.connect() as db:
         n = db.execute("SELECT frame_count FROM studies WHERE id=?", (study_id,)).fetchone()["frame_count"]
         marks = ",".join("?" * len(POSITION_LABELS))
@@ -116,8 +194,17 @@ def suggested_landmarks(store: Store, study_id: str) -> dict | None:
         scores = {label: [r["score"] for r in db.execute(
             "SELECT score FROM predictions WHERE run_id=? AND label=? ORDER BY position",
             (run["id"], label))] for label in POSITION_LABELS}
-        rows = list(zip(*(scores[label] for label in POSITION_LABELS)))
-        pylorus, valve = ordered_crossings(rows)
+    return run, list(zip(*(scores[label] for label in POSITION_LABELS)))
+
+
+def suggested_landmarks(store: Store, study_id: str) -> dict | None:
+    """Crossings from the newest run that scores all three places on every image."""
+    scored = _position_scores(store, study_id)
+    if scored is None:
+        return None
+    run, rows = scored
+    n, (pylorus, valve) = len(rows), ordered_crossings(rows)
+    with store.connect() as db:
         index = {r["position"]: r["source_index"] for r in db.execute(
             "SELECT position,source_index FROM frames WHERE study_id=? AND position IN (?,?)",
             (study_id, pylorus, valve))}

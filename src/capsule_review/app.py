@@ -27,13 +27,13 @@ from .full_span_evidence import export_full_span_evidence, export_saved_evidence
 from .evidence_receipt import account_review_evidence
 from .interval_evidence import read_review_export
 from .importer import MAX_FILE_BYTES, import_sources, natural_key, now, validate_filename
-from .models import ImportMeta, IntervalCreate, LocalPredictionRequest, PositionUpdate, PredictionImport, ProjectSave, ReviewUpdate
+from .models import CrossingCheck, ImportMeta, IntervalCreate, LocalPredictionRequest, PositionUpdate, PredictionImport, ProjectSave, ReviewUpdate
 from .store import Store
 from .detections import DetectionImport, save_detections, detection_runs, detection_frames, CLASSES
 from .source_coverage import summarize_source_spacing
 from .prediction_service import DuplicateRunError, save_predictions
 from .priority import compare_priority_methods, list_prioritizable_runs, priority_queue
-from .anatomy import anatomy_summary
+from .anatomy import anatomy_summary, crossing_check
 from .baseline_data import read_json
 from .project_package import (MAX_UPLOAD_BYTES as MAX_PROJECT_BYTES,
                               MAX_V2_BYTES, MAX_FRAMES as MAX_PROJECT_FRAMES,
@@ -460,6 +460,17 @@ def create_app(data_dir: Path | str | None = None, *, restricted_generated: bool
         try:
             return anatomy_summary(store, study_id, run=run, label=label,
                                    selected_count=selected_count, include_reference=reference)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post('/api/studies/{study_id}/crossing-check')
+    def check_crossing(study_id: str, data: CrossingCheck):
+        """Which image to show next while a reader settles a suggested crossing. Saves nothing."""
+        require_study(study_id)
+        try:
+            return crossing_check(store, study_id, data.landmark, [(a.position, a.place) for a in data.answers])
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from exc
         except ValueError as exc:
