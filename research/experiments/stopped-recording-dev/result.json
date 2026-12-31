@@ -1,0 +1,218 @@
+{
+ "plan": "STOPPED_RECORDING_DEV_PLAN_20261231.md",
+ "note": "Development only. Cut recordings, perfect reader.",
+ "examinations": 98,
+ "left_out": [
+  "s349",
+  "s352"
+ ],
+ "colon": {
+  "original": {
+   "said_reached": {
+    "random_stop": {
+     "present_tool": 1,
+     "smoothing": 1,
+     "present_tool_interval_95": [
+      0.0018035477368670465,
+      0.055554810494279926
+     ]
+    },
+    "hardest_stop": {
+     "present_tool": 33,
+     "smoothing": 22,
+     "present_tool_interval_95": [
+      0.25090134452834867,
+      0.43488477488203364
+     ]
+    },
+    "finished": {
+     "present_tool": 98,
+     "smoothing": 97,
+     "present_tool_interval_95": [
+      0.9622800093057041,
+      1.0
+     ]
+    },
+    "short_colon": {
+     "present_tool": 98,
+     "smoothing": 96,
+     "present_tool_interval_95": [
+      0.9622800093057041,
+      1.0
+     ]
+    }
+   },
+   "three_answers": {
+    "random_stop": {
+     "reached": 1,
+     "not_reached": 97,
+     "cant_tell": 0
+    },
+    "hardest_stop": {
+     "reached": 23,
+     "not_reached": 75,
+     "cant_tell": 0
+    },
+    "finished": {
+     "reached": 98,
+     "not_reached": 0,
+     "cant_tell": 0
+    },
+    "short_colon": {
+     "reached": 96,
+     "not_reached": 2,
+     "cant_tell": 0
+    }
+   },
+   "marks_all": [
+    0.08130428909901291,
+    0.08130428909901291
+   ],
+   "problem": false,
+   "rule_passes": false
+  },
+  "colour": {
+   "said_reached": {
+    "random_stop": {
+     "present_tool": 2,
+     "smoothing": 3,
+     "present_tool_interval_95": [
+      0.005614614104519377,
+      0.07138211166347869
+     ]
+    },
+    "hardest_stop": {
+     "present_tool": 36,
+     "smoothing": 28,
+     "present_tool_interval_95": [
+      0.2785887745839252,
+      0.46611244743701047
+     ]
+    },
+    "finished": {
+     "present_tool": 97,
+     "smoothing": 97,
+     "present_tool_interval_95": [
+      0.94444518950572,
+      0.9981964522631328
+     ]
+    },
+    "short_colon": {
+     "present_tool": 95,
+     "smoothing": 89,
+     "present_tool_interval_95": [
+      0.9138297976962488,
+      0.9895351089989018
+     ]
+    }
+   },
+   "three_answers": {
+    "random_stop": {
+     "reached": 2,
+     "not_reached": 95,
+     "cant_tell": 1
+    },
+    "hardest_stop": {
+     "reached": 35,
+     "not_reached": 58,
+     "cant_tell": 5
+    },
+    "finished": {
+     "reached": 97,
+     "not_reached": 1,
+     "cant_tell": 0
+    },
+    "short_colon": {
+     "reached": 96,
+     "not_reached": 2,
+     "cant_tell": 0
+    }
+   },
+   "marks_all": [
+    -0.03076433508910916,
+    0.001188053439060847
+   ],
+   "problem": false,
+   "rule_passes": false
+  },
+  "soft": {
+   "said_reached": {
+    "random_stop": {
+     "present_tool": 28,
+     "smoothing": 50,
+     "present_tool_interval_95": [
+      0.2056876077130898,
+      0.38190667401303696
+     ]
+    },
+    "hardest_stop": {
+     "present_tool": 87,
+     "smoothing": 87,
+     "present_tool_interval_95": [
+      0.8101006655770652,
+      0.9361573008232768
+     ]
+    },
+    "finished": {
+     "present_tool": 98,
+     "smoothing": 98,
+     "present_tool_interval_95": [
+      0.9622800093057041,
+      1.0
+     ]
+    },
+    "short_colon": {
+     "present_tool": 97,
+     "smoothing": 97,
+     "present_tool_interval_95": [
+      0.94444518950572,
+      0.9981964522631328
+     ]
+    }
+   },
+   "three_answers": {
+    "random_stop": {
+     "reached": 2,
+     "not_reached": 78,
+     "cant_tell": 18
+    },
+    "hardest_stop": {
+     "reached": 1,
+     "not_reached": 32,
+     "cant_tell": 65
+    },
+    "finished": {
+     "reached": 25,
+     "not_reached": 1,
+     "cant_tell": 72
+    },
+    "short_colon": {
+     "reached": 1,
+     "not_reached": 2,
+     "cant_tell": 95
+    }
+   },
+   "marks_all": [
+    0.2309201709155457,
+    12.66059184493497
+   ],
+   "problem": true,
+   "rule_passes": false
+  }
+ },
+ "looks": {
+  "looks_with_model": {
+   "mean": 7.857142857142857,
+   "median": 7.5,
+   "most": 18
+  },
+  "looks_without": {
+   "mean": 15.142857142857142,
+   "median": 15.0,
+   "most": 20
+  },
+  "saved": 0.4811320754716981,
+  "within_14": 95,
+  "passes": true
+ }
+}
