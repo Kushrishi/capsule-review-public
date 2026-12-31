@@ -1,0 +1,73 @@
+# Did the capsule reach the colon? Development plan
+
+**31 December 2026. Written and pushed before anything below was computed.** Development only: no
+claim, viewer or paper change follows from it.
+
+## Why
+
+A small-bowel examination is complete only if the capsule reaches the colon. In pooled studies
+[10.4% do not](https://pmc.ncbi.nlm.nih.gov/articles/PMC9139699/), and the Galar authors quote
+[16.5%](https://pmc.ncbi.nlm.nih.gov/articles/PMC12092661/). If software marks a colon entry that never happened, an
+unfinished examination looks finished.
+
+* Every examination in the Rhode Island collection used here has a labelled colon, so results on it, ours included,
+  have never tested a recording that stops early.
+* The closest study found ([Nam 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11351118/), private data) had 14 such
+  recordings and was wrong on 2; it missed the colon in 1 of 58 finished ones.
+* In our own test on Galar 61 to 80, four recordings never reach the colon. The model invented a colon entry in one
+  (examination 62). It also missed a short stretch of real colon in one that did (examination 70). This was known before
+  this plan and is part of the reason for it.
+
+## Data
+
+The 100 Rhode Island **development** examinations, using the image scores saved on 27 December (every 20th image,
+[plan](ADAPTIVE_CUTOFF_DEV_PLAN_20261227.md)). Nothing is scored again. The other 321 examinations are not opened.
+
+From each examination, recordings are made by cutting its end off:
+
+| Recording | Where it stops | Truth |
+| --- | --- | --- |
+| **Stopped, random (decides)** | A random point of the labelled small intestine, seed 20261231 | Not reached |
+| Stopped, hardest | The last small-intestine image | Not reached |
+| **Finished (decides)** | Not cut | Reached |
+| Finished, short colon | After the first 5% of its colon images, at least 5 scored images | Reached |
+
+A cut recording is a stand-in. Real unfinished ones may differ: slower, dirtier, or blocked by a narrowing.
+
+## Answers compared
+
+1. **Present tool:** reached if the best ordered path has any colon.
+2. **Smoothing:** the closest study's idea on our scores. Smooth each class with a Gaussian of standard deviation 128
+   images; reached if any smoothed image is colon. This is our reading of their description, not their code.
+3. **Three answers: reached, not reached, can't tell.** Evidence E is the log score of the best path that has colon
+   minus the best path that has none, per image of 5% of the recording. Reached if E is above a high mark, not reached if
+   below a low mark. For each held-out examination the marks come from the other 99: the high mark is the lowest that
+   lets at most 2% of their random stops through, and the low mark the highest that calls at most 1% of their finished
+   recordings "not reached". If the low mark is above the high mark, both become their midpoint.
+
+## Rules fixed now
+
+* **Is there a problem?** The present tool or smoothing says "reached" on at least 5 of the 100 random stops. **If
+  neither does, stop:** the question is already answered well enough, and that is the result.
+* **Does the three-answer rule earn a locked test?** All of: at most 3 of 100 random stops called reached; at most 2 of
+  100 finished called not reached; "can't tell" on at most 10 of 100 of each; and at most 10 of 100 hardest stops called
+  reached. Miss one and it does not go forward. There is no second rule on these data.
+* If it passes, marks from all 100 are fixed and one locked test on the 321 is written, with its own bar, before those are
+  opened for this question. Their images and labels have been used for other questions, so that test would be new for the
+  question, not for the data.
+
+Also reported, deciding nothing: the same with the changed-colour and soft images.
+
+## Second part: can a reader settle each crossing in a few looks?
+
+This does not depend on the first part. For each crossing the reader is shown one image and says stomach, small
+intestine or colon. The labels play the reader, so **a perfect reader is assumed** and this counts looks, not accuracy.
+
+* **With the model:** show the scored images just before and just after the proposed crossing. If both are as proposed,
+  finish. Otherwise keep the part that must hold the crossing and show the middle of what the model thinks is left:
+  half its own belief (path score per image of 5% of the recording), half the typical positions in the other 99.
+* **Without the model:** the same search from the typical positions only.
+* A crossing is settled when neighbouring scored images are on either side of it. Images are 20 apart here, so the last
+  20 images (up to 5 looks more for each crossing) are left out of both counts.
+* **Pass:** at least 40% fewer looks on average, and 95 of 100 examinations settled within 14 looks for both crossings.
+  Miss it, and ship plain halving.
