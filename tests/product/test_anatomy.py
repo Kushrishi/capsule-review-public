@@ -11,6 +11,8 @@ import zipfile
 
 from fastapi.testclient import TestClient
 
+import pytest
+
 from capsule_review.anatomy import (POSITION_LABELS, SECTIONS, TESTED_POSITION_WEIGHTS, _largest_gap,
                                     crossing_belief, crossing_certainty, next_look, ordered_crossings, section_of,
                                     small_bowel_tertiles)
