@@ -973,6 +973,41 @@ td button {
   color: var(--mut);
   display: block;
 }
+.crossing-images {
+  display: flex;
+  gap: 12px;
+}
+.crossing-images figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.crossing-images img {
+  display: block;
+  width: 100%;
+  height: min(46dvh, 420px);
+  object-fit: contain;
+  background: #000;
+  border-radius: 20px;
+}
+.crossing-images figure:not(:only-child) img {
+  height: min(36dvh, 280px);
+}
+.crossing-images figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--mut);
+  text-align: center;
+}
+.crossing-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.crossing-places button:disabled {
+  opacity: 0.8;
+}
 .anatomy-fact {
   font-size: 14px;
 }

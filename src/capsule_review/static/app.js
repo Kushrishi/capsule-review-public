@@ -1396,14 +1396,21 @@ function renderAnatomy(report) {
       item.append(anatomyGoTo(landmark.position, 'Go'));
     }
     const hint = report.suggested?.suggestions.find(s => s.landmark === landmark.landmark);
+    const check = textElement('button', 'Check it', 'quiet compact');
+    check.type = 'button';
+    check.setAttribute('aria-label', 'Check ' + name + ' with a few images');
+    check.addEventListener('click', () => startCrossingCheck(landmark));
     if (hint && hint.position !== null) {
       const line = textElement('span', 'model suggests image ' + (hint.position + 1).toLocaleString() + ' ', 'suggested');
-      const go = anatomyGoTo(hint.position, 'Check');
-      go.setAttribute('aria-label', 'Check suggested ' + name + ' at image ' + (hint.position + 1));
+      const go = anatomyGoTo(hint.position, 'Open');
+      go.setAttribute('aria-label', 'Open suggested ' + name + ' at image ' + (hint.position + 1));
       line.append(go);
+      if (landmark.position === null) line.append(check);
       item.append(line);
     } else if (hint) {
-      item.append(textElement('span', 'model found no crossing', 'suggested'));
+      const line = textElement('span', 'model found no crossing ', 'suggested');
+      if (landmark.position === null) line.append(check);
+      item.append(line);
     }
     list.append(item);
   }
@@ -1414,8 +1421,8 @@ function renderAnatomy(report) {
   }
   if (report.suggested) {
     holder.append(textElement('p', 'Suggestions can be badly wrong' + (report.suggested.unsure === false ?
-      ', even when there is no warning' : '') + '. Look at the images on both sides, then mark the ' +
-      'landmark yourself. Nothing is marked for you.', 'anatomy-fact'));
+      ', even when there is no warning' : '') + '. Check it shows you one image at a time and ' +
+      'narrows to the crossing from your answers. Nothing is marked for you.', 'anatomy-fact'));
   }
   const facts = [];
   if (report.gastric_images !== null) facts.push('Stomach: ' + report.gastric_images.toLocaleString() + ' imported images');
@@ -1482,18 +1489,120 @@ async function loadAnatomy(options = {}) {
   }
   if (state.study?.id === studyId) renderAnatomy(report);
 }
-for (const id of ['markZline', 'markPylorus', 'markValve']) {
-  $(id).addEventListener('click', async () => {
-    if (!state.frame) return;
-    const landmark = $(id).dataset.landmark;
-    const current = $('reviewLabel').value.trim();
-    if (current && current !== landmark && !current.startsWith('Landmark: ') &&
-        !window.confirm(`Replace the reviewer label "${current}" with "${landmark}"?`)) return;
-    stopPlayback();
-    $('reviewLabel').value = landmark; markDirty();
-    if (await saveReview()) announce(landmark.replace('Landmark: ', '') + ' marked at image ' + (state.frame.position + 1) + '.');
-  });
+async function markLandmark(landmark) {
+  if (!state.frame) return;
+  const current = $('reviewLabel').value.trim();
+  if (current && current !== landmark && (!current.startsWith('Landmark: ') || $('crossingDialog').open) &&
+      !window.confirm(`Replace the reviewer label "${current}" with "${landmark}"?`)) return;
+  stopPlayback();
+  $('reviewLabel').value = landmark; markDirty();
+  if (await saveReview()) announce(landmark.replace('Landmark: ', '') + ' marked at image ' + (state.frame.position + 1) + '.');
 }
+for (const id of ['markZline', 'markPylorus', 'markValve']) {
+  $(id).addEventListener('click', () => markLandmark($(id).dataset.landmark));
+}
+// The reader check: one image, one question, until the images either side of the crossing are settled.
+const CROSSINGS = {
+  pylorus: {title: 'Where does the small bowel start?', past: 'small bowel',
+    none: 'The last image is still in the stomach or earlier, so this recording has no small bowel to mark.',
+    first: 'The first image is already past the stomach, so there is no crossing to mark.'},
+  'ileocecal valve': {title: 'Where does the colon start?', past: 'colon',
+    none: 'The last image is not in the colon, so this recording has no colon to mark.',
+    first: 'The first image is already in the colon, so there is no crossing to mark.'},
+};
+let crossing = null;
+function crossingFigure(position, caption) {
+  const figure = document.createElement('figure'), img = document.createElement('img');
+  img.alt = `Examination image ${position + 1}`;
+  img.src = imageURL(position);
+  figure.append(img, textElement('figcaption', caption));
+  return figure;
+}
+function crossingBusy(busy) {
+  for (const button of $('crossingPlaces').children) button.disabled = busy;
+  $('crossingUndo').disabled = busy || !crossing?.answers.length;
+  $('crossingMark').disabled = busy;
+}
+async function showCrossing() {
+  const check = crossing, words = CROSSINGS[check.landmark.landmark];
+  crossingBusy(true);
+  $('crossingError').textContent = '';
+  let step;
+  try {
+    step = await api(`/api/studies/${check.study}/crossing-check`,
+      {method: 'POST', body: JSON.stringify({landmark: check.landmark.landmark, answers: check.answers})});
+  } catch (error) {
+    if (crossing === check) { $('crossingError').textContent = error.message; $('crossingUndo').disabled = !check.answers.length; }
+    return;
+  }
+  if (crossing !== check) return;
+  check.step = step;
+  const asking = step.look !== null, number = p => (p + 1).toLocaleString();
+  const markable = step.settled && step.high > 0 && step.high < step.imported_images;
+  $('crossingPlaces').hidden = !asking;
+  $('crossingMark').hidden = !markable;
+  const looks = `${step.looks} ${step.looks === 1 ? 'look' : 'looks'}`;
+  if (asking) {
+    $('crossingText').textContent = `Look ${step.looks + 1}. Which part of the gut is this?`;
+    const figure = crossingFigure(step.look, `Image ${number(step.look)}`), img = figure.firstChild;
+    img.addEventListener('load', () => {
+      if (crossing !== check || check.step !== step) return;
+      crossingBusy(false);
+      // Disabling a button drops keyboard focus; give it back for the next answer.
+      if (check.pressed && !document.activeElement?.closest('button')) check.pressed.focus();
+    }, {once: true});
+    img.addEventListener('error', () => { if (crossing === check && check.step === step) {
+      $('crossingError').textContent = 'This image could not be shown. Undo or close, then try again.';
+      $('crossingUndo').disabled = !check.answers.length; } }, {once: true});
+    $('crossingImages').replaceChildren(figure);
+    return;
+  }
+  if (markable) {
+    $('crossingText').textContent = `By your answers, the ${words.past} starts at image ${number(step.high)} (${looks}). Do these two images agree?`;
+    $('crossingImages').replaceChildren(crossingFigure(step.high - 1, `Image ${number(step.high - 1)}, last before`),
+      crossingFigure(step.high, `Image ${number(step.high)}, first ${words.past}`));
+    $('crossingMark').textContent = `Mark image ${number(step.high)}`;
+  } else {
+    $('crossingText').textContent = !step.settled ?
+      `The images left can’t settle this. The ${words.past} starts somewhere from image ${number(step.low)} to ` +
+        `${step.high < step.imported_images ? 'image ' + number(step.high) : 'after the last image'}. Nothing is marked.` :
+      step.high === 0 ? words.first : words.none;
+    $('crossingImages').replaceChildren();
+  }
+  crossingBusy(false);
+}
+function startCrossingCheck(landmark) {
+  if (!state.study || state.busy) return;
+  stopPlayback();
+  crossing = {landmark, study: state.study.id, answers: [], step: null};
+  $('crossingHeading').textContent = CROSSINGS[landmark.landmark].title;
+  $('crossingText').textContent = ''; $('crossingImages').replaceChildren();
+  $('crossingPlaces').hidden = false; $('crossingMark').hidden = true;
+  $('crossingDialog').showModal();
+  showCrossing();
+}
+for (const button of $('crossingPlaces').children) button.addEventListener('click', () => {
+  if (!crossing?.step || crossing.step.look === null) return;
+  crossing.pressed = button;
+  crossing.answers.push({position: crossing.step.look, place: button.dataset.place});
+  showCrossing();
+});
+$('crossingUndo').addEventListener('click', () => {
+  if (!crossing?.answers.length) return;
+  crossing.answers.pop(); showCrossing();
+});
+$('crossingMark').addEventListener('click', async () => {
+  const {landmark, step} = crossing;
+  crossingBusy(true);
+  try {
+    await navigate(step.high);
+    if (state.frame?.position !== step.high || state.busy) throw new Error('The image could not be opened. Try again.');
+    await markLandmark(landmark.label);
+    if (state.frame.review.label === landmark.label) $('crossingDialog').close();
+  } catch (error) { $('crossingError').textContent = error.message; }
+  finally { if (crossing) crossingBusy(false); }
+});
+$('crossingDialog').addEventListener('close', () => {crossing = null; $('crossingImages').replaceChildren();});
 $('priorityBuild').addEventListener('click', () => loadPriorityPage(0, {reveal: true}));
 $('syntheticQueueBtn').addEventListener('click', () => {
   if (!state.study?.synthetic || !state.prioritySources.length || state.priorityBusy) return;

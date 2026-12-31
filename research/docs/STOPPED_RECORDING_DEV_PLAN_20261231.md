@@ -133,3 +133,18 @@ It also takes "can't tell", which moves on to an image further away.
 the same search without the model and with the same two marks: at least 40% fewer looks, and at least 95% of exams within
 14. If it misses either, no number of looks is quoted for the viewer. Reported, deciding nothing: the same with one image
 in ten answered "can't tell" at random.
+
+### Result of amendment 3
+
+Run once at commit c0e5ec9. **The viewer's version passes both marks, the second with no exam to spare.** Numbers:
+[`reader_check.json`](../experiments/stopped-recording-dev/reader_check.json).
+
+| Looks to settle both crossings, 98 exams | Viewer | Without the model |
+| --- | ---: | ---: |
+| Mean | **7.8** | 15.1 |
+| Most | 19 | 20 |
+| Settled within 14 | 94 | 37 |
+
+With one image in ten answered "can't tell", the mean was 8.5 looks, 90 exams were settled within 14, and 24 were left
+with one or two places open. All of this assumes a reader who is never wrong and stops at the nearest scored image, one in
+every 20. Finding the exact image can take up to 5 more looks for each crossing.

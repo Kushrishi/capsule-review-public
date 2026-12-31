@@ -12,7 +12,7 @@ import zipfile
 from fastapi.testclient import TestClient
 
 from capsule_review.anatomy import (POSITION_LABELS, SECTIONS, TESTED_POSITION_WEIGHTS, _largest_gap,
-                                    crossing_certainty, ordered_crossings, section_of,
+                                    crossing_belief, crossing_certainty, next_look, ordered_crossings, section_of,
                                     small_bowel_tertiles)
 from capsule_review.app import create_app
 from capsule_review.importer import import_sources
@@ -146,6 +146,69 @@ def test_certainty_matches_every_possible_split():
         top = max(value, key=value.get)
         moved = max(v for k, v in value.items() if any(abs(k[i] - top[i]) > 1 for i in (0, 1)))
         assert abs(crossing_certainty(rows) - (value[top] - moved)) < 1e-9
+
+
+def check(client, headers, study, landmark, answers):
+    return client.post(f"/api/studies/{study['id']}/crossing-check", headers=headers, json={
+        'landmark': landmark, 'answers': [{'position': p, 'place': place} for p, place in answers]})
+
+
+def settle(client, headers, study, landmark, truth):
+    """Answer like a reader who sees `truth`, a list of upper/small/colon/unclear, until no image is left to show."""
+    answers = []
+    while True:
+        response = check(client, headers, study, landmark, answers)
+        assert response.status_code == 200, response.text
+        step = response.json()
+        if step['look'] is None:
+            return step
+        assert step['look'] not in [p for p, _ in answers]
+        answers.append((step['look'], truth[step['look']]))
+
+
+def test_crossing_belief_matches_every_possible_split():
+    rng = random.Random(7)
+    rows = [tuple(rng.uniform(.01, 1) for _ in range(3)) for _ in range(9)]
+    for which in (0, 1):
+        value = [max(sum(math.log(row[0 if i < a else 1 if i < b else 2]) for i, row in enumerate(rows))
+                     for a in range(10) for b in range(a, 10) if (a, b)[which] == place) for place in range(10)]
+        belief = crossing_belief(rows, which)
+        assert abs(sum(belief) - 1) < 1e-9
+        assert sorted(range(10), key=belief.__getitem__) == sorted(range(10), key=value.__getitem__)
+
+
+def test_reader_check_finds_every_place_from_any_suggestion():
+    rows = [(.6, .2, .2)] * 10 + [(.2, .6, .2)] * 20 + [(.2, .2, .6)] * 12
+    for which, suggested in ((0, 10), (1, 30)):
+        belief = crossing_belief(rows, which)
+        for truth in range(43):
+            answers = {}
+            while (step := next_look(belief, suggested, answers))['look'] is not None:
+                answers[step['look']] = step['look'] < truth
+            assert step['settled'] and step['low'] == step['high'] == truth
+            assert truth != suggested or len(answers) == 2
+    with pytest.raises(ValueError):
+        next_look(belief, 30, {5: False, 9: True})
+
+
+def test_reader_check_right_wrong_unclear_and_never_reached(client, headers, app, image_bytes):
+    study = make_study(app, image_bytes, n=30)
+    assert check(client, headers, study, 'pylorus', []).status_code == 404
+    import_position_run(client, headers, study, [0] * 8 + [1] * 12 + [2] * 10)
+    right = settle(client, headers, study, 'pylorus', ['upper'] * 8 + ['small'] * 12 + ['colon'] * 10)
+    assert (right['looks'], right['settled'], right['high']) == (2, True, 8)
+    wrong = settle(client, headers, study, 'pylorus', ['upper'] * 15 + ['small'] * 15)
+    assert (wrong['settled'], wrong['high']) == (True, 15)
+    never = settle(client, headers, study, 'ileocecal valve', ['upper'] * 8 + ['small'] * 22)
+    assert (never['settled'], never['high']) == (True, 30)
+    vague = settle(client, headers, study, 'pylorus', ['upper'] * 6 + ['unclear'] * 4 + ['small'] * 20)
+    assert (vague['settled'], vague['low'], vague['high']) == (False, 6, 10)
+    assert settle(client, headers, study, 'pylorus', ['unclear'] * 30)['looks'] == 30
+    # Nothing is saved, and impossible answers are refused.
+    assert all(x['position'] is None for x in anatomy(client, study)['landmarks'])
+    assert check(client, headers, study, 'pylorus', [(5, 'small'), (9, 'upper')]).status_code == 422
+    assert check(client, headers, study, 'pylorus', [(30, 'small')]).status_code == 422
+    assert check(client, headers, study, 'z-line', []).status_code == 422
 
 
 def test_only_the_tested_model_can_warn(client, headers, app, image_bytes):

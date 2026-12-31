@@ -27,6 +27,57 @@ def go(page, position):
     wait_for(page, f"state.frame?.position === {position} && !state.busy")
 
 
+def answer_until_done(page, place):
+    """Answer each image like a reader who sees place(position); return the positions shown."""
+    shown = []
+    while True:
+        wait_for(page, "crossing.step && crossing.step.looks === crossing.answers.length && "
+                       "(crossing.step.look === null || !document.querySelector('#crossingPlaces button').disabled)")
+        look = page.evaluate('crossing.step.look')
+        if look is None:
+            return shown
+        shown.append(look)
+        page.locator(f'#crossingPlaces [data-place="{place(look)}"]').click()
+
+
+def reader_check(page, output):
+    """Settle suggested crossings by answering images. The suggestions are images 13 and 31."""
+    dialog = page.locator('#crossingDialog')
+    page.get_by_role('button', name='Check Pylorus with a few images').click()
+    wait_for(page, "!document.querySelector('#crossingPlaces button').disabled")
+    for width, height, name in ((1440, 900, 'desktop'), (390, 844, 'phone')):
+        page.set_viewport_size({'width': width, 'height': height})
+        page.screenshot(path=str(output / f'reader-check-{name}.png'))
+        assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth')
+    # One answer can be taken back. The suggestion is wrong here: the reader sees small bowel from image 11.
+    page.locator('#crossingPlaces [data-place="unclear"]').click()
+    wait_for(page, "crossing.step.looks === 1 && !document.getElementById('crossingUndo').disabled")
+    page.locator('#crossingUndo').click()
+    wait_for(page, 'crossing.step.looks === 0')
+    shown = answer_until_done(page, lambda p: 'upper' if p < 10 else 'small')
+    assert shown[0] == 11 and 9 in shown and 10 in shown, shown
+    assert 'the small bowel starts at image 11' in page.locator('#crossingText').inner_text()
+    wait_for(page, "[...document.querySelectorAll('#crossingImages img')].every(i => i.complete)")
+    for width, height, name in ((1440, 900, 'desktop'), (390, 844, 'phone')):
+        page.set_viewport_size({'width': width, 'height': height})
+        page.screenshot(path=str(output / f'reader-check-settled-{name}.png'))
+        assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth')
+    page.set_viewport_size({'width': 1100, 'height': 1050})
+    # Nothing is saved until the reader marks it.
+    assert page.locator('#anatomyStatus').inner_text() == 'None marked'
+    page.locator('#crossingMark').click()
+    wait_for(page, "document.getElementById('anatomyStatus').textContent === '1 of 3 marked'")
+    wait_for(page, "!document.getElementById('crossingDialog').open && state.frame.position === 10")
+    # A colon the capsule never reaches, and images nobody can place, leave nothing to mark.
+    for place, words in ((lambda p: 'small', 'no colon to mark'), (lambda p: 'unclear', 'Nothing is marked')):
+        page.get_by_role('button', name='Check Ileocaecal valve with a few images').click()
+        answer_until_done(page, place)
+        assert words in page.locator('#crossingText').inner_text()
+        assert page.locator('#crossingMark').is_hidden()
+        page.get_by_role('button', name='Close without marking').click()
+    assert page.locator('#anatomyStatus').inner_text() == '1 of 3 marked'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser', help='Optional Chromium executable')
@@ -83,10 +134,11 @@ def main():
                     assert 'The model is unsure about this examination.' in page.locator('#anatomySummary').inner_text()
                     page.locator('.anatomy-section').screenshot(path=str(output / 'anatomy-warning.png'))
                     # A suggestion takes the reader to the image and marks nothing.
-                    page.get_by_role('button', name='Check suggested Pylorus at image 13').click()
+                    page.get_by_role('button', name='Open suggested Pylorus at image 13').click()
                     wait_for(page, 'state.frame?.position === 12')
                     assert page.locator('#anatomyStatus').inner_text() == 'None marked'
                     assert page.locator('#reviewLabel').input_value() == ''
+                    reader_check(page, output)
                     for position, button in ((2, '#markZline'), (10, '#markPylorus'), (34, '#markValve')):
                         go(page, position)
                         page.locator(button).click()
