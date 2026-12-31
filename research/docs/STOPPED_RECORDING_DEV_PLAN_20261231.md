@@ -89,3 +89,36 @@ image skips all of them, so their "finished" recordings hold no colon to find. T
 Both are left out of both parts, which leaves 98. The limits written as counts stay the same counts, now out of 98; "95 of
 100 within 14 looks" becomes at least 95%. Leaving out the two shortest colons makes the finished recordings slightly
 easier. A locked test must score every image, so that a short colon is not skipped.
+
+## Result (31 December 2026)
+
+Run once at commit 9e6470b. Numbers: [`result.json`](../experiments/stopped-recording-dev/result.json).
+
+**First part: stop. On these exams the present tool rarely invents a colon, so there is no locked test.**
+
+| Said "reached", of 98 | Present tool | Smoothing | Three-answer rule |
+| --- | ---: | ---: | ---: |
+| **Stopped at a random point (decides)** | **1** (95% interval 0.2% to 5.6%) | **1** | 1 |
+| Stopped at the last small-intestine image | 33 | 22 | 23 |
+| Finished | 98 | 97 | 98 |
+| Finished, short colon | 98 | 96 | 96 |
+
+* The plan needed 5 of the random stops to be wrong before calling this a problem. There was 1.
+* The three-answer rule also missed its own bar: 23 of the hardest stops were called reached, and 10 were allowed. On the
+  original images it never said "can't tell", so it added nothing.
+* Reported, deciding nothing: on soft images the present tool said "reached" on 28 of the random stops and smoothing on 50.
+  With the other colour it was 2 and 3. These are simulations.
+* A cut recording is not a real unfinished one. In our German test the tool was wrong on 1 of 4 real ones, which is too few
+  to say whether real ones are harder.
+
+**Second part: passes, narrowly on one of its two marks.**
+
+| Looks to settle both crossings | With the model | Typical positions only |
+| --- | ---: | ---: |
+| Mean | **7.9** | 15.1 |
+| Median | 7.5 | 15 |
+| Most | 18 | 20 |
+
+That is 48% fewer looks (bar 40%), and 95 of 98 exams were settled within 14 looks (96.9%, bar 95%). Going from 20 images
+down to the exact one could take up to 5 more looks for each crossing, with or without the model. The reader is assumed to be perfect, so this is a reason to
+offer the check in the viewer, not evidence that the position is more accurate or that reading is faster.
