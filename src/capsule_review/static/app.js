@@ -1404,12 +1404,16 @@ function renderAnatomy(report) {
       const line = textElement('span', 'model suggests image ' + (hint.position + 1).toLocaleString() + ' ', 'suggested');
       const go = anatomyGoTo(hint.position, 'Open');
       go.setAttribute('aria-label', 'Open suggested ' + name + ' at image ' + (hint.position + 1));
-      line.append(go);
-      if (landmark.position === null) line.append(check);
+      const actions = textElement('span', '', 'suggested-actions');
+      actions.append(go);
+      if (landmark.position === null) actions.append(check);
+      line.append(actions);
       item.append(line);
     } else if (hint) {
-      const line = textElement('span', 'model found no crossing ', 'suggested');
-      if (landmark.position === null) line.append(check);
+      const line = textElement('span', 'model found no crossing', 'suggested');
+      const actions = textElement('span', '', 'suggested-actions');
+      if (landmark.position === null) actions.append(check);
+      line.append(actions);
       item.append(line);
     }
     list.append(item);
@@ -1421,7 +1425,7 @@ function renderAnatomy(report) {
   }
   if (report.suggested) {
     holder.append(textElement('p', 'Suggestions can be badly wrong' + (report.suggested.unsure === false ?
-      ', even when there is no warning' : '') + '. Check it shows you one image at a time and ' +
+      ', even when there is no warning' : '') + '. “Check it” shows you one image at a time and ' +
       'narrows to the crossing from your answers. Nothing is marked for you.', 'anatomy-fact'));
   }
   const facts = [];
@@ -1521,6 +1525,7 @@ function crossingFigure(position, caption) {
 function crossingBusy(busy) {
   for (const button of $('crossingPlaces').children) button.disabled = busy;
   $('crossingUndo').disabled = busy || !crossing?.answers.length;
+  $('crossingUndo').hidden = !crossing?.answers.length;
   $('crossingMark').disabled = busy;
 }
 async function showCrossing() {

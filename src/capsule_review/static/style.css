@@ -985,19 +985,24 @@ td button {
 .crossing-images img {
   display: block;
   width: 100%;
-  height: min(46dvh, 420px);
+  aspect-ratio: 1;
+  max-height: min(46dvh, 420px);
   object-fit: contain;
   background: #000;
   border-radius: 20px;
-}
-.crossing-images figure:not(:only-child) img {
-  height: min(36dvh, 280px);
 }
 .crossing-images figcaption {
   margin-top: 8px;
   font-size: 14px;
   color: var(--mut);
   text-align: center;
+}
+#crossingDialog .panel-hint {
+  margin: 16px 0 0;
+}
+.suggested-actions {
+  display: block;
+  margin-left: -12px;
 }
 .crossing-places {
   display: grid;
