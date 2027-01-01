@@ -1,0 +1,9 @@
+{
+ "note": "Trained 1 January 2027 at commit b2277ae. Published before any scoring. Weights are not public.",
+ "levels.json": "40cf8619db128c91c1f102cba53182ae90cc13dcb22a6693d8ff5fafb982f04f",
+ "final60.pt": "814a30e8c99c4a3afd60289760bc19552845bbeaf23385ebcb0822da9cf6feb3",
+ "control17.pt": "005f78cfa1d1a233d5e6c436b26b0bf1887a72388e0ceb1f696fffdac9f49861",
+ "sturdy17.pt": "97d9c20b6d668658c38c9bbbe9cdfc20656d88694a5a274dedc2d23677950a62",
+ "sturdy18.pt": "ecc77e58caadfcd600b44b192c832f9796a6c26cc2d13661266e70addd32c60c",
+ "sturdy19.pt": "ed4966eff1ff3a94a068fe0cd5920b4da6c6a3d9fb84420fc6df0e72aa404563"
+}
