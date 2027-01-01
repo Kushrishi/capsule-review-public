@@ -58,6 +58,18 @@ class PredictionImport(StrictModel):
     predictions: Annotated[list[Prediction], Field(min_length=1, max_length=1_000_000)]
 
 
+class CrossingAnswer(StrictModel):
+    position: int = Field(ge=0, strict=True)
+    place: Literal['upper', 'small', 'colon', 'unclear']
+
+
+class CrossingCheck(StrictModel):
+    """A reader's answers so far for one suggested crossing. Nothing here is saved."""
+
+    landmark: Literal['pylorus', 'ileocecal valve']
+    answers: list[CrossingAnswer] = Field(default=[], max_length=500)
+
+
 class LocalPredictionRequest(StrictModel):
     model_id: str = Field(pattern=r"^[a-f0-9]{24}$")
 

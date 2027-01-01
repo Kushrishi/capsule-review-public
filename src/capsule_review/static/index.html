@@ -198,6 +198,15 @@
       <button id="draftCloseSave" type="button" class="primary">Save and close</button>
     </div>
   </dialog>
+  <dialog id="crossingDialog" aria-labelledby="crossingHeading">
+    <div class="dialog-heading"><h2 id="crossingHeading">Find the crossing</h2><button type="button" class="quiet" data-close="crossingDialog" aria-label="Close without marking">Close</button></div>
+    <p id="crossingText" role="status" aria-live="polite"></p>
+    <div id="crossingImages" class="crossing-images"></div>
+    <p id="crossingError" class="error-text" role="alert"></p>
+    <div id="crossingPlaces" class="crossing-places" role="group" aria-label="Which part of the gut is this?"><button type="button" class="outline" data-place="upper">Stomach or earlier</button><button type="button" class="outline" data-place="small">Small bowel</button><button type="button" class="outline" data-place="colon">Colon</button><button type="button" class="outline" data-place="unclear">Can’t tell</button></div>
+    <div class="dialog-actions"><button id="crossingUndo" type="button" class="quiet">Undo last answer</button><button id="crossingMark" type="button" class="primary" hidden></button></div>
+    <p class="panel-hint">A model picks which image to show. Your answers decide the result, so a wrong answer gives a wrong place. Only a landmark you mark is saved.</p>
+  </dialog>
   <dialog id="projectDialog" aria-labelledby="projectHeading" aria-describedby="projectInspectStatus projectPrivacy">
     <h2 id="projectHeading">Open this project?</h2>
     <p id="projectInspectStatus" role="status" aria-live="polite">Checking project…</p>

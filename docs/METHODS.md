@@ -25,6 +25,8 @@ Frame selection and event-focused capsule review are established problems. [FIAS
 
 No warning does not mean a suggestion is right: 8 of 35 large errors in that test had none.
 
+**Checking a suggestion.** **Check it** in the viewer shows one image at a time and asks which part of the gut it is. It starts with the images either side of the suggestion. If they do not agree with it, each answer cuts what is left roughly in half, guided by the model. "Can't tell" moves to an image further away. Only the reader's answers decide the place, and nothing is saved until the reader marks it. On 98 development examinations it took 7.8 looks on average to bring both crossings to within about 20 images, against 15.1 without the model ([count](../research/docs/STOPPED_RECORDING_DEV_PLAN_20261231.md)). That assumes a reader who is never wrong. It counts looks and does not show better accuracy or faster reading.
+
 ## Review queues
 
 A queue ranks imported images by one score label and selects exactly K unique positions. It is a navigation aid, not a disease detector.
