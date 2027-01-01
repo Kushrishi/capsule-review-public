@@ -92,3 +92,45 @@ the public default without a separate decision.
 Adding these 100 examinations to training might help on that collection. It would also use up the only development
 examinations from other hospitals, and any gain could only be checked on more examinations from the same two hospitals
 with the same capsule. That is a different question from sturdiness, so it is not mixed in here and is not recommended now.
+
+## Result (1 January 2027)
+
+**Fail. The sturdier training fixed most errors on soft images, but the gain did not carry over to changes it had never
+seen.** It stops here, with no second recipe. The published model stays as it is, and no new version is released.
+
+Trained, scored and judged once at commit b2277ae. The levels and checkpoint hashes were pushed before scoring. The
+published model matched every recorded check exactly (10, 8, 20 and 51). Numbers:
+[`result.json`](../experiments/sturdier-training-dev/result.json).
+
+| Mark | Seed 17 (decides) | Seed 18 | Seed 19 |
+| --- | --- | --- | --- |
+| A. Soft images | Pass | Pass | Pass |
+| **B. Unseen changes** | **Fail:** 145 large errors became 149 (interval of the change -11 to +19) | **Fail:** 154 (-6 to +24) | **Fail:** 144 (-15 to +14) |
+| C. Normal images | Pass | Pass | Pass |
+| D. Warning on normal images | Pass: 8 of 10 caught, 18 of 90 others flagged | Pass: 8 and 17 | Pass: 8 and 18 |
+| **E. Not just more training** | **Fail** | **Fail** | **Fail** |
+
+Large errors in 100 examinations, with invented colons in 98 cut recordings in brackets:
+
+| Images | Published | Control | Sturdy 17 | Sturdy 18 | Sturdy 19 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 10 (1) | 9 (2) | 10 (1) | 10 (1) | 10 (2) |
+| Soft | 51 (28) | 48 (28) | 15 (2) | 14 (3) | 14 (4) |
+| Other colour | 9 (2) | 9 (2) | 9 (1) | 9 (1) | 9 (1) |
+| Noise, unseen | 35 (2) | 32 (1) | 37 (9) | 45 (16) | 28 (8) |
+| JPEG, unseen | 81 (5) | 82 (4) | 79 (4) | 78 (6) | 81 (4) |
+| Uneven light, unseen | 13 (1) | 12 (1) | 11 (1) | 10 (1) | 12 (1) |
+| Cloudy specks, unseen | 16 (0) | 26 (0) | 22 (0) | 21 (0) | 23 (0) |
+
+* The soft-image gain is large and was the same in all three runs. Soft images are related to the blur used in training, so
+  this shows the model can learn a fault it is shown. It does not show that it would cope with another real capsule.
+* Some things got worse. Under noise, invented colons rose from 2 to between 8 and 16. Specks caused 5 to 7 more large
+  errors, over the limit of 3, but the control was also worse there (26), so blur and colour changes are not clearly the
+  cause.
+* E failed on the unseen changes only. Every sturdy run beat the control on soft images.
+* The unseen changes were unequal. JPEG was set to an extreme level that broke about 80 examinations for every model, and
+  uneven light hardly mattered even at its strongest. The levels were fixed beforehand and were not adjusted. Leaving JPEG
+  out afterwards would not change the verdict: 64 large errors became 70, 76 and 63.
+
+These are simulated changes on examinations that had been used before. This is development evidence, not a test of other
+capsules or hospitals. The 321 test examinations were not opened.
