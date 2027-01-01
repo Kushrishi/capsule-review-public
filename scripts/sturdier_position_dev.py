@@ -18,6 +18,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -141,18 +142,25 @@ def draw(path: Path, arm: str, rng: random.Random):
     return (x - torch.from_numpy(MEAN).view(3, 1, 1)) / torch.from_numpy(STD).view(3, 1, 1)
 
 
-def frame_files(frames: Path, exam: int) -> dict[int, Path]:
-    return {int(re.search(r"(\d+)$", p.stem)[1]): p for p in (frames / str(exam)).iterdir() if p.suffix.lower() == ".png"}
+def frame(frames: Path, exam: int, number: int) -> Path:
+    return frames / str(exam) / f"frame_{number:06d}.PNG"
+
+
+def pause(out: Path) -> None:
+    """Free the computer when asked. Nothing is saved: the same command starts this run again from its first step."""
+    if (out.parent / "PAUSE").exists():
+        print("PAUSE file present: stopped, nothing saved", flush=True)
+        raise SystemExit(3)
 
 
 def pools(frames: Path, labels: Path):
-    """Images per class and examination, far from and near a crossing, as in gut_position.train."""
+    """(examination, image numbers) per class, far from and near a crossing, as in gut_position.train."""
     from gut_position import reference as split, sections
     far, near = [[], [], []], [[], [], []]
     for e in range(1, 61):
-        files = frame_files(frames, e)
+        names = set(os.listdir(frames / str(e)))               # names only, so 3 million files are not each looked up
         numbers, classes = sections(labels, e)
-        gone = sum(n not in files for n in numbers)
+        gone = sum(frame(frames, e, n).name not in names for n in numbers)
         if gone:
             raise SystemExit(f"Examination {e}: {gone} labelled images are missing.")
         edges = [x for x in split(classes) if 0 < x < len(numbers)]
@@ -161,7 +169,7 @@ def pools(frames: Path, labels: Path):
             close = [i for i in mine if any(abs(i - x) <= NEAR for x in edges)]
             for pool, kept in ((far, mine), (near, close)):
                 if kept:
-                    pool[c].append([files[numbers[i]] for i in kept])
+                    pool[c].append((e, np.array([numbers[i] for i in kept])))
     return far, near
 
 
@@ -197,8 +205,8 @@ def train(a) -> None:
             rng, xs = random.Random(a.seed * 1_000_003 + step), []
             for i in range(BATCH):
                 pool = (near if rng.random() < .5 else far)[i % 3]
-                exam = pool[rng.randrange(len(pool))]          # an examination first, then an image
-                xs.append(draw(exam[rng.randrange(len(exam))], a.arm, rng))
+                e, numbers = pool[rng.randrange(len(pool))]    # an examination first, then an image
+                xs.append(draw(frame(a.frames, e, int(numbers[rng.randrange(len(numbers))])), a.arm, rng))
             return torch.stack(xs), torch.arange(BATCH) % 3
 
     net, ck = network(frozen(a.model))
@@ -210,6 +218,7 @@ def train(a) -> None:
     t0, avg = time.time(), None
     for step, (x, y) in enumerate(torch.utils.data.DataLoader(Batches(), batch_size=None, num_workers=a.workers,
                                                                multiprocessing_context="fork")):
+        pause(a.out)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             out = net(x.cuda(non_blocking=True).to(memory_format=torch.channels_last))
         loss = F.cross_entropy(out.float(), y.cuda(), label_smoothing=.05)
@@ -259,15 +268,15 @@ def calibrate(a) -> None:
     net = network(frozen(a.model))[0].eval()
     exams = []
     for e in range(1, 61):
-        files = frame_files(a.frames, e)
         numbers, classes = sections(a.labels, e)
         kept = range(0, len(numbers), EVERY // 5)
-        exams.append((e, [files[numbers[i]] for i in kept], np.array([classes[i] for i in kept])))
+        exams.append((e, [frame(a.frames, e, numbers[i]) for i in kept], np.array([classes[i] for i in kept])))
     table = {}
     with get_context("spawn").Pool(a.workers) as pool:
         for how, level in [(c, None) for c in ("original", *RELATED)] + [(k, v) for k in UNSEEN for v in LEVELS[k]]:
             seen = []
             for e, paths, y in exams:
+                pause(a.out)
                 z = run(net, pool.map(_galar, [(p, how, level, e * 1_000_000 + i) for i, p in enumerate(paths)], 16))
                 seen.append(agreement(np.maximum(logp(z, 1.), FLOOR), y))
             table[f"{how}:{level}"] = float(np.mean(seen))
@@ -301,13 +310,19 @@ def score(a) -> None:
                     m = re.search(r"(?:^|/)s(\d+)\.zip$", item)
                     if not m or int(m[1]) not in ALLOWED or (a.out / f"s{m[1]}.npz").exists():
                         continue
+                    pause(a.out)
                     with zipfile.ZipFile(io.BytesIO(outer.read(item))) as archive:
                         rows = images(archive)
                         kept = rows[::STRIDE]
                         stored = [archive.read(member) for _, member, _ in kept]
-                    ready = pool.map(_island, [(d, levels, int(m[1]) * 1_000_000 + n) for d, (n, _, _) in zip(stored, kept)], 8)
-                    out = {f"{name}__{how}": run(net, [r[c] for r in ready])
-                           for name, net in nets.items() for c, how in enumerate(CONDITIONS)}
+                    jobs = [(d, levels, int(m[1]) * 1_000_000 + n) for d, (n, _, _) in zip(stored, kept)]
+                    parts = {f"{name}__{how}": [] for name in nets for how in CONDITIONS}
+                    for i in range(0, len(jobs), 128):             # a few at a time, to keep memory small
+                        ready = pool.map(_island, jobs[i:i + 128], 8)
+                        for name, net in nets.items():
+                            for c, how in enumerate(CONDITIONS):
+                                parts[f"{name}__{how}"].append(run(net, [r[c] for r in ready]))
+                    out = {k: np.concatenate(v) for k, v in parts.items()}
                     tmp = a.out / f"partial-{m[1]}.npz"
                     np.savez(tmp, section=np.array([SECTION.get(s, -1) for _, _, s in kept]), total=len(rows), **out)
                     tmp.rename(a.out / f"s{m[1]}.npz")

@@ -28,7 +28,10 @@ The control shows what more training does by itself. There is one recipe, with n
 seeing results. Galar 61 to 80 is not used.
 
 The copies of the German images on this machine are 224 pixels wide, not the 256 used in December. They are enlarged to
-256 first, so they are slightly softer. The control shares this.
+256 first, so they are slightly softer, and any that were not square were squeezed. The control shares this.
+
+The computer is shared. A `PAUSE` file stops a job without saving, and the same command then starts that training run again
+from its first step with the same seed. Scoring picks up at the next unscored examination. Neither shows a result.
 
 ## Judged on
 
